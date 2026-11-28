@@ -2110,14 +2110,22 @@ export default function App() {
                           <div
                             key={letter.character}
                             className={`letter-flashcard letter-flashcard-swipe-${letterSwipeDirection}`}
-                            onPointerDown={(event) => { letterTouchStartX.current = event.clientX; }}
+                            onPointerDown={(event) => {
+                              if (event.button !== 0) return;
+                              letterTouchStartX.current = event.clientX;
+                              event.currentTarget.setPointerCapture(event.pointerId);
+                            }}
                             onPointerUp={(event) => {
                               if (letterTouchStartX.current === null) return;
                               const delta = event.clientX - letterTouchStartX.current;
-                              if (Math.abs(delta) > 45) moveLetter(delta < 0 ? 1 : -1);
                               letterTouchStartX.current = null;
+                              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                                event.currentTarget.releasePointerCapture(event.pointerId);
+                              }
+                              if (Math.abs(delta) > 45) moveLetter(delta < 0 ? 1 : -1);
                             }}
                             onPointerCancel={() => { letterTouchStartX.current = null; }}
+                            onLostPointerCapture={() => { letterTouchStartX.current = null; }}
                           >
                             <div className="letter-flashcard-top">
                               <span>БУКВА {String(activeLetterIndex + 1).padStart(2, "0")}</span>
