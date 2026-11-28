@@ -54,6 +54,7 @@ test("first alphabet lesson shows the new articulation diagram and updates it pe
   await expect(page.locator(".pronunciation-visual__caption strong")).toHaveText("Полость рта и горла");
 
   const letterCard = page.locator(".letter-flashcard");
+  await letterCard.scrollIntoViewIfNeeded();
   const cardBounds = await letterCard.boundingBox();
   if (!cardBounds) throw new Error("Letter card is not visible");
   const centerY = cardBounds.y + cardBounds.height / 2;
