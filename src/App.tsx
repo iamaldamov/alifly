@@ -2110,22 +2110,26 @@ export default function App() {
                           <div
                             key={letter.character}
                             className={`letter-flashcard letter-flashcard-swipe-${letterSwipeDirection}`}
-                            onPointerDown={(event) => {
-                              if (event.button !== 0) return;
-                              letterTouchStartX.current = event.clientX;
-                              event.currentTarget.setPointerCapture(event.pointerId);
+                            onTouchStart={(event) => {
+                              letterTouchStartX.current = event.touches[0]?.clientX ?? null;
                             }}
-                            onPointerUp={(event) => {
+                            onTouchEnd={(event) => {
+                              if (letterTouchStartX.current === null) return;
+                              const endX = event.changedTouches[0]?.clientX;
+                              const delta = typeof endX === "number" ? endX - letterTouchStartX.current : 0;
+                              letterTouchStartX.current = null;
+                              if (Math.abs(delta) > 45) moveLetter(delta < 0 ? 1 : -1);
+                            }}
+                            onTouchCancel={() => { letterTouchStartX.current = null; }}
+                            onMouseDown={(event) => {
+                              if (event.button === 0) letterTouchStartX.current = event.clientX;
+                            }}
+                            onMouseUp={(event) => {
                               if (letterTouchStartX.current === null) return;
                               const delta = event.clientX - letterTouchStartX.current;
                               letterTouchStartX.current = null;
-                              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                                event.currentTarget.releasePointerCapture(event.pointerId);
-                              }
                               if (Math.abs(delta) > 45) moveLetter(delta < 0 ? 1 : -1);
                             }}
-                            onPointerCancel={() => { letterTouchStartX.current = null; }}
-                            onLostPointerCapture={() => { letterTouchStartX.current = null; }}
                           >
                             <div className="letter-flashcard-top">
                               <span>БУКВА {String(activeLetterIndex + 1).padStart(2, "0")}</span>
