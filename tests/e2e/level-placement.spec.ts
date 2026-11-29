@@ -7,8 +7,18 @@ test("a learner can skip the alphabet and start with simple words", async ({ pag
   await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeVisible();
   await page.getByRole("button", { name: /Читаю простые слова/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Книга и ручка" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Книга, ручка, вода и хлеб" })).toBeVisible();
   await expect(page.locator(".study-phrase-arabic").first()).toHaveText("كِتَاب");
+  await expect(page.getByRole("button", { name: "Показать ответ" })).toBeVisible();
+  await expect(page.getByText("китааб")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Показать ответ" }).click();
+  await expect(page.getByText("китааб")).toBeVisible();
+  await expect(page.getByText("книга")).toBeVisible();
+
+  await page.getByRole("button", { name: "Далее →" }).click();
+  await expect(page.locator(".study-phrase-arabic").first()).toHaveText("قَلَم");
+  await expect(page.getByRole("button", { name: "Показать ответ" })).toBeVisible();
 });
 
 test("the diagnostic recommends a level and opens the matching route", async ({ page }) => {
