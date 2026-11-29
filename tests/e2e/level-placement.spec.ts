@@ -14,7 +14,7 @@ test("a learner can skip the alphabet and start with simple words", async ({ pag
 
   await page.getByRole("button", { name: "Показать ответ" }).click();
   await expect(page.getByText("китааб")).toBeVisible();
-  await expect(page.getByText("книга")).toBeVisible();
+  await expect(page.getByText("книга", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Далее →" }).click();
   await expect(page.locator(".study-phrase-arabic").first()).toHaveText("قَلَم");
