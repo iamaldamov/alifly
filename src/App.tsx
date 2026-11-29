@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import DailyQuest, { type DailyGoal } from "./DailyQuest";
 import AuthPanel from "./auth/AuthPanel";
 import LevelPlacement, { isLearningLevel, type LearningLevel } from "./LevelPlacement";
-import WordGame, { type Word } from "./WordGame";
+import WordGame, { type Word, WORDS as WORD_GAME_WORDS } from "./WordGame";
 import { useAuth } from "./auth/AuthContext";
 import ArabicLetterNames from "./data/arabic-letter-names.json";
 import { auth, db } from "./lib/firebase";
@@ -46,6 +46,9 @@ type Question = {
   stimulusLang?: "ar" | "ru";
   stimulusDir?: "rtl" | "ltr";
   acceptedAnswers?: string[];
+  optionsLang?: "ar" | "ru";
+  optionsDir?: "rtl" | "ltr";
+  optionsStyle?: "letter" | "phrase" | "text";
 };
 
 type StudyCard = {
@@ -246,35 +249,58 @@ type VocabularyCard = StudyCard & {
   acceptedTransliterations: string[];
 };
 
+// Reuse the twelve reviewed beginner words already used by the standalone vocabulary game.
+const expandedVocabularyCards: VocabularyCard[] = WORD_GAME_WORDS.map((word) => ({
+  ...word,
+  acceptedTransliterations: [word.transliteration],
+}));
+
+function createChoiceOptions(correct: string, candidates: string[], count = 4): string[] {
+  const distractors = [...new Set(candidates.filter((candidate) => candidate !== correct && candidate.trim().length > 0))];
+  return shuffleItems([correct, ...shuffleItems(distractors).slice(0, count - 1)]);
+}
+
 function makeVocabularyLesson(
   id: number,
   title: string,
   goal: string,
   cards: VocabularyCard[],
+  questionStyle: "full" | "mixed" = "full",
 ): Lesson {
-  const questions: Question[] = cards.flatMap((card) => [
-    {
-      prompt: "Прочитай слово и введи его звучание.",
-      options: [],
+  const transliterationPool = expandedVocabularyCards.map((card) => card.transliteration);
+  const translationPool = expandedVocabularyCards.map((card) => card.translation);
+
+  const questions: Question[] = cards.flatMap((card, index) => {
+    const readingQuestion: Question = {
+      prompt: "Как читается это слово?",
+      options: createChoiceOptions(card.transliteration, transliterationPool),
       correct: card.transliteration,
-      acceptedAnswers: card.acceptedTransliterations,
-      mode: "recall" as const,
+      mode: "choice",
       stimulus: card.arabic,
       stimulusLang: "ar",
       stimulusDir: "rtl",
+      optionsLang: "ru",
+      optionsDir: "ltr",
+      optionsStyle: "text",
       explanation: card.arabic + " — " + card.transliteration + ".",
-    },
-    {
+    };
+    const meaningQuestion: Question = {
       prompt: "Что означает это слово?",
-      options: cards.map((item) => item.translation),
+      options: createChoiceOptions(card.translation, translationPool),
       correct: card.translation,
-      mode: "choice" as const,
+      mode: "choice",
       stimulus: card.arabic,
       stimulusLang: "ar",
       stimulusDir: "rtl",
+      optionsLang: "ru",
+      optionsDir: "ltr",
+      optionsStyle: "text",
       explanation: card.arabic + " — «" + card.translation + "».",
-    },
-  ]);
+    };
+    return questionStyle === "mixed"
+      ? [index % 2 === 0 ? readingQuestion : meaningQuestion]
+      : [readingQuestion, meaningQuestion];
+  });
 
   return { id, title, goal, letters: [], studyCards: cards, questions };
 }
@@ -282,76 +308,32 @@ function makeVocabularyLesson(
 const stageThreeLessons: Lesson[] = [
   makeVocabularyLesson(
     35,
-    "Книга и ручка",
-    "Прочитай два простых существительных. Обрати внимание на долгий гласный в слове كِتَاب.",
+    "Книга, ручка, вода и хлеб",
+    "Изучи четыре повседневных слова. Сначала прочитай арабскую запись, затем открой подсказку.",
     [
-      {
-        arabic: "كِتَاب",
-        transliteration: "китааб",
-        translation: "книга",
-        note: "Алиф после ت передаёт долгий звук «а».",
-        acceptedTransliterations: ["kitāb", "kitab", "китаб"],
-      },
-      {
-        arabic: "قَلَم",
-        transliteration: "къалам",
-        translation: "ручка",
-        note: "Буква ق произносится глубже, чем ك.",
-        acceptedTransliterations: ["qalam", "калам", "къалам"],
-      },
+      { ...expandedVocabularyCards[0], note: "Алиф после ت обозначает долгий звук «а»." },
+      { ...expandedVocabularyCards[4], note: "Буква ق произносится глубже, чем ك." },
+      expandedVocabularyCards[3],
+      expandedVocabularyCards[11],
     ],
   ),
   makeVocabularyLesson(
     36,
-    "Дом и дверь",
-    "Прочитай ещё два коротких слова и сравни долгие гласные и сочетания букв.",
+    "Дом, дверь, школа и стул",
+    "Запомни ещё четыре знакомых предмета и места. Карточку можно открыть, когда попробуешь вспомнить значение.",
     [
-      {
-        arabic: "بَاب",
-        transliteration: "бааб",
-        translation: "дверь",
-        note: "Алиф после ب обозначает долгий звук «а».",
-        acceptedTransliterations: ["bāb", "bab", "баб"],
-      },
-      {
-        arabic: "بَيْت",
-        transliteration: "байт",
-        translation: "дом",
-        note: "Сочетание بَيْ читается как «бай».",
-        acceptedTransliterations: ["bayt", "бейт"],
-      },
+      expandedVocabularyCards[2],
+      expandedVocabularyCards[1],
+      expandedVocabularyCards[7],
+      expandedVocabularyCards[10],
     ],
   ),
   makeVocabularyLesson(
     37,
-    "Повторение первых слов",
-    "Повтори четыре знакомых слова: сначала вспомни их чтение, затем значение.",
-    [
-      {
-        arabic: "كِتَاب",
-        transliteration: "китааб",
-        translation: "книга",
-        acceptedTransliterations: ["kitāb", "kitab", "китаб"],
-      },
-      {
-        arabic: "قَلَم",
-        transliteration: "къалам",
-        translation: "ручка",
-        acceptedTransliterations: ["qalam", "калам", "къалам"],
-      },
-      {
-        arabic: "بَاب",
-        transliteration: "бааб",
-        translation: "дверь",
-        acceptedTransliterations: ["bāb", "bab", "баб"],
-      },
-      {
-        arabic: "بَيْت",
-        transliteration: "байт",
-        translation: "дом",
-        acceptedTransliterations: ["bayt", "бейт"],
-      },
-    ],
+    "Повторение 12 слов",
+    "Пройди все двенадцать слов в карточках, а затем закрепи их короткими заданиями на выбор.",
+    expandedVocabularyCards,
+    "mixed",
   ),
 ];
 
@@ -367,28 +349,34 @@ function makeIntroductionLesson(
   goal: string,
   cards: IntroCard[],
 ): Lesson {
+  const translationPool = cards.map((card) => card.translation);
+  const arabicPhrasePool = cards.map((card) => card.arabic);
   const questions: Question[] = cards.flatMap((card) => [
     {
-      prompt: "Переведи фразу на русский. Ответ введи самостоятельно.",
-      options: [],
+      prompt: "Что означает эта фраза?",
+      options: createChoiceOptions(card.translation, translationPool),
       correct: card.translation,
-      acceptedAnswers: card.acceptedTranslations ?? [card.translation],
-      mode: "recall",
+      mode: "choice",
       stimulus: card.arabic,
       stimulusLang: "ar",
       stimulusDir: "rtl",
+      optionsLang: "ru",
+      optionsDir: "ltr",
+      optionsStyle: "text",
       explanation: `Это значит: «${card.translation}». Произношение: ${card.transliteration}.`,
     },
     {
-      prompt: "Как сказать это по-арабски? Введи звучание по памяти.",
-      options: [],
-      correct: card.transliteration,
-      acceptedAnswers: card.acceptedTransliterations,
-      mode: "recall",
+      prompt: "Выбери арабскую фразу для этого значения.",
+      options: createChoiceOptions(card.arabic, arabicPhrasePool),
+      correct: card.arabic,
+      mode: "choice",
       stimulus: card.recallCue ?? card.translation,
       stimulusLang: "ru",
       stimulusDir: "ltr",
-      explanation: `${card.arabic} — ${card.transliteration}.`,
+      optionsLang: "ar",
+      optionsDir: "rtl",
+      optionsStyle: "phrase",
+      explanation: `${card.arabic} — ${card.transliteration}. Это значит: «${card.translation}».`,
     },
   ]);
   return {
@@ -663,14 +651,18 @@ function isCorrectAnswer(question: Question, answer: string): boolean {
 }
 
 function buildLetterRecallQuestions(letter: Lesson["letters"][number]): Question[] {
-  const acceptedNames = recallAliases[letter.character] ?? [letter.name];
+  const namePool = lessons.flatMap((lesson) => lesson.letters.map((item) => item.name));
   return [{
-    prompt: "Как называется эта буква?",
-    options: [],
-    correct: acceptedNames[0],
-    acceptedAnswers: acceptedNames,
-    mode: "recall",
+    prompt: "Выбери правильное название буквы.",
+    options: createChoiceOptions(letter.name, namePool),
+    correct: letter.name,
+    mode: "choice",
     stimulus: letter.character,
+    stimulusLang: "ar",
+    stimulusDir: "rtl",
+    optionsLang: "ru",
+    optionsDir: "ltr",
+    optionsStyle: "text",
     explanation: `Это буква ${letter.name} — ${letter.character}.${letter.note ? ` ${letter.note}` : ""}`,
   }];
 }
@@ -689,13 +681,18 @@ function shuffleQuestions(questions: Question[]): Question[] {
 }
 
 function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
+  const allVowelSounds = stageTwoLessons.flatMap((item) => item.letters.map((letter) => letter.name));
   const letterQuestions = lesson.letters.map((letter) => ({
-    prompt: "Посмотри на сочетание и введи его звучание.",
-    options: [],
+    prompt: "Как читается это сочетание?",
+    options: createChoiceOptions(letter.name, allVowelSounds),
     correct: letter.name,
-    acceptedAnswers: [letter.name],
-    mode: "recall" as const,
+    mode: "choice" as const,
     stimulus: letter.character,
+    stimulusLang: "ar" as const,
+    stimulusDir: "rtl" as const,
+    optionsLang: "ru" as const,
+    optionsDir: "ltr" as const,
+    optionsStyle: "text" as const,
     explanation: `${letter.character} читается «${letter.name}». ${letter.note ?? ""}`.trim(),
   }));
 
@@ -714,17 +711,48 @@ function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
     ],
   };
 
+  const allSequenceAnswers = Object.values(syllableSets).flat().map((item) => item.answer);
   const sequenceQuestions = (syllableSets[lesson.id] ?? []).map((item) => ({
-    prompt: "Прочитай всю цепочку справа налево и введи звучание.",
-    options: [],
+    prompt: "Выбери правильное чтение цепочки справа налево.",
+    options: createChoiceOptions(item.answer, allSequenceAnswers),
     correct: item.answer,
-    acceptedAnswers: [item.answer],
-    mode: "recall" as const,
+    mode: "choice" as const,
     stimulus: item.text,
+    stimulusLang: "ar" as const,
+    stimulusDir: "rtl" as const,
+    optionsLang: "ru" as const,
+    optionsDir: "ltr" as const,
+    optionsStyle: "text" as const,
     explanation: item.explanation,
   }));
 
-  return shuffleQuestions([...lesson.questions, ...letterQuestions, ...sequenceQuestions]);
+  const foundationOptions: Record<number, string[][]> = {
+    6: [
+      ["Фатха", "Кясра", "Дамма"],
+      ["ба", "би", "бу"],
+      ["Над буквой", "Под буквой", "Между буквами"],
+    ],
+    7: [
+      ["Кясра", "Фатха", "Дамма"],
+      ["би", "ба", "бу"],
+      ["Под буквой", "Над буквой", "Между буквами"],
+    ],
+    8: [
+      ["Дамма", "Фатха", "Кясра"],
+      ["бу", "ба", "би"],
+      ["Дамма — «у»", "Фатха — «а»", "Кясра — «и»"],
+    ],
+  };
+  const foundationQuestions = lesson.questions.map((question, index) => ({
+    ...question,
+    options: createChoiceOptions(question.correct, foundationOptions[lesson.id]?.[index] ?? [question.correct]),
+    mode: "choice" as const,
+    optionsLang: "ru" as const,
+    optionsDir: "ltr" as const,
+    optionsStyle: "text" as const,
+  }));
+
+  return shuffleQuestions([...foundationQuestions, ...letterQuestions, ...sequenceQuestions]);
 }
 
 function buildLessonQuestions(lesson: Lesson): Question[] {
@@ -757,7 +785,7 @@ function buildExamRecallQuestions(): Question[] {
   const sampledQuestions = shuffleQuestions(allLetters.flatMap((letter) => buildLetterRecallQuestions(letter).slice(0, 1))).slice(0, 10);
   return sampledQuestions.map((question) => ({
     ...question,
-    prompt: "Вспомни название буквы и напиши его без вариантов ответа.",
+    prompt: "Выбери правильное название буквы.",
   }));
 }
 
@@ -1004,6 +1032,8 @@ export default function App() {
   const [lessonPhase, setLessonPhase] = useState<"study" | "practice">("study");
   const [showAlphabetTips, setShowAlphabetTips] = useState(false);
   const [activeLetterIndex, setActiveLetterIndex] = useState(0);
+  const [activeStudyCardIndex, setActiveStudyCardIndex] = useState(0);
+  const [isStudyCardRevealed, setIsStudyCardRevealed] = useState(false);
   const [letterSwipeDirection, setLetterSwipeDirection] = useState<"left" | "right">("left");
   const [showSwipeHint, setShowSwipeHint] = useState(() => {
     try { return localStorage.getItem("alifly-swipe-hint-seen") !== "1"; } catch { return true; }
@@ -1373,6 +1403,8 @@ export default function App() {
     setLessonPhase("study");
     setShowAlphabetTips(false);
     setActiveLetterIndex(0);
+    setActiveStudyCardIndex(0);
+    setIsStudyCardRevealed(false);
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setSelectedMemoryGrade(null);
@@ -2052,21 +2084,72 @@ export default function App() {
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <p className="study-guidance">
                   {selectedLesson.studyCards
-                    ? "Прочитай фразу, её звучание и значение. Затем попробуй вспомнить их без подсказки."
+                    ? "Попробуй прочитать арабскую запись и вспомнить значение. Нажми «Показать ответ», чтобы открыть звучание и перевод."
                     : "Сначала внимательно изучи карточки всех букв. Когда будешь готов, переходи к простой проверке."}
                 </p>
                 {selectedLesson.studyCards ? (
-                  <div className="study-phrase-cards">
-                    {selectedLesson.studyCards.map((card, index) => (
-                      <article className="study-phrase-card" key={`${index}-${card.arabic}`}>
-                        <strong className="study-phrase-arabic" lang="ar" dir="rtl">{card.arabic}</strong>
-                        <span className="study-phrase-transliteration">{card.transliteration}</span>
-                        <span className="study-phrase-translation">{card.translation}</span>
-                        {card.note && <small>{card.note}</small>}
-                      </article>
-                    ))}
-                  </div>
-                ) : (
+                  (() => {
+                    const cards = selectedLesson.studyCards ?? [];
+                    const card = cards[activeStudyCardIndex];
+                    if (!card || cards.length === 0) return null;
+                    return (
+                      <div className="study-phrase-deck">
+                        <div className="study-phrase-deck-progress">
+                          <span>КАРТОЧКА {activeStudyCardIndex + 1} ИЗ {cards.length}</span>
+                          <div
+                            className="study-phrase-deck-track"
+                            role="progressbar"
+                            aria-label="Прогресс карточек"
+                            aria-valuemin={0}
+                            aria-valuemax={cards.length}
+                            aria-valuenow={activeStudyCardIndex + 1}
+                          >
+                            <span style={{ width: `${((activeStudyCardIndex + 1) / cards.length) * 100}%` }} />
+                          </div>
+                        </div>
+                        <article className={`study-phrase-card study-phrase-card-single ${isStudyCardRevealed ? "is-revealed" : ""}`}>
+                          <span className="study-phrase-card-kicker">АРАБСКОЕ СЛОВО ИЛИ ФРАЗА</span>
+                          <strong className="study-phrase-arabic" lang="ar" dir="rtl">{card.arabic}</strong>
+                          {isStudyCardRevealed ? (
+                            <>
+                              <span className="study-phrase-transliteration">{card.transliteration}</span>
+                              <span className="study-phrase-translation">{card.translation}</span>
+                              {card.note && <small>{card.note}</small>}
+                            </>
+                          ) : (
+                            <p className="study-phrase-hidden-hint">Попробуй прочитать и вспомнить значение до открытия ответа.</p>
+                          )}
+                          <button
+                            className="study-card-reveal"
+                            type="button"
+                            onClick={() => setIsStudyCardRevealed((value) => !value)}
+                            aria-pressed={isStudyCardRevealed}
+                          >{isStudyCardRevealed ? "Скрыть ответ" : "Показать ответ"}</button>
+                        </article>
+                        <div className="study-phrase-navigation">
+                          <button
+                            className="study-phrase-nav-button"
+                            type="button"
+                            disabled={activeStudyCardIndex === 0}
+                            onClick={() => {
+                              setActiveStudyCardIndex((current) => Math.max(0, current - 1));
+                              setIsStudyCardRevealed(false);
+                            }}
+                          >← Назад</button>
+                          <span>{activeStudyCardIndex + 1} / {cards.length}</span>
+                          <button
+                            className="study-phrase-nav-button"
+                            type="button"
+                            disabled={activeStudyCardIndex === cards.length - 1}
+                            onClick={() => {
+                              setActiveStudyCardIndex((current) => Math.min(cards.length - 1, current + 1));
+                              setIsStudyCardRevealed(false);
+                            }}
+                          >Далее →</button>
+                        </div>
+                      </div>
+                    );
+                  })()                ) : (
                   <>
                     {(() => {
                       const letter = selectedLesson.letters[activeLetterIndex];
@@ -2180,7 +2263,7 @@ export default function App() {
                     </div>
                   </>
                 )}
-                {(selectedLesson.studyCards || activeLetterIndex === selectedLesson.letters.length - 1) && (
+                {((selectedLesson.studyCards && activeStudyCardIndex === selectedLesson.studyCards.length - 1) || (!selectedLesson.studyCards && activeLetterIndex === selectedLesson.letters.length - 1)) && (
                   <button className="primary-button modal-button study-start" type="button" onClick={() => { setLessonPhase("practice"); setQuestionIndex(0); setSelectedAnswer(null); setTypedAnswer(""); }}>
                     Перейти к закреплению →
                   </button>
@@ -2257,18 +2340,39 @@ export default function App() {
                       </form>
                     </>
                   ) : (
-                    <div className="answer-options">
-                      {currentQuestion.options.map((option) => {
+                    <>
+                      {currentQuestion.stimulus && (
+                        <div
+                          className={`recall-stimulus ${currentQuestion.stimulusLang === "ru" ? "recall-stimulus-text" : ""} ${currentQuestion.stimulus.length > 24 ? "recall-stimulus-long" : ""}`}
+                          lang={currentQuestion.stimulusLang ?? "ar"}
+                          dir={currentQuestion.stimulusDir ?? "rtl"}
+                        >{currentQuestion.stimulus}</div>
+                      )}
+                      <div className="answer-options">
+                        {currentQuestion.options.map((option) => {
                         const isCorrect = option === currentQuestion.correct;
                         const isSelected = option === selectedAnswer;
                         const stateClass = selectedAnswer === null ? "" : isCorrect ? "answer-correct" : isSelected ? "answer-wrong" : "answer-muted";
+                        const optionStyleClass = currentQuestion.optionsStyle === "text"
+                          ? "answer-option-text"
+                          : currentQuestion.optionsStyle === "phrase"
+                            ? "answer-option-phrase"
+                            : "";
                         return (
-                          <button key={option} className={`answer-option ${stateClass}`} onClick={() => answerQuestion(option)} disabled={selectedAnswer !== null} lang="ar" dir="rtl">
+                          <button
+                            key={option}
+                            className={`answer-option ${optionStyleClass} ${stateClass}`}
+                            onClick={() => answerQuestion(option)}
+                            disabled={selectedAnswer !== null}
+                            lang={currentQuestion.optionsLang ?? "ar"}
+                            dir={currentQuestion.optionsDir ?? "rtl"}
+                          >
                             {option}
                           </button>
                         );
                       })}
-                    </div>
+                      </div>
+                    </>
                   )}
                   {selectedAnswer !== null && (
                     <div className={`answer-feedback ${currentQuestionCorrect ? "feedback-correct" : "feedback-wrong"}`} aria-live="polite">

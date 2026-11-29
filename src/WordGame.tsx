@@ -6,7 +6,7 @@ export type Word = {
   translation: string;
 };
 
-const WORDS: Word[] = [
+export const WORDS: Word[] = [
   { arabic: "كِتَاب", transliteration: "китааб", translation: "книга" },
   { arabic: "بَيْت", transliteration: "байт", translation: "дом" },
   { arabic: "بَاب", transliteration: "бааб", translation: "дверь" },

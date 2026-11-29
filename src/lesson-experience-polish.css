@@ -257,3 +257,36 @@
   .daily-mission-options button { min-height: 82px; }
 }
 @media (prefers-reduced-motion: reduce) { .daily-mission-options button { transition: none !important; } }
+
+/* ALIFLY card-first practice and Arabic script rendering. */
+.study-phrase-deck { display: grid; gap: 14px; width: min(620px, 100%); margin: 0 auto; }
+.study-phrase-deck-progress { display: grid; gap: 9px; color: var(--muted, #78847c); font-size: 10px; font-weight: 850; letter-spacing: .13em; }
+.study-phrase-deck-track { height: 7px; overflow: hidden; border-radius: 99px; background: var(--line, #e7e9df); }
+.study-phrase-deck-track span { display: block; height: 100%; border-radius: inherit; background: var(--green, #285b45); transition: width .22s ease; }
+.study-phrase-card-single { display: flex; min-height: clamp(330px, 45vh, 430px); flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: clamp(24px, 5vw, 42px); text-align: center; }
+.study-phrase-card-kicker { color: var(--muted, #78847c); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+.study-phrase-card-single .study-phrase-arabic { display: block; width: 100%; min-height: 100px; margin: 4px 0; font-size: clamp(48px, 9vw, 76px); line-height: 1.9; white-space: pre-line; }
+.study-phrase-hidden-hint { max-width: 34ch; margin: 0; color: var(--muted, #78847c); font-size: 13px; line-height: 1.6; }
+.study-card-reveal { min-height: 48px; margin-top: 6px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--green, #285b45); color: #fff; font-weight: 800; cursor: pointer; }
+.study-phrase-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted, #78847c); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.study-phrase-nav-button { min-height: 44px; padding: 0 15px; border: 1px solid var(--line, #e7e9df); border-radius: 13px; background: var(--surface, #fffefa); color: var(--text, #20372e); font-weight: 750; cursor: pointer; }
+.study-phrase-nav-button:disabled { opacity: .38; cursor: not-allowed; }
+.answer-option.answer-option-text { min-height: 68px; padding: 13px 12px; font-size: clamp(15px, 2.4vw, 18px); line-height: 1.45; letter-spacing: 0; text-align: center; }
+.answer-option.answer-option-phrase { min-height: 94px; padding: 13px 12px; font-size: clamp(18px, 2.8vw, 24px); line-height: 1.85; letter-spacing: 0; text-align: center; white-space: pre-line; }
+.study-phrase-arabic,
+.letter-flashcard-character,
+.recall-stimulus[lang="ar"],
+.answer-option[lang="ar"] {
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Tahoma, serif;
+  font-kerning: normal;
+  letter-spacing: normal !important;
+  text-rendering: optimizeLegibility;
+}
+:root[data-theme="dark"] .study-card-reveal { background: #C6F432; color: #0B0B0C; }
+:root[data-theme="dark"] .study-phrase-nav-button { border-color: var(--border, #3e5145); background: #202c26; color: #e5efe7; }
+@media(max-width:700px) {
+  .study-phrase-card-single { min-height: clamp(300px, 43svh, 380px); padding: 24px 16px; }
+  .study-phrase-card-single .study-phrase-arabic { min-height: 92px; font-size: clamp(42px, 10vw, 62px); }
+  .study-phrase-navigation { gap: 8px; }
+  .study-phrase-nav-button { min-height: 42px; padding-inline: 12px; }
+}
