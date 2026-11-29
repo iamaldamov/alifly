@@ -107,6 +107,25 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    function validMemoryState() {
+      return request.resource.data.keys().hasOnly([
+          'schemaVersion', 'updatedAt', 'items', 'recentEvents', 'syncedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'updatedAt', 'items', 'recentEvents', 'syncedAt'
+        ])
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.updatedAt is int
+        && request.resource.data.updatedAt >= 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 1000
+        && request.resource.data.recentEvents is list
+        && request.resource.data.recentEvents.size() <= 500
+        && request.resource.data.syncedAt is timestamp
+        && request.resource.data.syncedAt == request.time;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow create: if isOwner(userId) && validProfileCreate();
@@ -119,6 +138,16 @@ service cloud.firestore {
           && progressId == 'current'
           && validProgress();
         allow delete: if false;
+      }
+
+      // The memory snapshot contains opaque IDs and schedules, never lesson text.
+      // Keep it private to the owning account and bound the document size.
+      match /memory/{memoryId} {
+        allow get: if isOwner(userId) && memoryId == 'current';
+        allow create, update: if isOwner(userId)
+          && memoryId == 'current'
+          && validMemoryState();
+        allow list, delete: if false;
       }
     }
   }
