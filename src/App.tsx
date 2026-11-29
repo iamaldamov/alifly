@@ -8,7 +8,7 @@ import WordGame, { type Word } from "./WordGame";
 import { useAuth } from "./auth/AuthContext";
 import ArabicLetterNames from "./data/arabic-letter-names.json";
 import { auth, db } from "./lib/firebase";
-import { addDoc, collection, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, runTransaction, setDoc, serverTimestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
@@ -1386,11 +1386,29 @@ export default function App() {
       setMemoryCloudStatus("saving");
       try {
         const memoryRef = doc(db, "users", user.uid, "memory", "current");
-        await setDoc(memoryRef, {
-          ...payload,
-          syncedAt: serverTimestamp(),
+        const mergedState = await runTransaction(db, async (transaction) => {
+          const snapshot = await transaction.get(memoryRef);
+          const remoteState = snapshot.exists()
+            ? parseCloudMemoryState(snapshot.data())
+            : EMPTY_MEMORY_STATE;
+          const latestState = mergeMemoryStates(memoryState, remoteState);
+          const latestPayload = createCloudMemoryPayload(latestState);
+          if (!latestPayload) {
+            throw new Error("Cloud memory snapshot exceeds the safe Firestore size limit.");
+          }
+          transaction.set(memoryRef, {
+            ...latestPayload,
+            syncedAt: serverTimestamp(),
+          });
+          return latestState;
         });
-        if (!cancelled) setMemoryCloudStatus("saved");
+
+        if (cancelled) return;
+        if (JSON.stringify(mergedState) !== JSON.stringify(memoryState)) {
+          setMemoryState(mergedState);
+          saveMemoryState(user.uid, mergedState);
+        }
+        setMemoryCloudStatus("saved");
       } catch (error) {
         if (cancelled) return;
         console.error("ALIFLY: could not save cloud memory", error);
