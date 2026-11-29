@@ -53,6 +53,17 @@ function progressDocument() {
   };
 }
 
+function memoryDocument(overrides = {}) {
+  return {
+    schemaVersion: 1,
+    updatedAt: 1_795_000_000_000,
+    items: [],
+    recentEvents: [],
+    syncedAt: serverTimestamp(),
+    ...overrides,
+  };
+}
+
 test("unauthenticated visitors cannot read a learner profile", async () => {
   const guest = testEnv.unauthenticatedContext();
   await assertFails(getDoc(doc(guest.firestore(), "users/alice")));
@@ -317,4 +328,52 @@ test("lesson reports are private and immutable from client sessions", async () =
   await assertFails(getDoc(reportRef));
   await assertFails(updateDoc(reportRef, { status: "resolved" }));
   await assertFails(deleteDoc(reportRef));
+});
+
+
+test("a learner can create and read only their own memory snapshot", async () => {
+  const alice = testEnv.authenticatedContext("alice");
+  const bob = testEnv.authenticatedContext("bob");
+  const memoryRef = doc(alice.firestore(), "users/alice/memory/current");
+
+  await assertSucceeds(setDoc(memoryRef, memoryDocument()));
+  await assertSucceeds(getDoc(memoryRef));
+  await assertFails(getDoc(doc(bob.firestore(), "users/alice/memory/current")));
+});
+
+test("memory snapshots cannot be read or written by unauthenticated visitors", async () => {
+  const guest = testEnv.unauthenticatedContext();
+  const memoryRef = doc(guest.firestore(), "users/alice/memory/current");
+
+  await assertFails(getDoc(memoryRef));
+  await assertFails(setDoc(memoryRef, memoryDocument()));
+});
+
+test("memory snapshots reject unsupported schemas and unknown fields", async () => {
+  const alice = testEnv.authenticatedContext("alice");
+  const memoryRef = doc(alice.firestore(), "users/alice/memory/current");
+
+  await assertFails(setDoc(memoryRef, memoryDocument({ schemaVersion: 2 })));
+  await assertFails(setDoc(memoryRef, memoryDocument({ lessonText: "بَ" })));
+});
+
+test("memory snapshots enforce item and event collection limits", async () => {
+  const alice = testEnv.authenticatedContext("alice");
+  const memoryRef = doc(alice.firestore(), "users/alice/memory/current");
+
+  await assertFails(setDoc(memoryRef, memoryDocument({
+    items: Array.from({ length: 1_001 }, (_, index) => ({ id: `item-${index}` })),
+  })));
+  await assertFails(setDoc(memoryRef, memoryDocument({
+    recentEvents: Array.from({ length: 501 }, (_, index) => ({ id: `event-${index}` })),
+  })));
+});
+
+test("memory snapshots cannot be listed or deleted by client sessions", async () => {
+  const alice = testEnv.authenticatedContext("alice");
+  const memoryRef = doc(alice.firestore(), "users/alice/memory/current");
+
+  await assertSucceeds(setDoc(memoryRef, memoryDocument()));
+  await assertFails(getDocs(collection(alice.firestore(), "users/alice/memory")));
+  await assertFails(deleteDoc(memoryRef));
 });
