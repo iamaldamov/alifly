@@ -73,7 +73,7 @@ test("the beginner route starts at the alphabet and remembers the selected level
   await page.goto("./");
   await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("1");
 
   await page.reload();
@@ -106,5 +106,5 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
   await expect(page.getByRole("heading", { name: "Подходящий старт найден" })).toBeVisible();
   await expect(page.getByText("Начинаю с нуля")).toBeVisible();
   await page.getByRole("button", { name: "Начать обучение →" }).click();
-  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 });
