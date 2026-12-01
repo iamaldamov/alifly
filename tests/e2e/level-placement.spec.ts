@@ -68,3 +68,43 @@ test("vocabulary flashcards stay readable on an iPhone-sized viewport", async ({
   await page.getByRole("button", { name: "Далее →" }).click();
   await expect(page.locator(".study-phrase-arabic").first()).toHaveText("قَلَم");
 });
+
+test("the beginner route starts at the alphabet and remembers the selected level", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("1");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toHaveCount(0);
+});
+
+test("the letter-known route starts directly at short vowels", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Знаю буквы/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Фатха — короткий звук «а»" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("2");
+});
+
+test("the experienced-reader route starts directly at dialogue practice", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Уже умею читать/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Приветствие и ответ" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("4");
+});
+
+test("the placement diagnostic stops at the first missed foundation", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Не знаю свой уровень — проверить" }).click();
+
+  await page.getByRole("button", { name: "ت" }).click();
+  await page.getByRole("button", { name: "Продолжить →" }).click();
+
+  await expect(page.getByRole("heading", { name: "Подходящий старт найден" })).toBeVisible();
+  await expect(page.getByText("Начинаю с нуля")).toBeVisible();
+  await page.getByRole("button", { name: "Начать обучение →" }).click();
+  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+});
