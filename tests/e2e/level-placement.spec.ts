@@ -137,3 +137,19 @@ test("changing the level in profile settings preserves completed lessons after r
   await expect(reopenedSettings.getByRole("button", { name: /2 · Знаю буквы/ })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("alifly-completed-lessons") || "[]"))).toEqual([35, 36, 37]);
 });
+
+test("the learner can reopen placement from the learning dashboard and jump to a new route", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "3");
+    localStorage.setItem("alifly-learning-level:guest", "3");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+  });
+  await page.goto("./");
+
+  await page.getByRole("button", { name: "Изменить уровень" }).click();
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Знаю буквы/ }).click();
+  await expect(page.getByRole("heading", { name: "Фатха — короткий звук «а»" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("2");
+});
