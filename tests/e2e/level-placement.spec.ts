@@ -108,3 +108,32 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
   await page.getByRole("button", { name: "Начать обучение →" }).click();
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 });
+
+test("changing the level in profile settings preserves completed lessons after reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "3");
+    localStorage.setItem("alifly-learning-level:guest", "3");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+    localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37]));
+  });
+  await page.goto("./");
+
+  await page.getByRole("button", { name: "Изменить в настройках" }).click();
+  const settings = page.getByRole("dialog", { name: "Настройки" });
+  await expect(settings).toBeVisible();
+
+  const levelTwo = settings.getByRole("button", { name: /2 · Знаю буквы/ });
+  await levelTwo.click();
+  await expect(levelTwo).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("alifly-starting-level:guest"))).toBe("2");
+
+  await settings.getByRole("button", { name: "Готово" }).click();
+  await expect(page.getByText("0 из 3 уроков · Огласовки")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("alifly-completed-lessons") || "[]"))).toEqual([35, 36, 37]);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Изменить в настройках" }).click();
+  const reopenedSettings = page.getByRole("dialog", { name: "Настройки" });
+  await expect(reopenedSettings.getByRole("button", { name: /2 · Знаю буквы/ })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("alifly-completed-lessons") || "[]"))).toEqual([35, 36, 37]);
+});
