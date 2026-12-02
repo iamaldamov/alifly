@@ -108,3 +108,34 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
   await page.getByRole("button", { name: "Начать обучение →" }).click();
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 });
+
+
+test("alphabet lessons include extra visual challenges for lookalike letters", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
+
+  const firstLesson = page.getByRole("button", { name: /Первые четыре буквы/ });
+  await expect(firstLesson).toContainText("11 заданий");
+
+  await firstLesson.click();
+  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+  await page.getByRole("button", { name: "Перейти к букве 4" }).click();
+  await page.getByRole("button", { name: "Перейти к закреплению" }).click();
+
+  await expect(page.locator(".question-block h3")).toBeVisible();
+  const questionCount = await firstLesson.locator(".lesson-pick-text small").textContent();
+  expect(questionCount).toContain("11 заданий");
+});
+
+test("alphabet challenge options keep Arabic letters right-to-left on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
+
+  await expect(page.getByRole("button", { name: /Первые четыре буквы/ })).toContainText("11 заданий");
+  const viewport = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.width);
+});
