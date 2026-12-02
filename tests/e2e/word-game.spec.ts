@@ -62,3 +62,31 @@ test("matching mode checks Arabic-to-Russian pairs", async ({ page }) => {
   await page.getByRole("button", { name: "Проверить пару" }).click();
   await expect(page.locator(".word-game-match-feedback")).toContainText("Верно! Пара найдена.");
 });
+
+
+test("vocabulary activities fit a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "1");
+    localStorage.setItem("alifly-learning-level:guest", "1");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+  });
+
+  await page.goto("./");
+  await page.getByRole("button", { name: "Закрыть" }).click();
+  await page.getByRole("button", { name: "Мини-игра: слова" }).click();
+
+  const tabs = page.locator(".word-game-mode-tabs");
+  await expect(tabs).toBeVisible();
+  const tabsFit = await tabs.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
+  });
+  expect(tabsFit).toBe(true);
+
+  await page.getByRole("button", { name: "Найди пары" }).click();
+  const columns = page.locator(".word-game-match-columns");
+  await expect(columns).toBeVisible();
+  const pairsFit = await columns.evaluate((element) => element.scrollWidth <= element.clientWidth);
+  expect(pairsFit).toBe(true);
+});
