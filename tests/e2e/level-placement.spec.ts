@@ -112,8 +112,9 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
 
 
 test("alphabet lessons include extra visual challenges for lookalike letters", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("alifly-starting-level:guest", "1"));
   await page.goto("./");
-  await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
+  await page.getByRole("button", { name: /Арабский алфавит/ }).click();
 
   const firstLesson = page.getByRole("button", { name: /Первые четыре буквы/ });
   await expect(firstLesson).toContainText("11 заданий");
@@ -141,8 +142,9 @@ test("alphabet lessons include extra visual challenges for lookalike letters", a
 
 test("alphabet challenge options keep Arabic letters right-to-left on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("alifly-starting-level:guest", "1"));
   await page.goto("./");
-  await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
+  await page.getByRole("button", { name: /Арабский алфавит/ }).click();
   await expect(page.getByRole("button", { name: /Первые четыре буквы/ })).toContainText("11 заданий");
 
   const viewport = await page.evaluate(() => ({
