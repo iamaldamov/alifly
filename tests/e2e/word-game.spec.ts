@@ -60,5 +60,5 @@ test("matching mode checks Arabic-to-Russian pairs", async ({ page }) => {
   await arabicCard.click();
   await page.locator(".word-game-match-translation[data-word-key=" + JSON.stringify(wordKey) + "]").click();
   await page.getByRole("button", { name: "Проверить пару" }).click();
-  await expect(page.getByRole("status")).toContainText("Верно! Пара найдена.");
+  await expect(page.locator(".word-game-match-feedback")).toContainText("Верно! Пара найдена.");
 });
