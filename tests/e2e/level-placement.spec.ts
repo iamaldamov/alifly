@@ -110,29 +110,41 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
 });
 
 
+
 test("alphabet lessons include extra visual challenges for lookalike letters", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
 
   const firstLesson = page.getByRole("button", { name: /Первые четыре буквы/ });
   await expect(firstLesson).toContainText("11 заданий");
-
   await firstLesson.click();
   await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
   await page.getByRole("button", { name: "Перейти к букве 4" }).click();
-  await page.getByRole("button", { name: "Перейти к закреплению" }).click();
+  await page.getByRole("button", { name: /Перейти к закреплению/ }).click();
 
-  await expect(page.locator(".question-block h3")).toBeVisible();
-  const questionCount = await firstLesson.locator(".lesson-pick-text small").textContent();
-  expect(questionCount).toContain("11 заданий");
+  let foundLookalikeChallenge = false;
+  for (let index = 0; index < 11; index += 1) {
+    const prompt = page.locator(".question-block h3");
+    await expect(prompt).toBeVisible();
+    if ((await prompt.textContent())?.includes("среди похожих по форме")) {
+      foundLookalikeChallenge = true;
+      const options = page.locator(".answer-option");
+      await expect(options.first()).toHaveAttribute("lang", "ar");
+      await expect(options.first()).toHaveAttribute("dir", "rtl");
+      break;
+    }
+    await page.locator(".answer-option").first().click();
+    await page.getByRole("button", { name: /Следующий вопрос|Завершить урок/ }).click();
+  }
+  expect(foundLookalikeChallenge).toBe(true);
 });
 
 test("alphabet challenge options keep Arabic letters right-to-left on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
-
   await expect(page.getByRole("button", { name: /Первые четыре буквы/ })).toContainText("11 заданий");
+
   const viewport = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
