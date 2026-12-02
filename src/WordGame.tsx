@@ -27,7 +27,7 @@ export const WORDS: Word[] = [
   { arabic: "أَنْف", transliteration: "анф", translation: "нос" },
   { arabic: "فَم", transliteration: "фам", translation: "рот" },
   { arabic: "يَد", transliteration: "йад", translation: "рука" },
-  { arabic: "أُذُن", transliteration: "узун", translation: "ухо" },
+  { arabic: "أُذُن", transliteration: "удхун", translation: "ухо" },
   { arabic: "رَأْس", transliteration: "ра'с", translation: "голова" },
   { arabic: "وَجْه", transliteration: "ваджх", translation: "лицо" },
   { arabic: "قَلْب", transliteration: "къальб", translation: "сердце" },
