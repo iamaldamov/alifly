@@ -315,6 +315,8 @@ const stageThreeLessons: Lesson[] = [
       { ...expandedVocabularyCards[4], note: "Буква ق произносится глубже, чем ك." },
       expandedVocabularyCards[3],
       expandedVocabularyCards[11],
+      expandedVocabularyCards[12],
+      expandedVocabularyCards[13],
     ],
   ),
   makeVocabularyLesson(
@@ -326,6 +328,8 @@ const stageThreeLessons: Lesson[] = [
       expandedVocabularyCards[1],
       expandedVocabularyCards[7],
       expandedVocabularyCards[10],
+      expandedVocabularyCards[14],
+      expandedVocabularyCards[15],
     ],
   ),
   makeVocabularyLesson(
