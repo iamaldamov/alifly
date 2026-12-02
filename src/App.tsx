@@ -759,6 +759,36 @@ function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
   return shuffleQuestions([...foundationQuestions, ...letterQuestions, ...sequenceQuestions]);
 }
 
+function buildSimilarLetterQuestions(letter: Lesson["letters"][number], lessonLetters: Lesson["letters"]): Question[] {
+  const visualFamilies = [
+    ["ب", "ت", "ث"],
+    ["ج", "ح", "خ"],
+    ["د", "ذ"],
+    ["ر", "ز"],
+    ["س", "ش"],
+    ["ص", "ض"],
+    ["ط", "ظ"],
+    ["ع", "غ"],
+  ];
+  const family = visualFamilies.find((group) => group.includes(letter.character));
+  if (!family) return [];
+  const lessonCharacters = new Set(lessonLetters.map((item) => item.character));
+  const options = family.filter((character) => lessonCharacters.has(character));
+  if (options.length < 2) return [];
+  const familyNames = lessonLetters.filter((item) => options.includes(item.character));
+  const names = familyNames.map((item) => item.name.split(" (")[0]).join(", ");
+  return [{
+    prompt: `Найди букву «${letter.name.split(" (")[0]}» среди похожих по форме.`,
+    options: shuffleItems(options),
+    correct: letter.character,
+    mode: "choice",
+    optionsLang: "ar",
+    optionsDir: "rtl",
+    optionsStyle: "letter",
+    explanation: `Сравни точки и их положение. В этой группе: ${names}.`,
+  }];
+}
+
 function buildLessonQuestions(lesson: Lesson): Question[] {
   if (lesson.id >= 30) return shuffleQuestions(lesson.questions);
   if (lesson.id >= 6 && lesson.id <= 8) return buildVowelPracticeQuestions(lesson);
@@ -778,7 +808,11 @@ function buildLessonQuestions(lesson: Lesson): Question[] {
       mode: "choice",
       explanation: `Это буква «${letter.name}» — ${letter.character}.${letter.note ? ` ${letter.note}` : ""}`,
     };
-    return [recognition, ...buildLetterRecallQuestions(letter)];
+    return [
+      recognition,
+      ...buildLetterRecallQuestions(letter),
+      ...buildSimilarLetterQuestions(letter, lesson.letters),
+    ];
   });
 
   return shuffleQuestions(questions);
