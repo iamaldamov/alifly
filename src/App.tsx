@@ -308,30 +308,34 @@ function makeVocabularyLesson(
 const stageThreeLessons: Lesson[] = [
   makeVocabularyLesson(
     35,
-    "Книга, ручка, вода и хлеб",
-    "Изучи четыре повседневных слова. Сначала прочитай арабскую запись, затем открой подсказку.",
+    "Слова о предметах и семье",
+    "Изучи шесть повседневных слов о предметах и семье. Сначала прочитай арабскую запись, затем открой подсказку.",
     [
       { ...expandedVocabularyCards[0], note: "Алиф после ت обозначает долгий звук «а»." },
       { ...expandedVocabularyCards[4], note: "Буква ق произносится глубже, чем ك." },
       expandedVocabularyCards[3],
       expandedVocabularyCards[11],
+      expandedVocabularyCards[12],
+      expandedVocabularyCards[13],
     ],
   ),
   makeVocabularyLesson(
     36,
-    "Дом, дверь, школа и стул",
-    "Запомни ещё четыре знакомых предмета и места. Карточку можно открыть, когда попробуешь вспомнить значение.",
+    "Дом, школа и близкие",
+    "Запомни шесть слов о доме, школе и близких. Карточку можно открыть, когда попробуешь вспомнить значение.",
     [
       expandedVocabularyCards[2],
       expandedVocabularyCards[1],
       expandedVocabularyCards[7],
       expandedVocabularyCards[10],
+      expandedVocabularyCards[14],
+      expandedVocabularyCards[15],
     ],
   ),
   makeVocabularyLesson(
     37,
-    "Повторение 12 слов",
-    "Пройди все двенадцать слов в карточках, а затем закрепи их короткими заданиями на выбор.",
+    "Повторение 24 слов",
+    "Пройди все двадцать четыре слова в карточках, а затем закрепи их короткими заданиями на выбор.",
     expandedVocabularyCards,
     "mixed",
   ),
@@ -755,6 +759,36 @@ function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
   return shuffleQuestions([...foundationQuestions, ...letterQuestions, ...sequenceQuestions]);
 }
 
+function buildSimilarLetterQuestions(letter: Lesson["letters"][number], lessonLetters: Lesson["letters"]): Question[] {
+  const visualFamilies = [
+    ["ب", "ت", "ث"],
+    ["ج", "ح", "خ"],
+    ["د", "ذ"],
+    ["ر", "ز"],
+    ["س", "ش"],
+    ["ص", "ض"],
+    ["ط", "ظ"],
+    ["ع", "غ"],
+  ];
+  const family = visualFamilies.find((group) => group.includes(letter.character));
+  if (!family) return [];
+  const lessonCharacters = new Set(lessonLetters.map((item) => item.character));
+  const options = family.filter((character) => lessonCharacters.has(character));
+  if (options.length < 2) return [];
+  const familyNames = lessonLetters.filter((item) => options.includes(item.character));
+  const names = familyNames.map((item) => item.name.split(" (")[0]).join(", ");
+  return [{
+    prompt: `Найди букву «${letter.name.split(" (")[0]}» среди похожих по форме.`,
+    options: shuffleItems(options),
+    correct: letter.character,
+    mode: "choice",
+    optionsLang: "ar",
+    optionsDir: "rtl",
+    optionsStyle: "letter",
+    explanation: `Сравни точки и их положение. В этой группе: ${names}.`,
+  }];
+}
+
 function buildLessonQuestions(lesson: Lesson): Question[] {
   if (lesson.id >= 30) return shuffleQuestions(lesson.questions);
   if (lesson.id >= 6 && lesson.id <= 8) return buildVowelPracticeQuestions(lesson);
@@ -774,7 +808,11 @@ function buildLessonQuestions(lesson: Lesson): Question[] {
       mode: "choice",
       explanation: `Это буква «${letter.name}» — ${letter.character}.${letter.note ? ` ${letter.note}` : ""}`,
     };
-    return [recognition, ...buildLetterRecallQuestions(letter)];
+    return [
+      recognition,
+      ...buildLetterRecallQuestions(letter),
+      ...buildSimilarLetterQuestions(letter, lesson.letters),
+    ];
   });
 
   return shuffleQuestions(questions);

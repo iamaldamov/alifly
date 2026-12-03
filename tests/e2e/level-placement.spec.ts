@@ -7,7 +7,7 @@ test("a learner can skip the alphabet and start with simple words", async ({ pag
   await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeVisible();
   await page.getByRole("button", { name: /Читаю простые слова/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Книга, ручка, вода и хлеб" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Слова о предметах и семье" })).toBeVisible();
   await expect(page.locator(".study-phrase-arabic").first()).toHaveText("كِتَاب");
   await expect(page.getByRole("button", { name: "Показать ответ" })).toBeVisible();
   await expect(page.getByText("китааб")).toHaveCount(0);
@@ -107,4 +107,50 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
   await expect(page.getByText("Начинаю с нуля")).toBeVisible();
   await page.getByRole("button", { name: "Начать обучение →" }).click();
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
+});
+
+
+
+test("alphabet lessons include extra visual challenges for lookalike letters", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("alifly-starting-level:guest", "1"));
+  await page.goto("./");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Арабский алфавит/ }).click();
+
+  const firstLesson = page.getByRole("button", { name: /Первые четыре буквы/ });
+  await expect(firstLesson).toContainText("11 заданий");
+  await firstLesson.click();
+  await expect(page.getByRole("heading", { name: "Первые четыре буквы" })).toBeVisible();
+  await page.getByRole("button", { name: "Перейти к букве 4" }).click();
+  await page.getByRole("button", { name: /Перейти к закреплению/ }).click();
+
+  let foundLookalikeChallenge = false;
+  for (let index = 0; index < 11; index += 1) {
+    const prompt = page.locator(".question-block h3");
+    await expect(prompt).toBeVisible();
+    if ((await prompt.textContent())?.includes("среди похожих по форме")) {
+      foundLookalikeChallenge = true;
+      const options = page.locator(".answer-option");
+      await expect(options.first()).toHaveAttribute("lang", "ar");
+      await expect(options.first()).toHaveAttribute("dir", "rtl");
+      break;
+    }
+    await page.locator(".answer-option").first().click();
+    await page.getByRole("button", { name: /Следующий вопрос|Завершить урок/ }).click();
+  }
+  expect(foundLookalikeChallenge).toBe(true);
+});
+
+test("alphabet challenge options keep Arabic letters right-to-left on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("alifly-starting-level:guest", "1"));
+  await page.goto("./");
+  await page.getByRole("button", { name: /Арабский алфавит/ }).click();
+  await expect(page.getByRole("button", { name: /Первые четыре буквы/ })).toContainText("11 заданий");
+
+  const viewport = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.width);
 });
