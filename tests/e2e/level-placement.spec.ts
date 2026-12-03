@@ -114,6 +114,7 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
 test("alphabet lessons include extra visual challenges for lookalike letters", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("alifly-starting-level:guest", "1"));
   await page.goto("./");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /Арабский алфавит/ }).click();
 
   const firstLesson = page.getByRole("button", { name: /Первые четыре буквы/ });
