@@ -166,11 +166,7 @@
 :root[data-theme="dark"] .account-button,
 :root[data-theme="dark"] .letter-nav-button,
 :root[data-theme="dark"] .alphabet-tips-toggle,
-:root[data-theme="dark"] .letter-speak-button {
-  border: 1px solid rgba(198,244,50,.28);
-  background: rgba(198,244,50,.09);
-  color: #D8FF59;
-}
+
 :root[data-theme="dark"] .xp-counter,
 :root[data-theme="dark"] .streak,
 :root[data-theme="dark"] .language {
@@ -368,14 +364,6 @@
   min-height: 58px;
   border-radius: 19px;
   -webkit-tap-highlight-color: transparent;
-}
-
-.letter-speak-button {
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
-  min-height: 48px;
-  border-radius: 50%;
 }
 
 .hero .primary-button {
