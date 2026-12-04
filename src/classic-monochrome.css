@@ -194,7 +194,7 @@ body::before { display: none !important; }
   color: #ffffff !important;
 }
 .review-button, .theme-toggle, .account-button, .letter-nav-button,
-.alphabet-tips-toggle, .letter-speak-button, .weak-words-button {
+.alphabet-tips-toggle .weak-words-button {
   background: var(--surface) !important;
   color: var(--text) !important;
   border: 1px solid var(--border) !important;
@@ -321,8 +321,7 @@ button:disabled { opacity: .48; }
 }
 .language, .streak, .xp-counter,
 .review-button, .theme-toggle, .account-button,
-.letter-nav-button, .alphabet-tips-toggle,
-.letter-speak-button, .weak-words-button {
+.letter-nav-button, .alphabet-tips-toggle .weak-words-button {
   border: 0 !important;
   box-shadow: none !important;
 }
