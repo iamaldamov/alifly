@@ -144,7 +144,7 @@ body::before {
 .word-game-primary,
 .daily-quest-option,
 .auth-submit,
-.letter-speak-button,
+
 .letter-nav-button,
 .alphabet-tips-toggle,
 .support-project-button {
@@ -181,7 +181,7 @@ body::before {
 .account-button:active,
 .word-game-primary:active,
 .daily-quest-option:active,
-.letter-speak-button:active,
+
 .letter-nav-button:active,
 .answer-option:active {
   transform: scale(.975);
@@ -208,14 +208,6 @@ body::before {
     border-color 220ms ease,
     background-color 220ms ease,
     box-shadow 220ms ease;
-}
-
-.letter-speak-button {
-  display: inline-grid;
-  place-items: center;
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: 16px;
 }
 
 .letter-nav-button,
@@ -302,7 +294,6 @@ textarea:focus-visible {
     transform: translateY(-3px);
   }
 
-  .letter-speak-button:hover,
   .letter-nav-button:hover,
   .alphabet-tips-toggle:hover {
     transform: translateY(-2px);
@@ -414,7 +405,7 @@ textarea:focus-visible {
   .account-button,
   .word-game-primary,
   .daily-quest-option,
-  .letter-speak-button,
+
   .letter-nav-button,
   .stage-card,
   .progress-card,

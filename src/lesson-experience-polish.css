@@ -12,8 +12,6 @@
 .letter-flashcard-character{min-height:clamp(170px,24vh,230px);margin:14px 0 4px;font-size:clamp(128px,24vw,190px);line-height:1.5}
 .letter-flashcard-name{font-size:clamp(24px,3vw,30px)}
 .letter-flashcard-note{max-width:44ch;min-height:0;margin:12px 0 18px;font-size:14px;line-height:1.7}
-.letter-speak-button{min-height:48px;padding-inline:20px;border-radius:15px}
-.letter-speak-button svg{width:20px;height:20px}
 .letter-flashcard-progress{gap:8px;padding:7px 0}
 .letter-progress-dot{width:9px;height:9px}
 .letter-progress-dot.is-active{width:26px}
@@ -46,7 +44,6 @@
 :root[data-theme="dark"] .study-guidance{border-color:var(--border,#3e5145);background:rgba(255,255,255,.045)}
 :root[data-theme="dark"] .letter-flashcard{border-color:var(--border,#3e5145);background:radial-gradient(circle at 50% 34%,rgba(198,244,50,.09),transparent 42%),linear-gradient(145deg,#202c26,#17221d)}
 :root[data-theme="dark"] .letter-flashcard-character,:root[data-theme="dark"] .letter-flashcard-name{color:#e5efe7}
-:root[data-theme="dark"] .letter-speak-button,:root[data-theme="dark"] .letter-nav-button{border-color:var(--border,#3e5145);background:#24352b;color:#e5efe7}
 :root[data-theme="dark"] .answer-option{border-color:var(--border,#3e5145);background:#1d2b23;color:#e5efe7}
 :root[data-theme="dark"] .answer-option.answer-correct{border-color:#6eaa76;background:#1d3a29;color:#b9efbd}
 :root[data-theme="dark"] .answer-option.answer-wrong{border-color:#c87970;background:#422825;color:#ffd2cb}

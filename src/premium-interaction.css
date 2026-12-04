@@ -97,7 +97,7 @@
 .account-button,
 .letter-nav-button,
 .alphabet-tips-toggle,
-.letter-speak-button,
+
 .support-project-button {
   min-height: 46px;
   border-radius: 15px;
@@ -144,10 +144,6 @@
   .account-button:hover,
   .letter-nav-button:hover,
   .alphabet-tips-toggle:hover,
-  .letter-speak-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 9px 20px rgba(0,0,0,.12);
-  }
 
   .stage-card:not(:disabled):not(.stage-locked):hover,
   .progress-card:hover,
@@ -174,7 +170,7 @@
 .theme-toggle:active,
 .account-button:active,
 .letter-nav-button:active,
-.letter-speak-button:active,
+
 .answer-option:active,
 .reading-option:active {
   transform: scale(.965);
@@ -271,7 +267,7 @@ button:disabled {
   .theme-toggle,
   .account-button,
   .letter-nav-button,
-  .letter-speak-button,
+
   .answer-option,
   .reading-option,
   .stage-card,

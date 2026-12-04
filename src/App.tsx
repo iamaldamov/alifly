@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import LetterMakhrajDiagram from "./components/LetterMakhrajDiagram";
 import { useLocation, useNavigate } from "react-router-dom";
 import DailyQuest, { type DailyGoal } from "./DailyQuest";
 import AuthPanel from "./auth/AuthPanel";
@@ -18,13 +17,6 @@ import { EMPTY_MEMORY_STATE, type MemoryErrorType, type MemoryGrade, type Memory
 
 const arabicLetterNames = Object.fromEntries(
   ArabicLetterNames.map(({ character, name }) => [character, name]),
-) as Record<string, string>;
-
-const arabicLetterAudio = Object.fromEntries(
-  ArabicLetterNames.map(({ character, slug }) => [
-    character,
-    `${import.meta.env.BASE_URL}audio/letters/${slug}.wav`,
-  ]),
 ) as Record<string, string>;
 
 type Stage = {
@@ -1039,14 +1031,6 @@ export default function App() {
     try { return localStorage.getItem("alifly-swipe-hint-seen") !== "1"; } catch { return true; }
   });
   const letterTouchStartX = useRef<number | null>(null);
-  const letterAudioRef = useRef<HTMLAudioElement | null>(null);
-  const audioRequestIdRef = useRef(0);
-  const autoPlayedLetterRef = useRef<string | null>(null);
-  const [autoLetterAudio, setAutoLetterAudio] = useState<boolean>(() => {
-    try { return localStorage.getItem("alifly-auto-letter-audio") === "enabled"; } catch { return false; }
-  });
-  const [letterAudioStatus, setLetterAudioStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
-  const [letterAudioType, setLetterAudioType] = useState<"letter" | "alphabet">("letter");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [typedAnswer, setTypedAnswer] = useState("");
@@ -1070,75 +1054,6 @@ export default function App() {
   const [reportCategory, setReportCategory] = useState("incorrect_answer");
   const [reportDescription, setReportDescription] = useState("");
   const [reportStatus, setReportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-
-  const stopLetterAudio = () => {
-    audioRequestIdRef.current += 1;
-    if (letterAudioRef.current) {
-      letterAudioRef.current.pause();
-      letterAudioRef.current.onended = null;
-      letterAudioRef.current.onerror = null;
-      letterAudioRef.current.onplaying = null;
-      // Keep the same media element: iOS Safari is more reliable after the
-      // first user gesture when subsequent letter clips reuse it.
-    }
-    setLetterAudioStatus("idle");
-  };
-
-  const playAudioSample = (url: string, type: "letter" | "alphabet") => {
-    if (letterAudioStatus === "playing" && letterAudioType === type) {
-      stopLetterAudio();
-      return;
-    }
-
-    stopLetterAudio();
-    const requestId = audioRequestIdRef.current;
-    const audio = letterAudioRef.current ?? new Audio();
-    audio.pause();
-    audio.preload = "auto";
-    audio.src = url;
-    audio.load();
-    audio.onplaying = () => {
-      if (requestId === audioRequestIdRef.current) setLetterAudioStatus("playing");
-    };
-    audio.onended = () => {
-      if (requestId === audioRequestIdRef.current) {
-        setLetterAudioStatus("idle");
-      }
-    };
-    audio.onerror = () => {
-      if (requestId === audioRequestIdRef.current) setLetterAudioStatus("error");
-    };
-    letterAudioRef.current = audio;
-    setLetterAudioType(type);
-    setLetterAudioStatus("loading");
-    void audio.play().catch(() => {
-      if (requestId === audioRequestIdRef.current) setLetterAudioStatus("error");
-    });
-  };
-
-  useEffect(() => {
-    if (!selectedLesson || !selectedStage) stopLetterAudio();
-  }, [selectedLesson, selectedStage]);
-
-  useEffect(() => {
-    if (!selectedLesson || !selectedStage || lessonPhase !== "study" || selectedLesson.studyCards || !autoLetterAudio) return;
-    const current = selectedLesson.letters[activeLetterIndex];
-    if (!current) return;
-    const playbackKey = `${selectedLesson.id ?? "lesson"}:${activeLetterIndex}:${current.character}`;
-    if (autoPlayedLetterRef.current === playbackKey) return;
-    autoPlayedLetterRef.current = playbackKey;
-    const audioUrl = arabicLetterAudio[current.character];
-    if (audioUrl) playAudioSample(audioUrl, "letter");
-  }, [selectedLesson, selectedStage, activeLetterIndex, lessonPhase, autoLetterAudio]);
-
-  useEffect(() => () => {
-    if (letterAudioRef.current) {
-      letterAudioRef.current.pause();
-      letterAudioRef.current.onended = null;
-      letterAudioRef.current.onerror = null;
-      letterAudioRef.current.onplaying = null;
-    }
-  }, []);
 
   useEffect(() => {
     setDailyGoal(readDailyGoal(dailyUserId));
@@ -2154,24 +2069,9 @@ export default function App() {
                     {(() => {
                       const letter = selectedLesson.letters[activeLetterIndex];
                       if (!letter) return null;
-                      const speakLetter = () => {
-                        const audioUrl = arabicLetterAudio[letter.character];
-                        if (!audioUrl) {
-                          setLetterAudioStatus("error");
-                          return;
-                        }
-                        playAudioSample(audioUrl, "letter");
-                      };
-                      const enableAutoAudio = () => {
-                        try { localStorage.setItem("alifly-auto-letter-audio", "enabled"); } catch { /* The current session can still use autoplay. */ }
-                        autoPlayedLetterRef.current = `${selectedLesson.id ?? "lesson"}:${activeLetterIndex}:${letter.character}`;
-                        setAutoLetterAudio(true);
-                        const audioUrl = arabicLetterAudio[letter.character];
-                        if (audioUrl) playAudioSample(audioUrl, "letter");
-                      };
                       const moveLetter = (direction: -1 | 1) => {
                         setLetterSwipeDirection(direction > 0 ? "left" : "right");
-                        stopLetterAudio();
+
                         setActiveLetterIndex((current) => Math.max(0, Math.min(selectedLesson.letters.length - 1, current + direction)));
                       };
                       return (
@@ -2221,16 +2121,6 @@ export default function App() {
                             <strong className="letter-flashcard-character" lang="ar" dir="rtl">{letter.character}</strong>
                             <span className="letter-flashcard-name">{letter.name.split(" (")[0]}</span>
                             <p className="letter-flashcard-note">{letter.note ?? "Внимательно рассмотри форму этой буквы."}</p>
-                            <div className="letter-audio-actions">
-                              <button className={autoLetterAudio ? "letter-auto-audio is-enabled" : "letter-auto-audio"} type="button" onClick={enableAutoAudio} aria-pressed={autoLetterAudio}>
-                                {autoLetterAudio ? (letterAudioStatus === "error" ? "Разрешить звук" : "Автозвук включён") : "Включить автозвук"}
-                              </button>
-                              <button className={letterAudioStatus === "playing" && letterAudioType === "letter" ? "letter-speak-button is-playing" : "letter-speak-button"} type="button" onClick={speakLetter} aria-label={`Повторить произношение буквы ${letter.character}`} data-touch-hint="Повторить звук" title="Повторить звук">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10" /></svg>
-                              </button>
-                            </div>
-                            <small className="letter-audio-status" role="status">{letterAudioStatus === "loading" ? (letterAudioType === "alphabet" ? "Загружаем запись алфавита…" : "Загружаем голосовой образец…") : letterAudioStatus === "playing" ? (letterAudioType === "alphabet" ? "Воспроизводится запись алфавита" : "Воспроизводится арабское произношение") : letterAudioStatus === "error" ? "Не удалось воспроизвести аудио. Проверь интернет и попробуй снова." : "Арабская нейроозвучка · литературный арабский"}</small>
-                            <LetterMakhrajDiagram letter={letter.character} />
                           </div>
                           <div className="letter-flashcard-progress" aria-label={`Карточка ${activeLetterIndex + 1} из ${selectedLesson.letters.length}`}>
                             {selectedLesson.letters.map((item, index) => (
@@ -2241,7 +2131,7 @@ export default function App() {
                                 data-touch-hint={`Перейти к букве ${index + 1}`}
                                 aria-label={`Перейти к букве ${index + 1}`}
                                 aria-current={index === activeLetterIndex ? "step" : undefined}
-                                onClick={() => { stopLetterAudio(); setActiveLetterIndex(index); }}
+                                onClick={() => setActiveLetterIndex(index)}
                               />
                             ))}
                           </div>
