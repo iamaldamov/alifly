@@ -8,10 +8,11 @@ import WordGame, { type Word, WORDS as WORD_GAME_WORDS } from "./WordGame";
 import { useAuth } from "./auth/AuthContext";
 import ArabicLetterNames from "./data/arabic-letter-names.json";
 import { auth, db } from "./lib/firebase";
-import { addDoc, collection, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, runTransaction, setDoc, serverTimestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
+import { createCloudMemoryPayload, mergeMemoryStates, parseCloudMemoryState } from "./memory/cloud";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
 import { getMemoryInsights, memorySkillLabel } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryErrorType, type MemoryGrade, type MemoryState } from "./memory/types";
@@ -1056,6 +1057,9 @@ export default function App() {
   const [mistakes, setMistakes] = useState<Mistake[]>(readMistakes);
   const [memoryState, setMemoryState] = useState<MemoryState>(() => loadMemoryState(null));
   const [memoryOwnerId, setMemoryOwnerId] = useState("guest");
+  const [memoryCloudReady, setMemoryCloudReady] = useState(false);
+  const [memoryCloudStatus, setMemoryCloudStatus] = useState<"local" | "loading" | "pending" | "saving" | "saved" | "error">("local");
+  const [memorySyncRetry, setMemorySyncRetry] = useState(0);
   const [selectedMemoryGrade, setSelectedMemoryGrade] = useState<MemoryGrade | null>(null);
   const [selectedMemoryError, setSelectedMemoryError] = useState<MemoryErrorType>("unknown");
   const savedMemoryAssessmentRef = useRef<string | null>(null);
@@ -1166,12 +1170,49 @@ export default function App() {
     }
   }, [dailyUserId, startingLevel, selectedLesson, completedLessonIds.length, mistakes.length, dailyActivity.lessonIds.length]);
 
-  // Keep the new memory store isolated per guest/account on this device.
+  // Keep memory isolated per account, then merge the device snapshot with
+  // the owner's private Firestore snapshot. If cloud access fails, keep the
+  // local copy and require an explicit retry before attempting any cloud write.
   useEffect(() => {
-    const storageUserId = dailyUserId === "guest" ? null : dailyUserId;
+    if (authLoading) return;
+
+    const storageUserId = user?.uid ?? null;
+    const ownerId = user?.uid ?? "guest";
+    setMemoryOwnerId(ownerId);
     setMemoryState(loadMemoryState(storageUserId));
-    setMemoryOwnerId(dailyUserId);
-  }, [dailyUserId]);
+    setMemoryCloudReady(!user);
+    setMemoryCloudStatus(user ? "loading" : "local");
+
+    if (!user) return;
+
+    let cancelled = false;
+    const loadCloudMemory = async () => {
+      try {
+        const memoryRef = doc(db, "users", user.uid, "memory", "current");
+        const snapshot = await getDoc(memoryRef);
+        const remoteState = snapshot.exists()
+          ? parseCloudMemoryState(snapshot.data())
+          : EMPTY_MEMORY_STATE;
+        const latestLocalState = loadMemoryState(user.uid);
+        const mergedState = mergeMemoryStates(latestLocalState, remoteState);
+
+        if (cancelled) return;
+
+        setMemoryState(mergedState);
+        saveMemoryState(user.uid, mergedState);
+        setMemoryCloudReady(true);
+        setMemoryCloudStatus(snapshot.exists() ? "saved" : "pending");
+      } catch (error) {
+        if (cancelled) return;
+        console.error("ALIFLY: could not load cloud memory", error);
+        setMemoryCloudReady(false);
+        setMemoryCloudStatus("error");
+      }
+    };
+
+    void loadCloudMemory();
+    return () => { cancelled = true; };
+  }, [user?.uid, authLoading, memorySyncRetry]);
 
   useEffect(() => {
     if (memoryOwnerId !== dailyUserId) return;
@@ -1358,6 +1399,58 @@ export default function App() {
       window.clearTimeout(timeout);
     };
   }, [user?.uid, cloudReady, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel]);
+
+  // Cloud memory is a separate, owner-only snapshot. Local storage remains
+  // the immediate fallback; failed writes are visible and can be retried.
+  useEffect(() => {
+    if (!user || !memoryCloudReady || memoryOwnerId !== dailyUserId) return;
+
+    let cancelled = false;
+    const timeout = window.setTimeout(async () => {
+      const payload = createCloudMemoryPayload(memoryState);
+      if (!payload) {
+        setMemoryCloudStatus("error");
+        return;
+      }
+
+      setMemoryCloudStatus("saving");
+      try {
+        const memoryRef = doc(db, "users", user.uid, "memory", "current");
+        const mergedState = await runTransaction(db, async (transaction) => {
+          const snapshot = await transaction.get(memoryRef);
+          const remoteState = snapshot.exists()
+            ? parseCloudMemoryState(snapshot.data())
+            : EMPTY_MEMORY_STATE;
+          const latestState = mergeMemoryStates(memoryState, remoteState);
+          const latestPayload = createCloudMemoryPayload(latestState);
+          if (!latestPayload) {
+            throw new Error("Cloud memory snapshot exceeds the safe Firestore size limit.");
+          }
+          transaction.set(memoryRef, {
+            ...latestPayload,
+            syncedAt: serverTimestamp(),
+          });
+          return latestState;
+        });
+
+        if (cancelled) return;
+        if (JSON.stringify(mergedState) !== JSON.stringify(memoryState)) {
+          setMemoryState(mergedState);
+          saveMemoryState(user.uid, mergedState);
+        }
+        setMemoryCloudStatus("saved");
+      } catch (error) {
+        if (cancelled) return;
+        console.error("ALIFLY: could not save cloud memory", error);
+        setMemoryCloudStatus("error");
+      }
+    }, 800);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+    };
+  }, [user?.uid, memoryCloudReady, memoryOwnerId, dailyUserId, memoryState, memorySyncRetry]);
 
 
   const updateDailyGoal = (goal: DailyGoal) => {
@@ -1914,6 +2007,23 @@ export default function App() {
               </div>
             )}
           </div>
+          {user && (
+            <p className="memory-next-review" role="status" aria-live="polite">
+              {memoryCloudStatus === "loading" && "Загружаем память с других устройств…"}
+              {memoryCloudStatus === "pending" && "Подготавливаем синхронизацию памяти…"}
+              {memoryCloudStatus === "saving" && "Сохраняем расписание повторения…"}
+              {memoryCloudStatus === "saved" && "Память синхронизирована с аккаунтом."}
+              {memoryCloudStatus === "error" && (
+                <>
+                  Не удалось синхронизировать память. Локальная копия сохранена.
+                  {" "}
+                  <button className="review-button" type="button" onClick={() => setMemorySyncRetry((attempt) => attempt + 1)}>
+                    Повторить
+                  </button>
+                </>
+              )}
+            </p>
+          )}
           <div className="memory-actions">
             <button className="review-button" type="button" onClick={() => setShowWordGame((visible) => !visible)}>
               {showWordGame ? "Скрыть игру" : "Мини-игра: слова"}
