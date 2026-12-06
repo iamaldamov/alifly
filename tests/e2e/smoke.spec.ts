@@ -43,15 +43,16 @@ test("direct sign-in URL opens the sign-in dialog", async ({ page }) => {
 });
 
 
-test("first alphabet lesson shows the new articulation diagram and updates it per letter", async ({ page }) => {
+test("first alphabet lesson has no audio controls or pronunciation illustrations", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("./lessons/alif/");
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
-  await expect(page.locator(".pronunciation-visual")).toBeVisible();
-  await expect(page.locator(".pronunciation-visual__svg")).toHaveAttribute("aria-label", /Схема речевого аппарата/);
-  await expect(page.locator(".pronunciation-visual__caption strong")).toHaveText("Полость рта и горла");
+
+  await expect(page.locator("audio")).toHaveCount(0);
+  await expect(page.locator(".letter-audio-actions, .letter-audio-status, .letter-speak-button")).toHaveCount(0);
+  await expect(page.locator(".pronunciation-visual, .letter-makhraj, .letter-mouth-diagram")).toHaveCount(0);
 
   const letterCard = page.locator(".letter-flashcard");
   await letterCard.scrollIntoViewIfNeeded();
@@ -63,7 +64,6 @@ test("first alphabet lesson shows the new articulation diagram and updates it pe
   await page.mouse.move(cardBounds.x + cardBounds.width * 0.2, centerY, { steps: 8 });
   await page.mouse.up();
   await expect(page.locator(".letter-flashcard-character")).toHaveText("ب");
-  await expect(page.locator(".pronunciation-visual__caption strong")).toHaveText("Две сомкнутые губы");
 
   expect(pageErrors).toEqual([]);
 });
