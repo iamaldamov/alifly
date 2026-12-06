@@ -17,7 +17,10 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(page.locator(".app-sidebar")).toBeHidden();
   // Complete the first-visit level choice so screenshots show the actual workspace.
   await page.getByRole("button", { name: /Начинаю с нуля/ }).tap();
-  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeHidden();
+  // Selecting a level intentionally opens its first lesson; close it to test the workspace shell.
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Закрыть" }).tap();
+  await expect(page.getByRole("dialog")).toBeHidden();
 
   const assertNoHorizontalOverflow = async () => {
     const dimensions = await page.evaluate(() => ({
