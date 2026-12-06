@@ -162,6 +162,7 @@ body { color: var(--workspace-text) !important; }
 .home-screen > .daily-quest-card { margin-top: 16px; }
 .workspace-about-shortcut { display: inline-flex; gap: 8px; margin-top: 24px; padding: 8px 0; border: 0; background: transparent; color: var(--workspace-accent); font-size: 12px; font-weight: 750; cursor: pointer; }
 .workspace-about-shortcut span { font-size: 16px; }
+.workspace-quick-actions { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .workspace-quick-actions, .workspace-stage-preview, .workspace-practice-grid, .workspace-stat-grid, .workspace-about-values {
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));
@@ -272,7 +273,10 @@ body { color: var(--workspace-text) !important; }
   .continue-learning-row { align-items: flex-start; flex-direction: column; gap: 17px; }
   .continue-learning-row h2 { font-size: 21px; }
   .workspace-primary-button { width: 100%; }
-  .workspace-quick-actions, .workspace-stage-preview, .workspace-learning-list, .workspace-practice-grid, .workspace-about-values { grid-template-columns: 1fr; gap: 10px; }
+  .workspace-quick-actions { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .workspace-stage-preview, .workspace-learning-list, .workspace-practice-grid, .workspace-about-values { grid-template-columns: 1fr; gap: 10px; }
+  .workspace-quick-actions button { min-height: 88px; padding: 14px; }
+  .workspace-stage-preview button { min-height: 74px; padding: 14px 16px; }
   .workspace-quick-actions button, .workspace-stage-preview button { min-height: 94px; }
   .workspace-section-heading { align-items: flex-start; flex-direction: column; }
   .workspace-learning-stage { min-height: 116px; padding: 15px; }
