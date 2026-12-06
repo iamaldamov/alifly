@@ -23,10 +23,9 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(page.getByRole("dialog")).toBeHidden();
   // New users are also asked to choose a daily goal before entering the workspace.
   const dailyMission = page.locator(".daily-mission-dialog");
-  if (await dailyMission.isVisible()) {
-    await dailyMission.locator(".daily-mission-options button").first().tap();
-    await expect(page.locator(".daily-mission-backdrop")).toBeHidden();
-  }
+  await expect(dailyMission).toBeVisible({ timeout: 10000 });
+  await dailyMission.locator(".daily-mission-options button").first().tap();
+  await expect(page.locator(".daily-mission-backdrop")).toBeHidden();
 
   const assertNoHorizontalOverflow = async () => {
     const dimensions = await page.evaluate(() => ({
