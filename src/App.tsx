@@ -1377,8 +1377,6 @@ export default function App() {
     if (selectedAnswer !== null || !selectedLesson) return;
     setSelectedAnswer(answer);
     const question = selectedLesson.questions[questionIndex];
-    const answerIsCorrect = isCorrectAnswer(question, answer);
-    setSelectedMemoryGrade(answerIsCorrect ? "good" : "again");
     const mistakeId = reviewMode
       ? reviewMistakeIds[questionIndex]
       : `${selectedLesson.id}:${question.prompt}${question.stimulus ? `:${question.stimulus}` : ""}`;
@@ -2022,7 +2020,7 @@ export default function App() {
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <p className="study-guidance">
                   {selectedLesson.studyCards
-                    ? "Попробуй прочитать арабскую запись и вспомнить значение. Нажми «Показать ответ», чтобы открыть звучание и перевод."
+                    ? "Попробуй прочитать арабскую запись и вспомнить значение. Нажми «Показать ответ», чтобы открыть транскрипцию и перевод."
                     : "Сначала внимательно изучи карточки всех букв. Когда будешь готов, переходи к простой проверке."}
                 </p>
                 {selectedLesson.studyCards ? (
@@ -2168,7 +2166,7 @@ export default function App() {
                       {showAlphabetTips && (
                         <div className="alphabet-tips-content">
                           <p><strong>1. Заведи отдельный блокнот.</strong> Записывай букву крупно, рядом — её название и произношение.</p>
-                          <p><strong>2. Слушай и повторяй.</strong> Нажми на звук, затем произнеси название самостоятельно.</p>
+                          <p><strong>2. Произноси самостоятельно.</strong> Прочитай название буквы и повтори его несколько раз.</p>
                           <p><strong>3. Пиши рукой.</strong> Повтори каждую букву 5 раз, сверяясь с карточкой.</p>
                           <p><strong>4. Повторяй понемногу.</strong> Изучи 2–4 буквы, сделай перерыв и вернись к ним позже.</p>
                         </div>
