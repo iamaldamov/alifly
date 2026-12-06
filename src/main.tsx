@@ -12,6 +12,7 @@ import "./premium-interaction.css";
 import "./expanded-hero.css";
 import "./lesson-experience-polish.css";
 import "./classic-monochrome.css";
+import "./homepage-redesign.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

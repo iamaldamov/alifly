@@ -13,7 +13,7 @@ import { signInAnonymously } from "firebase/auth";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
-import { getMemoryInsights, memorySkillLabel } from "./memory/analytics";
+import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryErrorType, type MemoryGrade, type MemoryState } from "./memory/types";
 
 const arabicLetterNames = Object.fromEntries(
@@ -1015,6 +1015,7 @@ export default function App() {
   const isLessonsRoute = routePath === "/lessons";
   const isAlifRoute = routePath === "/lessons/alif";
   const isLoginRoute = routePath === "/login";
+  const [activeView, setActiveView] = useState<"home" | "learning" | "practice" | "progress" | "about">(() => routePath === "/lessons" || routePath.startsWith("/lessons/") ? "learning" : "home");
   const dailyUserId = user?.uid ?? "guest";
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
   const [dailyActivity, setDailyActivity] = useState<DailyActivity>(() => readDailyActivity("guest"));
@@ -1378,6 +1379,15 @@ export default function App() {
       localStorage.setItem(startingLevelStorageKey(dailyUserId), String(level));
     } catch {
       // The selected route remains active for this session if storage is blocked.
+    }
+  };
+
+  const openCurrentLearning = () => {
+    const currentStageId = stageFourUnlocked ? 4 : stageThreeUnlocked ? 3 : stageTwoUnlocked ? 2 : 1;
+    const stage = stages.find((item) => item.id === currentStageId) ?? stages[0];
+    if (stage) {
+      setSelectedStage(stage);
+      setSelectedLesson(null);
     }
   };
 
@@ -1785,20 +1795,36 @@ export default function App() {
   }
 
   return (
-    <main className="app">
-      <header className="topbar">
-        <a className="logo" href={import.meta.env.BASE_URL} aria-label="ALIFLY — главная">
-          <span className="logo-mark">ا</span>
+    <main className="app app-workspace">
+      <aside className="app-sidebar" aria-label="Основная навигация">
+        <a className="sidebar-brand" href={import.meta.env.BASE_URL} aria-label="ALIFLY — главная">
+          <span className="sidebar-brand-mark">ا</span>
           <span>ALIFLY</span>
         </a>
-        <div className="topbar-right">
-          <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
-            <span className="streak-icon" aria-hidden="true">🔥</span>
-            <span className="streak-count">{streak}</span>
-          </span>
-          <AuthPanel cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
-        </div>
-      </header>
+        <span className="sidebar-caption">АРАБСКИЙ С НУЛЯ</span>
+        <div className="sidebar-divider" />
+        <nav className="sidebar-nav">
+          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span>•</span>Главная</button>
+          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span>•</span>Обучение</button>
+          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span>•</span>Практика</button>
+          <button type="button" className={activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("progress")} aria-current={activeView === "progress" ? "page" : undefined}><span>•</span>Мой прогресс</button>
+        </nav>
+        <div className="sidebar-divider sidebar-divider-lower" />
+        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span>•</span>О проекте</button>
+        <div className="sidebar-project-note"><strong>Открытый проект</strong><span>Бесплатно. Без рекламы.</span></div>
+      </aside>
+
+      <div className="app-main">
+        <header className="workspace-topbar">
+          <span className="workspace-current-title">{{ home: "Главная", learning: "Обучение", practice: "Практика", progress: "Мой прогресс", about: "О проекте" }[activeView]}</span>
+          <div className="topbar-right">
+            <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
+              <span className="streak-icon" aria-hidden="true">🔥</span>
+              <span className="streak-count">{streak}</span>
+            </span>
+            <AuthPanel cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
+          </div>
+        </header>
 
       {showSettings && (
         <div className="alifly-settings-backdrop" onClick={() => setShowSettings(false)}>
@@ -1853,114 +1879,146 @@ export default function App() {
         />
       )}
 
-      <section className="hero">
-        <div className="hero-content">
-          <h1>Открой для себя <span>арабский язык.</span></h1>
-          <p>Понятный путь от первой буквы до уверенного чтения. Короткие уроки и заметный прогресс — в твоём темпе.</p>
-          <div className="hero-actions">
-            <button className="primary-button" data-touch-hint="Перейди к программе и начни с первого короткого урока" onClick={() => { if (location.pathname !== "/lessons") navigate("/lessons"); else document.getElementById("learning-path")?.scrollIntoView({ behavior: "smooth" }); }}>
-              Начать обучение <span>↗</span>
-            </button>
-          </div>
-        </div>
-      </section>
+      {activeView === "home" && (
+        <div className="workspace-content home-screen">
+          <section className="workspace-heading">
+            <span className="workspace-eyebrow">АС-САЛЯМУ АЛЕЙКУМ</span>
+            <h1>Продолжим изучать арабский?</h1>
+            <p>Небольшой шаг сегодня — уверенность завтра.</p>
+          </section>
 
-      <DailyQuest
-        goal={dailyGoal}
-        completedCount={dailyCompletedCount}
-        onEdit={() => setShowSettings(true)}
-      />
-
-      <section className="progress-section">
-        <div>
-          <span className="section-label">ТВОЙ ПРОГРЕСС</span>
-          <h2>Каждый шаг важен</h2>
-        </div>
-        <div className="progress-card">
-          <div className="progress-info"><span>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков · {activeRoute.stageTitle}</span><strong>{activeRoutePercent}%</strong></div>
-          <div className="progress-track"><div className="progress-fill" style={{ width: `${activeRoutePercent}%` }} /></div>
-          <p>{activeRouteCompletedCount === activeRoute.lessons.length ? "Этот учебный маршрут завершён. Отличная работа!" : "Продолжай с того места, где остановился. Прогресс сохраняется в твоём аккаунте."}</p>
-          <div className="memory-insights" aria-label="Состояние памяти">
-            <div className="memory-insight"><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
-            <div className="memory-insight"><strong>{dueMistakes.length}</strong><span>пора повторить</span></div>
-            <div className="memory-insight"><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
-            {memoryInsights.skillCounts.length > 0 && (
-              <div className="memory-skill-list">
-                <span className="memory-skill-heading">Что требует внимания</span>
-                {memoryInsights.skillCounts.slice(0, 3).map((skill) => (
-                  <div className="memory-skill-row" key={skill.skill}>
-                    <span>{memorySkillLabel(skill.skill)}</span>
-                    <strong>{skill.accuracyPercent}%</strong>
-                  </div>
-                ))}
+          <section className="continue-learning-panel">
+            <span className="panel-kicker">ПРОДОЛЖИТЬ ОБУЧЕНИЕ</span>
+            <div className="continue-learning-row">
+              <div>
+                <h2>{activeRoute.stageTitle}</h2>
+                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? "Все уроки этого этапа пройдены"} · {activeRouteCompletedCount} из {activeRoute.lessons.length} уроков</p>
               </div>
-            )}
-          </div>
-          <div className="memory-actions">
-            <button className="review-button" type="button" onClick={() => setShowWordGame((visible) => !visible)}>
-              {showWordGame ? "Скрыть игру" : "Мини-игра: слова"}
-            </button>
-            {dueMistakes.length > 0 && (
-              <button className="review-button" type="button" onClick={startReview}>
-                Повторить по расписанию · {dueMistakes.length}
-              </button>
-            )}
-            {weakMistakes.length > 0 && (
-              <button className="review-button weak-words-button" type="button" onClick={startWeakReview}>
-                Слабые слова · {weakMistakes.length}
-              </button>
-            )}
-            {dueMistakes.length === 0 && mistakes.length > 0 && (
-              <p className="memory-next-review">Следующее повторение запланировано автоматически.</p>
-            )}
-            <button className="review-button level-change-button" type="button" onClick={() => setShowLevelSettings(true)}>
-              Изменить уровень
-            </button>
-          </div>
-          {showWordGame && <WordGame onAnswer={recordWordGameAnswer} />}
-        </div>
-      </section>
+              <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>Продолжить</button>
+            </div>
+            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего этапа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+          </section>
 
-      <section className="learning-section" id="learning-path">
-        <div className="section-heading">
-          <div><span className="section-label">ПРОГРАММА ОБУЧЕНИЯ</span><h2>Твой путь</h2></div>
-          <span className="stage-count">4 этапа</span>
-        </div>
-        <div className="stage-list">
-          {stages.map((stage) => {
-            const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
-            return (
-              <button className={`stage-card ${unlocked ? "" : "stage-locked"}`} key={stage.id} data-touch-hint={unlocked ? `Открой этап «${stage.title}» и выбери доступный урок` : undefined} disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
-                <span className="stage-icon">{stage.icon}</span>
-                <span className="stage-info">
-                  <span className="stage-number">ЭТАП {stage.id}</span>
-                  <strong>{stage.title}</strong>
-                  <span className="stage-description">{stage.description}</span>
-                  <span className="lesson-count">
-                    {stage.id === 1
-                      ? firstStageCompletedCount + "/" + lessons.length + " уроков алфавита"
-                      : stage.id === 2
-                        ? unlocked ? (examPassed ? "Открыт после экзамена" : "Открыт по выбранному уровню") : stage.lessons + " урока"
-                        : stage.id === 3
-                          ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length + "/" + stageThreeLessons.length + " урока чтения"
-                          : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length + "/" + stageFourLessons.length + " уроков диалогов"}
-                  </span>
-                </span>
-                <span className="stage-arrow">{unlocked ? "→" : "🔒"}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+          <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
+            <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Мини-игра: слова</strong><span>Тренируй память в игровом формате.</span></button>
+          </section>
 
-      <footer className="footer">
-        <span className="footer-logo">ALIFLY</span>
-        <p>Учись с интересом. Продвигайся с уверенностью.</p>
-        <a className="support-project-button" href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer" aria-label="Открыть страницу поддержки ALIFLY в Telegram">
-          Поддержать ALIFLY в Telegram <span aria-hidden="true">↗</span>
-        </a>
-        <span>Создано с заботой о знаниях.</span>
-      </footer>
+          <section className="workspace-route-preview">
+            <div className="workspace-section-heading">
+              <div><span className="workspace-eyebrow">ТВОЙ МАРШРУТ</span><h2>Путь к чтению</h2><p>Последовательные этапы обучения.</p></div>
+              <button type="button" className="workspace-text-button" onClick={() => setActiveView("learning")}>Все этапы <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="workspace-stage-preview">
+              {stages.slice(0, 3).map((stage) => (
+                <button key={stage.id} type="button" onClick={() => { setActiveView("learning"); setSelectedStage(stage); setSelectedLesson(null); }}>
+                  <strong>0{stage.id} · {stage.title}</strong>
+                  <span>{stage.description}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>О проекте ALIFLY <span aria-hidden="true">→</span></button>
+        </div>
+      )}
+
+      {activeView === "learning" && (
+        <div className="workspace-content">
+          <section className="workspace-heading">
+            <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
+            <h1>Обучение</h1>
+            <p>Выбери этап и продолжай с того места, где остановился.</p>
+          </section>
+          <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
+          <div className="workspace-learning-list">
+            {stages.map((stage) => {
+              const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
+              const completed = stage.id === 1
+                ? firstStageCompletedCount
+                : stage.id === 2
+                  ? stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
+                  : stage.id === 3
+                    ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
+                    : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
+              return (
+                <button key={stage.id} type="button" className={`workspace-learning-stage ${unlocked ? "" : "is-locked"}`} disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
+                  <span className="workspace-stage-icon" lang="ar" dir="rtl">{stage.icon}</span>
+                  <span className="workspace-stage-copy"><small>ЭТАП {stage.id} · {stage.lessons} УРОКОВ</small><strong>{stage.title}</strong><span>{stage.description}</span><em>{unlocked ? `${completed} уроков пройдено` : "Сначала заверши предыдущий этап"}</em></span>
+                  <span className="workspace-stage-arrow" aria-hidden="true">{unlocked ? "→" : "🔒"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {activeView === "practice" && (
+        <div className="workspace-content">
+          <section className="workspace-heading">
+            <span className="workspace-eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</span>
+            <h1>Практика</h1>
+            <p>Повторяй изученное и возвращайся к темам, которые требуют внимания.</p>
+          </section>
+          <div className="workspace-practice-grid">
+            <button type="button" onClick={openCurrentLearning}><strong>Карточки</strong><span>Повтори буквы и их формы.</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>Выбор ответа</strong><span>Проверь, что уже запомнил.</span></button>
+            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
+          </div>
+          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
+          {showWordGame && <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>}
+          <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
+        </div>
+      )}
+
+      {activeView === "progress" && (
+        <div className="workspace-content">
+          <section className="workspace-heading">
+            <span className="workspace-eyebrow">ТВОИ РЕЗУЛЬТАТЫ</span>
+            <h1>Мой прогресс</h1>
+            <p>Смотри, что уже освоено и чему стоит уделить внимание.</p>
+          </section>
+          <section className="workspace-progress-panel">
+            <div className="workspace-progress-title"><div><span className="panel-kicker">ТЕКУЩИЙ МАРШРУТ</span><h2>{activeRoute.stageTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
+            <p>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков пройдено</p>
+            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+          </section>
+          <div className="workspace-stat-grid">
+            <div><strong>{completedLessonIds.length}</strong><span>пройдено уроков</span></div>
+            <div><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
+            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
+            <div><strong>{streak}</strong><span>дней серии</span></div>
+          </div>
+          <section className="workspace-attention-panel">
+            <div><span className="panel-kicker">ПОВТОРЕНИЕ</span><h2>Что требует внимания</h2><p>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий пора повторить.` : "Сейчас нет заданий, ожидающих повторения."}</p></div>
+            <button className="workspace-secondary-button" type="button" onClick={startReview} disabled={dueMistakes.length === 0}>Начать повторение</button>
+          </section>
+        </div>
+      )}
+
+      {activeView === "about" && (
+        <div className="workspace-content">
+          <section className="workspace-heading">
+            <span className="workspace-eyebrow">ОТКРЫТЫЙ ОБРАЗОВАТЕЛЬНЫЙ ПРОЕКТ</span>
+            <h1>О проекте ALIFLY</h1>
+            <p>Помогаем русскоязычным начинающим изучать арабский язык с нуля.</p>
+          </section>
+          <section className="workspace-about-panel">
+            <h2>Знания должны быть доступны каждому.</h2>
+            <p>ALIFLY создаётся как бесплатный образовательный проект — без рекламы и обязательной подписки. Поддержка проекта остаётся добровольной.</p>
+            <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">Поддержать проект <span aria-hidden="true">↗</span></a>
+          </section>
+          <div className="workspace-about-values"><div><strong>Бесплатно</strong><span>Основное обучение доступно без оплаты.</span></div><div><strong>Последовательно</strong><span>Материал разделён на понятные этапы.</span></div><div><strong>Для начинающих</strong><span>Можно начать с первых арабских букв.</span></div></div>
+        </div>
+      )}
+
+      <nav className="mobile-bottom-nav" aria-label="Навигация по разделам">
+        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span>⌂</span>Главная</button>
+        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span>ا</span>Обучение</button>
+        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span>◇</span>Практика</button>
+        <button type="button" className={activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("progress")} aria-current={activeView === "progress" ? "page" : undefined}><span>↗</span>Прогресс</button>
+      </nav>
 
       {selectedStage && (
         <div className="modal-backdrop" onClick={closeStage}>
@@ -2434,6 +2492,7 @@ export default function App() {
           </section>
         </div>
       )}
+        </div>
     </main>
   );
 }
