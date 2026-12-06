@@ -13,7 +13,7 @@ import { signInAnonymously } from "firebase/auth";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
-import { getMemoryInsights, memorySkillLabel } from "./memory/analytics";
+import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryErrorType, type MemoryGrade, type MemoryState } from "./memory/types";
 
 const arabicLetterNames = Object.fromEntries(
