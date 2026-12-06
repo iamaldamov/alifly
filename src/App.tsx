@@ -1855,31 +1855,13 @@ export default function App() {
 
       <section className="hero">
         <div className="hero-content">
-          <div className="hero-overline">
-            <span className="hero-overline-line" />
-            <span>{startingLevel === 4 ? "АРАБСКИЙ · ПРАКТИКА" : startingLevel === 3 ? "АРАБСКИЙ · ЧТЕНИЕ" : startingLevel === 2 ? "АРАБСКИЙ · ОГЛАСОВКИ" : "АРАБСКИЙ · С НУЛЯ"}</span>
-            <span className="hero-overline-index">01 / 04</span>
-          </div>
           <h1>Открой для себя <span>арабский язык.</span></h1>
           <p>Понятный путь от первой буквы до уверенного чтения. Короткие уроки и заметный прогресс — в твоём темпе.</p>
           <div className="hero-actions">
             <button className="primary-button" data-touch-hint="Перейди к программе и начни с первого короткого урока" onClick={() => { if (location.pathname !== "/lessons") navigate("/lessons"); else document.getElementById("learning-path")?.scrollIntoView({ behavior: "smooth" }); }}>
               Начать обучение <span>↗</span>
             </button>
-            <span className="hero-action-note">Первые уроки доступны бесплатно</span>
           </div>
-          <div className="hero-bottomline">
-            <span>БУКВЫ</span><i />
-            <span>ЧТЕНИЕ</span><i />
-            <span>ПРОГРЕСС</span>
-          </div>
-        </div>
-        <div className="hero-index-art" aria-hidden="true">
-          <span className="hero-index-caption">THE ARABIC<br/>LEARNING JOURNEY</span>
-          <span className="hero-index-number">01</span>
-          <span className="hero-index-orbit hero-index-orbit-one" />
-          <span className="hero-index-orbit hero-index-orbit-two" />
-          <span className="hero-index-foot">ALIFLY® · EST. FOR LEARNERS</span>
         </div>
       </section>
 
