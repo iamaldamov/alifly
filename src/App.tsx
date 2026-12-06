@@ -1791,6 +1791,12 @@ export default function App() {
           <span className="logo-mark">ا</span>
           <span>ALIFLY</span>
         </a>
+        <nav className="home-nav" aria-label="Основная навигация">
+          <a href="#learning-path">Программа</a>
+          <a href="#practice">Методика</a>
+          <a href="#about">О проекте</a>
+          <a href="#faq">FAQ</a>
+        </nav>
         <div className="topbar-right">
           <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
             <span className="streak-icon" aria-hidden="true">🔥</span>
@@ -1853,113 +1859,156 @@ export default function App() {
         />
       )}
 
-      <section className="hero">
-        <div className="hero-content">
-          <h1>Открой для себя <span>арабский язык.</span></h1>
-          <p>Понятный путь от первой буквы до уверенного чтения. Короткие уроки и заметный прогресс — в твоём темпе.</p>
-          <div className="hero-actions">
-            <button className="primary-button" data-touch-hint="Перейди к программе и начни с первого короткого урока" onClick={() => { if (location.pathname !== "/lessons") navigate("/lessons"); else document.getElementById("learning-path")?.scrollIntoView({ behavior: "smooth" }); }}>
-              Начать обучение <span>↗</span>
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <span className="home-eyebrow">АРАБСКИЙ ЯЗЫК · С НУЛЯ</span>
+          <h1>Арабский, который <span>открывает новый путь.</span></h1>
+          <p>Освой буквы, научись читать и сделай первый шаг к пониманию языка Корана — в своём темпе.</p>
+          <div className="home-hero-actions">
+            <button className="home-primary-button" type="button" onClick={() => { if (location.pathname !== "/lessons") navigate("/lessons"); else document.getElementById("learning-path")?.scrollIntoView({ behavior: "smooth" }); }}>
+              Начать обучение <span aria-hidden="true">↗</span>
             </button>
+            <a className="home-secondary-link" href="#learning-path">Посмотреть программу <span aria-hidden="true">↓</span></a>
           </div>
+          <p className="home-free-note">Бесплатно. Без рекламы. Без обязательной подписки.</p>
+        </div>
+        <div className="home-hero-art" aria-label="Арабская буква ба с огласовкой фатха">
+          <span className="home-arabic-glyph" lang="ar" dir="rtl">بَ</span>
+          <span className="home-art-caption">ПЕРВАЯ БУКВА</span>
+          <span className="home-art-subcaption">28 букв · один путь к чтению</span>
         </div>
       </section>
 
-      <DailyQuest
-        goal={dailyGoal}
-        completedCount={dailyCompletedCount}
-        onEdit={() => setShowSettings(true)}
-      />
-
-      <section className="progress-section">
-        <div>
-          <span className="section-label">ТВОЙ ПРОГРЕСС</span>
-          <h2>Каждый шаг важен</h2>
+      <section className="home-program-section" id="learning-path">
+        <div className="home-section-intro">
+          <span className="home-section-label">ПОНЯТНЫЙ МАРШРУТ</span>
+          <h2>Не нужно знать арабский заранее.</h2>
+          <p>Обучение выстроено последовательно: каждый этап готовит к следующему.</p>
         </div>
-        <div className="progress-card">
-          <div className="progress-info"><span>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков · {activeRoute.stageTitle}</span><strong>{activeRoutePercent}%</strong></div>
-          <div className="progress-track"><div className="progress-fill" style={{ width: `${activeRoutePercent}%` }} /></div>
-          <p>{activeRouteCompletedCount === activeRoute.lessons.length ? "Этот учебный маршрут завершён. Отличная работа!" : "Продолжай с того места, где остановился. Прогресс сохраняется в твоём аккаунте."}</p>
-          <div className="memory-insights" aria-label="Состояние памяти">
-            <div className="memory-insight"><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
-            <div className="memory-insight"><strong>{dueMistakes.length}</strong><span>пора повторить</span></div>
-            <div className="memory-insight"><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
-            {memoryInsights.skillCounts.length > 0 && (
-              <div className="memory-skill-list">
-                <span className="memory-skill-heading">Что требует внимания</span>
-                {memoryInsights.skillCounts.slice(0, 3).map((skill) => (
-                  <div className="memory-skill-row" key={skill.skill}>
-                    <span>{memorySkillLabel(skill.skill)}</span>
-                    <strong>{skill.accuracyPercent}%</strong>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="memory-actions">
-            <button className="review-button" type="button" onClick={() => setShowWordGame((visible) => !visible)}>
-              {showWordGame ? "Скрыть игру" : "Мини-игра: слова"}
-            </button>
-            {dueMistakes.length > 0 && (
-              <button className="review-button" type="button" onClick={startReview}>
-                Повторить по расписанию · {dueMistakes.length}
-              </button>
-            )}
-            {weakMistakes.length > 0 && (
-              <button className="review-button weak-words-button" type="button" onClick={startWeakReview}>
-                Слабые слова · {weakMistakes.length}
-              </button>
-            )}
-            {dueMistakes.length === 0 && mistakes.length > 0 && (
-              <p className="memory-next-review">Следующее повторение запланировано автоматически.</p>
-            )}
-            <button className="review-button level-change-button" type="button" onClick={() => setShowLevelSettings(true)}>
-              Изменить уровень
-            </button>
-          </div>
-          {showWordGame && <WordGame onAnswer={recordWordGameAnswer} />}
-        </div>
-      </section>
-
-      <section className="learning-section" id="learning-path">
-        <div className="section-heading">
-          <div><span className="section-label">ПРОГРАММА ОБУЧЕНИЯ</span><h2>Твой путь</h2></div>
-          <span className="stage-count">4 этапа</span>
-        </div>
-        <div className="stage-list">
+        <div className="home-stage-grid">
           {stages.map((stage) => {
             const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
+            const completed = stage.id === 1
+              ? firstStageCompletedCount
+              : stage.id === 2
+                ? stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
+                : stage.id === 3
+                  ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
+                  : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
             return (
-              <button className={`stage-card ${unlocked ? "" : "stage-locked"}`} key={stage.id} data-touch-hint={unlocked ? `Открой этап «${stage.title}» и выбери доступный урок` : undefined} disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
-                <span className="stage-icon">{stage.icon}</span>
-                <span className="stage-info">
-                  <span className="stage-number">ЭТАП {stage.id}</span>
-                  <strong>{stage.title}</strong>
-                  <span className="stage-description">{stage.description}</span>
-                  <span className="lesson-count">
-                    {stage.id === 1
-                      ? firstStageCompletedCount + "/" + lessons.length + " уроков алфавита"
-                      : stage.id === 2
-                        ? unlocked ? (examPassed ? "Открыт после экзамена" : "Открыт по выбранному уровню") : stage.lessons + " урока"
-                        : stage.id === 3
-                          ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length + "/" + stageThreeLessons.length + " урока чтения"
-                          : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length + "/" + stageFourLessons.length + " уроков диалогов"}
-                  </span>
-                </span>
-                <span className="stage-arrow">{unlocked ? "→" : "🔒"}</span>
+              <button className={`home-stage-tile ${unlocked ? "" : "is-locked"}`} key={stage.id} type="button" disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
+                <span className="home-stage-number">0{stage.id} / {stage.lessons} УРОКОВ</span>
+                <span className="home-stage-icon" lang="ar" dir="rtl">{stage.icon}</span>
+                <strong>{stage.title}</strong>
+                <span className="home-stage-description">{stage.description}</span>
+                <span className="home-stage-status">{unlocked ? (completed > 0 ? `${completed} пройдено` : "Открыть этап") : "Следующий этап · закрыт"} <span aria-hidden="true">↗</span></span>
               </button>
             );
           })}
         </div>
       </section>
 
-      <footer className="footer">
-        <span className="footer-logo">ALIFLY</span>
-        <p>Учись с интересом. Продвигайся с уверенностью.</p>
-        <a className="support-project-button" href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer" aria-label="Открыть страницу поддержки ALIFLY в Telegram">
-          Поддержать ALIFLY в Telegram <span aria-hidden="true">↗</span>
-        </a>
-        <span>Создано с заботой о знаниях.</span>
+      <section className="home-practice-section" id="practice">
+        <div className="home-section-intro">
+          <span className="home-section-label">УЧИСЬ ЧЕРЕЗ ДЕЙСТВИЕ</span>
+          <h2>Меньше механики. Больше понимания.</h2>
+          <p>Закрепляй материал разными способами — не только вводом ответа.</p>
+        </div>
+        <div className="home-feature-grid">
+          <article className="home-feature">
+            <span className="home-feature-index">01</span>
+            <h3>Карточки</h3>
+            <p>Изучай буквы и слова, открывай подсказки и возвращайся к материалу для повторения.</p>
+          </article>
+          <article className="home-feature">
+            <span className="home-feature-index">02</span>
+            <h3>Выбор ответа</h3>
+            <p>Проверяй себя в коротких интерактивных заданиях и сразу узнавай результат.</p>
+          </article>
+          <article className="home-feature">
+            <span className="home-feature-index">03</span>
+            <h3>Повторение ошибок</h3>
+            <p>Возвращайся к сложным вопросам и закрепляй то, что пока даётся труднее.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="home-approach-section" id="approach">
+        <div className="home-section-intro">
+          <span className="home-section-label">ПОДХОД ALIFLY</span>
+          <h2>Создано для спокойного и последовательного обучения.</h2>
+        </div>
+        <div className="home-benefit-grid">
+          <article><span>01</span><h3>С самого начала</h3><p>Начинай с букв — предварительная подготовка не требуется.</p></article>
+          <article><span>02</span><h3>Понятная система</h3><p>Материал разделён на небольшие последовательные шаги.</p></article>
+          <article><span>03</span><h3>Регулярная практика</h3><p>Уроки, карточки и упражнения помогают закреплять знания.</p></article>
+        </div>
+      </section>
+
+      <section className="home-progress-section">
+        <div className="home-progress-copy">
+          <span className="home-section-label">ТВОЙ ПУТЬ</span>
+          <h2>Большой результат начинается с одного урока.</h2>
+          <p>Отмечай пройденное, возвращайся к сложным темам и двигайся дальше в собственном ритме.</p>
+        </div>
+        <div className="home-progress-panel">
+          <span className="home-panel-kicker">ТВОЁ ОБУЧЕНИЕ</span>
+          <div className="home-progress-heading"><h3>Твой прогресс</h3><strong>{activeRoutePercent}%</strong></div>
+          <p>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков · {activeRoute.stageTitle}</p>
+          <div className="progress-track" role="progressbar" aria-label="Прогресс обучения" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}>
+            <div className="progress-fill" style={{ width: `${activeRoutePercent}%` }} />
+          </div>
+          <span className="home-progress-footnote">{activeRouteCompletedCount === activeRoute.lessons.length ? "Этот учебный маршрут завершён. Отличная работа!" : "Продолжай в своём темпе — шаг за шагом."}</span>
+          <div className="home-memory-stats">
+            <div><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
+            <div><strong>{dueMistakes.length}</strong><span>пора повторить</span></div>
+            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
+          </div>
+          <div className="memory-actions home-memory-actions">
+            <button className="review-button" type="button" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть игру" : "Мини-игра: слова"}</button>
+            {dueMistakes.length > 0 && <button className="review-button" type="button" onClick={startReview}>Повторить ошибки · {dueMistakes.length}</button>}
+            {weakMistakes.length > 0 && <button className="review-button weak-words-button" type="button" onClick={startWeakReview}>Сложные вопросы · {weakMistakes.length}</button>}
+            <button className="review-button level-change-button" type="button" onClick={() => setShowLevelSettings(true)}>Изменить уровень</button>
+          </div>
+          {showWordGame && <WordGame onAnswer={recordWordGameAnswer} />}
+        </div>
+      </section>
+
+      <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
+
+      <section className="home-free-section" id="about">
+        <span className="home-section-label">ОТКРЫТЫЙ ОБРАЗОВАТЕЛЬНЫЙ ПРОЕКТ</span>
+        <h2>Знания должны быть доступны каждому.</h2>
+        <p>ALIFLY создаётся как бесплатный проект: без рекламы и обязательной подписки. Поддержка — только по желанию.</p>
+        <a className="home-free-link" href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">Узнать о проекте и поддержать <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section className="home-meaning-section">
+        <blockquote>«Каждый большой путь начинается с первого шага».</blockquote>
+        <p>Изучение арабского требует терпения, постоянства и искреннего намерения. ALIFLY помогает сделать этот путь понятнее.</p>
+      </section>
+
+      <section className="home-faq-section" id="faq">
+        <div className="home-section-intro">
+          <span className="home-section-label">ЧАСТЫЕ ВОПРОСЫ</span>
+          <h2>Перед первым уроком.</h2>
+        </div>
+        <div className="home-faq-list">
+          <article><h3>Подойдёт ли ALIFLY абсолютному новичку?</h3><p>Да. Программа начинается с арабского алфавита.</p></article>
+          <article><h3>Нужно ли знать буквы заранее?</h3><p>Нет. Первые уроки посвящены знакомству с буквами.</p></article>
+          <article><h3>Обучение действительно бесплатное?</h3><p>Да. Проект доступен без рекламы и обязательной подписки.</p></article>
+          <article><h3>Можно ли заниматься с телефона?</h3><p>Да. Интерфейс адаптирован для мобильных экранов.</p></article>
+        </div>
+      </section>
+
+      <footer className="home-footer">
+        <div><strong>ALIFLY</strong><span>Арабский язык с нуля.</span></div>
+        <nav aria-label="Ссылки в подвале">
+          <a href="#about">О проекте</a>
+          <a href="#learning-path">Программа</a>
+          <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">Поддержка</a>
+        </nav>
+        <span>© ALIFLY</span>
       </footer>
 
       {selectedStage && (
