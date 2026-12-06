@@ -15,6 +15,9 @@ test("mobile workspace navigation fits the screen and all primary views render",
   const navigation = page.getByRole("navigation", { name: "Навигация по разделам" });
   await expect(navigation).toBeVisible();
   await expect(page.locator(".app-sidebar")).toBeHidden();
+  // Complete the first-visit level choice so screenshots show the actual workspace.
+  await page.getByRole("button", { name: /Начинаю с нуля/ }).tap();
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeHidden();
 
   const assertNoHorizontalOverflow = async () => {
     const dimensions = await page.evaluate(() => ({
@@ -28,7 +31,7 @@ test("mobile workspace navigation fits the screen and all primary views render",
 
   const capture = async (name: string) => {
     await assertNoHorizontalOverflow();
-    await page.screenshot({ path: `test-results/mobile-${name}.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/mobile-${name}.png` });
   };
 
   await expect(page.getByRole("heading", { name: "Продолжим изучать арабский?" })).toBeVisible();
