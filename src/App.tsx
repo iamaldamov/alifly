@@ -1964,6 +1964,7 @@ export default function App() {
             <button type="button" onClick={openCurrentLearning}><strong>Выбор ответа</strong><span>Проверь, что уже запомнил.</span></button>
             <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
           </div>
+          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
           <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
           {showWordGame && <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>}
           <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
