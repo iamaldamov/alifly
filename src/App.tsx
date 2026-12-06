@@ -1899,12 +1899,9 @@ export default function App() {
             <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего этапа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
           </section>
 
-          <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
-
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
             <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
-            <button type="button" onClick={() => setActiveView("practice")}><strong>Выбор ответа</strong><span>Проверь, что запомнил.</span></button>
-            <button type="button" onClick={() => { setActiveView("practice"); if (dueMistakes.length > 0) startReview(); }}><strong>Ошибки</strong><span>Вернись к сложным темам.</span></button>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
           </section>
 
           <section className="workspace-route-preview">
