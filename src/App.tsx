@@ -1902,7 +1902,7 @@ export default function App() {
           <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
 
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
-            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
             <button type="button" onClick={() => setActiveView("practice")}><strong>Выбор ответа</strong><span>Проверь, что запомнил.</span></button>
             <button type="button" onClick={() => { setActiveView("practice"); if (dueMistakes.length > 0) startReview(); }}><strong>Ошибки</strong><span>Вернись к сложным темам.</span></button>
           </section>
@@ -1963,11 +1963,11 @@ export default function App() {
             <p>Повторяй изученное и возвращайся к темам, которые требуют внимания.</p>
           </section>
           <div className="workspace-practice-grid">
-            <button type="button" onClick={() => setShowWordGame((visible) => !visible)}><strong>Мини-игра: слова</strong><span>Тренируй память на знакомых словах.</span></button>
-            <button type="button" onClick={openCurrentLearning}><strong>Уроки с заданиями</strong><span>Практикуйся в заданиях с выбором ответа.</span></button>
-            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Повторить ошибки</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет ошибок для повторения"}</span></button>
-            <button type="button" onClick={startWeakReview} disabled={weakMistakes.length === 0}><strong>Сложные вопросы</strong><span>{weakMistakes.length > 0 ? `${weakMistakes.length} вопросов требуют внимания` : "Сложных вопросов пока нет"}</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>Карточки</strong><span>Повтори буквы и их формы.</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>Выбор ответа</strong><span>Проверь, что уже запомнил.</span></button>
+            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
           </div>
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
           {showWordGame && <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>}
           <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
         </div>
