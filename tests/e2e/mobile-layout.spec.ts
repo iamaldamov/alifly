@@ -26,6 +26,12 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(dailyMission).toBeVisible({ timeout: 10000 });
   await dailyMission.locator(".daily-mission-options button").first().tap();
   await expect(page.locator(".daily-mission-backdrop")).toBeHidden();
+  // The account prompt is intentionally shown to signed-out first-time visitors.
+  const authModal = page.locator(".auth-modal");
+  if (await authModal.isVisible()) {
+    await authModal.locator(".auth-close").tap();
+    await expect(page.locator(".auth-backdrop")).toBeHidden();
+  }
 
   const assertNoHorizontalOverflow = async () => {
     const dimensions = await page.evaluate(() => ({
