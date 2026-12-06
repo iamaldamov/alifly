@@ -1902,6 +1902,7 @@ export default function App() {
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
             <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
             <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Мини-игра: слова</strong><span>Тренируй память в игровом формате.</span></button>
           </section>
 
           <section className="workspace-route-preview">
