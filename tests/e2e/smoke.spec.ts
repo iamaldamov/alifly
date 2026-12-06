@@ -65,5 +65,12 @@ test("first alphabet lesson has no audio controls or pronunciation illustrations
   await page.mouse.up();
   await expect(page.locator(".letter-flashcard-character")).toHaveText("ب");
 
+  await page.locator(".letter-progress-dot").last().click();
+  await page.getByRole("button", { name: "Перейти к закреплению →" }).click();
+  await expect(page.locator(".answer-option").first()).toBeVisible();
+  await page.locator(".answer-option").first().click();
+  await expect(page.locator(".memory-rating")).toHaveCount(0);
+  await expect(page.getByText("Насколько легко вспомнил?")).toHaveCount(0);
+
   expect(pageErrors).toEqual([]);
 });
