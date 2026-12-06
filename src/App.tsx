@@ -1921,6 +1921,7 @@ export default function App() {
               ))}
             </div>
           </section>
+          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>О проекте ALIFLY <span aria-hidden="true">→</span></button>
         </div>
       )}
 
