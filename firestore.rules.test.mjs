@@ -318,3 +318,16 @@ test("lesson reports are private and immutable from client sessions", async () =
   await assertFails(updateDoc(reportRef, { status: "resolved" }));
   await assertFails(deleteDoc(reportRef));
 });
+
+
+test("memory records remain denied until an explicit sync schema is added", async () => {
+  const alice = testEnv.authenticatedContext("alice");
+  await assertFails(setDoc(
+    doc(alice.firestore(), "users/alice/memory/card-1"),
+    {
+      schemaVersion: 1,
+      contentId: "lesson-1-question-example",
+      dueAt: 1_000,
+    },
+  ));
+});
