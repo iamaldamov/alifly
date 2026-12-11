@@ -64,32 +64,34 @@ if (!Array.isArray(seoRoutes) || seoRoutes.length === 0) {
 }
 
 // Validate the JSON-LD before publishing the build output.
-const jsonLdBlocks = Array.from(
-  indexHtml.matchAll(/<script\\s+type=["']application\\/ld\\+json["']\\s*>([\\s\\S]*?)<\\/script>/gi),
-  (match) => match[1].trim(),
-);
-if (jsonLdBlocks.length === 0) {
-  throw new Error("ALIFLY: no JSON-LD block was found in index.html.");
+const jsonLdMarker = '<script type="application/ld+json">';
+const jsonLdStart = indexHtml.indexOf(jsonLdMarker);
+const jsonLdEnd = indexHtml.indexOf("</script>", jsonLdStart + jsonLdMarker.length);
+if (jsonLdStart < 0 || jsonLdEnd < 0) {
+  throw new Error("ALIFLY: no complete JSON-LD block was found in index.html.");
 }
-for (const [index, block] of jsonLdBlocks.entries()) {
-  try {
-    JSON.parse(block);
-  } catch (error) {
-    throw new Error("ALIFLY: JSON-LD block " + (index + 1) + " is invalid.", { cause: error });
-  }
+const jsonLd = indexHtml.slice(jsonLdStart + jsonLdMarker.length, jsonLdEnd).trim();
+try {
+  JSON.parse(jsonLd);
+} catch (error) {
+  throw new Error("ALIFLY: JSON-LD in index.html is invalid.", { cause: error });
 }
 
 // The Vite SEO plugin owns sitemap.xml. Never overwrite it in postbuild.
 const sitemapFile = resolve(outputDir, "sitemap.xml");
 await access(sitemapFile);
 const sitemapXml = await readFile(sitemapFile, "utf8");
-if (!/<urlset\\b[\\s\\S]*<\\/urlset>/.test(sitemapXml)) {
+if (!sitemapXml.includes("<urlset") || !sitemapXml.includes("</urlset>")) {
   throw new Error("ALIFLY: generated sitemap.xml is not a valid urlset document.");
 }
-const sitemapLocations = Array.from(
-  sitemapXml.matchAll(/<loc>([^<]+)<\\/loc>/g),
-  (match) => match[1],
-);
+const sitemapLocations = sitemapXml
+  .split("<loc>")
+  .slice(1)
+  .map((part) => {
+    const closingTag = part.indexOf("</loc>");
+    if (closingTag < 0) throw new Error("ALIFLY: sitemap contains an unclosed loc element.");
+    return part.slice(0, closingTag).trim();
+  });
 const expectedLocations = seoRoutes.map((route) => SITE_BASE + route.path);
 const uniqueLocations = new Set(sitemapLocations);
 const missingLocations = expectedLocations.filter((url) => !uniqueLocations.has(url));
@@ -111,14 +113,14 @@ if (
 // Every non-home SEO route must have an emitted static HTML entry point.
 for (const route of seoRoutes) {
   if (route.path === "/") continue;
-  const relativePath = route.path.replace(/^\\/+|\\/+$/g, "");
+  const relativePath = route.path.slice(1, -1);
   await access(resolve(outputDir, relativePath, "index.html"));
 }
 
 // Prevent this fallback script from replacing a page emitted by the SEO plugin.
 const seoPaths = new Set(seoRoutes.map((route) => route.path));
 for (const route of routePages) {
-  const routePath = "/" + route.path.replace(/^\\/+|\\/+$/g, "") + "/";
+  const routePath = "/" + route.path + "/";
   if (seoPaths.has(routePath)) {
     throw new Error("ALIFLY: postbuild fallback would overwrite a static SEO page: " + routePath);
   }
