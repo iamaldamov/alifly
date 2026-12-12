@@ -1237,8 +1237,8 @@ export default function App() {
   // Debounce writes and expose whether cloud sync actually succeeded.
   useEffect(() => {
     // Do not write a previous account's in-memory state while the next account is loading.
-    if (!canSaveCloudProgress({
-      userId: user?.uid,
+    if (!user || !canSaveCloudProgress({
+      userId: user.uid,
       progressOwnerId,
       cloudReady,
       authLoading,
