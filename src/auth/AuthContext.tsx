@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const [{ onAuthStateChanged }, { auth }] = await Promise.all([
           import("firebase/auth"),
-          import("../lib/firebase"),
+          import("../lib/firebase-auth"),
         ]);
         if (cancelled) return;
 

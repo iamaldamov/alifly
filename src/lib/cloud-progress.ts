@@ -1,6 +1,7 @@
 import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
-import { auth, db } from "./firebase";
+import { auth } from "./firebase-auth";
+import { db } from "./firebase-db";
 
 export type CloudProgress = {
   completed_lesson_ids?: unknown;
