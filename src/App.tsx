@@ -1,19 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DailyQuest, { type DailyGoal } from "./DailyQuest";
-import AuthPanel from "./auth/AuthPanel";
-import LevelPlacement, { isLearningLevel, type LearningLevel } from "./LevelPlacement";
-import WordGame, { type Word, WORDS as WORD_GAME_WORDS } from "./WordGame";
+import AuthLauncher from "./auth/AuthLauncher";
+import { isLearningLevel, type LearningLevel } from "./learning-level";
+import { type Word, WORDS as WORD_GAME_WORDS } from "./data/arabic-vocabulary";
 import { useAuth } from "./auth/AuthContext";
 import ArabicLetterNames from "./data/arabic-letter-names.json";
-import { auth, db } from "./lib/firebase";
-import { addDoc, collection, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { signInAnonymously } from "firebase/auth";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
 import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
+
+const LevelPlacement = lazy(() => import("./LevelPlacement"));
+const WordGame = lazy(() => import("./WordGame"));
 
 const arabicLetterNames = Object.fromEntries(
   ArabicLetterNames.map(({ character, name }) => [character, name]),
@@ -1172,12 +1172,10 @@ export default function App() {
     setCloudSaveStatus("loading");
 
     const loadProgress = async () => {
-      type CloudProgress = { completed_lesson_ids?: unknown; mistakes?: unknown; streak?: number; last_study_date?: string | null; exam_passed?: boolean; daily_goal?: number; daily_activity?: unknown; starting_level?: unknown };
-      let data: CloudProgress | null = null;
+      let data: import("./lib/cloud-progress").CloudProgress | null = null;
       try {
-        const progressRef = doc(db, "users", user.uid, "progress", "current");
-        const snapshot = await getDoc(progressRef);
-        if (snapshot.exists()) data = snapshot.data() as CloudProgress;
+        const { loadCloudProgress } = await import("./lib/cloud-progress");
+        data = await loadCloudProgress(user.uid);
       } catch (error) {
         if (cancelled) return;
         console.error("ALIFLY: could not load cloud progress", error);
@@ -1243,8 +1241,8 @@ export default function App() {
     const timeout = window.setTimeout(async () => {
       setCloudSaveStatus("saving");
       try {
-        const progressRef = doc(db, "users", user.uid, "progress", "current");
-        await setDoc(progressRef, {
+        const { saveCloudProgress } = await import("./lib/cloud-progress");
+        await saveCloudProgress(user.uid, {
           completed_lesson_ids: completedLessonIds,
           mistakes,
           streak,
@@ -1253,8 +1251,7 @@ export default function App() {
           daily_goal: dailyGoal,
           daily_activity: dailyActivity,
           starting_level: startingLevel,
-          updated_at: serverTimestamp(),
-        }, { merge: true });
+        });
 
         if (cancelled) return;
         setCloudSaveStatus("saved");
@@ -1639,8 +1636,8 @@ export default function App() {
     if (!selectedLesson || !currentQuestion || reportStatus === "sending") return;
     setReportStatus("sending");
     try {
-      const reporter = auth.currentUser ?? (await signInAnonymously(auth)).user;
-      await addDoc(collection(db, "lessonReports"), {
+      const { submitCloudLessonReport } = await import("./lib/cloud-progress");
+      await submitCloudLessonReport({
         category: reportCategory,
         description: reportDescription.trim(),
         lessonId: selectedLesson.id,
@@ -1648,10 +1645,8 @@ export default function App() {
         questionIndex: questionIndex + 1,
         prompt: currentQuestion.prompt,
         stimulus: currentQuestion.stimulus ?? "",
-        reporterUid: reporter.uid,
         source: "lesson",
         status: "new",
-        createdAt: serverTimestamp(),
       });
       setReportStatus("sent");
       setReportDescription("");
@@ -1724,7 +1719,7 @@ export default function App() {
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
-            <AuthPanel cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
+            <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
           </div>
         </header>
 
@@ -1774,11 +1769,13 @@ export default function App() {
       )}
 
       {(shouldShowLevelPlacement || showLevelSettings) && (
-        <LevelPlacement
-          currentLevel={startingLevel}
-          onSelectLevel={startLearningLevel}
-          onClose={showLevelSettings && !shouldShowLevelPlacement ? () => setShowLevelSettings(false) : undefined}
-        />
+        <Suspense fallback={<div className="level-placement-loading" role="status">Подготавливаем учебный маршрут…</div>}>
+          <LevelPlacement
+            currentLevel={startingLevel}
+            onSelectLevel={startLearningLevel}
+            onClose={showLevelSettings && !shouldShowLevelPlacement ? () => setShowLevelSettings(false) : undefined}
+          />
+        </Suspense>
       )}
 
       {activeView === "home" && (
@@ -1869,7 +1866,11 @@ export default function App() {
           </div>
           {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
           <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
-          {showWordGame && <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>}
+          {showWordGame && (
+            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем мини-игру…</div>}>
+              <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>
+            </Suspense>
+          )}
           <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
         </div>
       )}
