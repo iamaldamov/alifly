@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DailyQuest, { type DailyGoal } from "./DailyQuest";
 import AuthLauncher from "./auth/AuthLauncher";
+import LevelPlacement from "./LevelPlacement";
 import { isLearningLevel, type LearningLevel } from "./learning-level";
 import { type Word, WORDS as WORD_GAME_WORDS } from "./data/arabic-vocabulary";
 import { useAuth } from "./auth/AuthContext";
@@ -12,7 +13,6 @@ import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
 import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
 
-const LevelPlacement = lazy(() => import("./LevelPlacement"));
 const WordGame = lazy(() => import("./WordGame"));
 
 const arabicLetterNames = Object.fromEntries(
@@ -1769,13 +1769,11 @@ export default function App() {
       )}
 
       {(shouldShowLevelPlacement || showLevelSettings) && (
-        <Suspense fallback={<div className="level-placement-loading" role="status">Подготавливаем учебный маршрут…</div>}>
-          <LevelPlacement
-            currentLevel={startingLevel}
-            onSelectLevel={startLearningLevel}
-            onClose={showLevelSettings && !shouldShowLevelPlacement ? () => setShowLevelSettings(false) : undefined}
-          />
-        </Suspense>
+        <LevelPlacement
+          currentLevel={startingLevel}
+          onSelectLevel={startLearningLevel}
+          onClose={showLevelSettings && !shouldShowLevelPlacement ? () => setShowLevelSettings(false) : undefined}
+        />
       )}
 
       {activeView === "home" && (
