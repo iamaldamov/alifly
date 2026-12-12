@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { auth, db } from "../lib/firebase";
+import { auth } from "../lib/firebase-auth";
+import { db } from "../lib/firebase-db";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut as firebaseSignOut } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useAuth } from "./AuthContext";
@@ -16,16 +17,7 @@ function getFirebaseAuthErrorCode(error: unknown): string | null {
 const AUTH_PROMPT_KEY = "alifly-auth-prompt-dismissed";
 const TELEGRAM_SUPPORT_URL = "https://t.me/tribute/app?startapp=g6Qg";
 
-function PersonIcon({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="8" r="3.6" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M4.8 20c.55-3.45 3.35-5.4 7.2-5.4s6.65 1.95 7.2 5.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialPrompt = false, openOnMount = false, onClose }: { cloudStatus: CloudStatus; onChangeLevel?: () => void; suppressInitialPrompt?: boolean; openOnMount?: boolean; onClose?: () => void }) {
+export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialPrompt = false, openOnMount = false, forceOpen = false, onClose }: { cloudStatus: CloudStatus; onChangeLevel?: () => void; suppressInitialPrompt?: boolean; openOnMount?: boolean; forceOpen?: boolean; onClose?: () => void }) {
   const { user, isLoading: authLoading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("signup");
@@ -37,6 +29,12 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
 
   useEffect(() => {
     if (authLoading) return;
+
+    if (forceOpen) {
+      setMode(user ? "signin" : "signup");
+      setIsOpen(true);
+      return;
+    }
 
     if (user) {
       setIsOpen(false);
@@ -60,7 +58,7 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
     } catch {
       setIsOpen(true);
     }
-  }, [authLoading, user?.uid, suppressInitialPrompt, openOnMount]);
+  }, [authLoading, user?.uid, suppressInitialPrompt, openOnMount, forceOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,12 +92,6 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
     onClose?.();
   }
 
-  const openPanel = () => {
-    clearFeedback();
-    setMode(user ? "signin" : "signup");
-    setIsOpen(true);
-  };
-
   const submitEmailAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearFeedback();
@@ -120,11 +112,13 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
         markPromptDismissed();
         setIsOpen(false);
         setMessage("");
+        onClose?.();
       } else {
         await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
         markPromptDismissed();
         setIsOpen(false);
         setMessage("");
+        onClose?.();
       }
     } catch (authError) {
       if (mode === "signup" && getFirebaseAuthErrorCode(authError) === "auth/email-already-in-use") {
@@ -163,6 +157,7 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
       await firebaseSignOut(auth);
       markPromptDismissed();
       setIsOpen(false);
+      onClose?.();
     } catch (authError) {
       setError(authError instanceof Error ? authError.message : "Не удалось выйти из аккаунта.");
     } finally {
@@ -233,12 +228,5 @@ export default function AuthPanel({ cloudStatus, onChangeLevel, suppressInitialP
     </div>
   ) : null;
 
-  return (
-    <div className="auth-control">
-      <button className="profile-avatar-button" type="button" onClick={openPanel} aria-label={user ? "Открыть аккаунт" : "Открыть регистрацию"} aria-haspopup="dialog" title="Профиль">
-        <PersonIcon className="profile-person-icon" />
-      </button>
-      {modal && createPortal(modal, document.body)}
-    </div>
-  );
+  return modal ? createPortal(modal, document.body) : null;
 }
