@@ -12,6 +12,7 @@ import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
 import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
+import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1235,7 +1236,13 @@ export default function App() {
 
   // Debounce writes and expose whether cloud sync actually succeeded.
   useEffect(() => {
-    if (!user || !cloudReady) return;
+    // Do not write a previous account's in-memory state while the next account is loading.
+    if (!canSaveCloudProgress({
+      userId: user?.uid,
+      progressOwnerId,
+      cloudReady,
+      authLoading,
+    })) return;
 
     let cancelled = false;
     const timeout = window.setTimeout(async () => {
@@ -1266,7 +1273,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [user?.uid, cloudReady, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel]);
+  }, [user?.uid, progressOwnerId, cloudReady, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel]);
 
 
   const updateDailyGoal = (goal: DailyGoal) => {
