@@ -30,7 +30,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24.12.0
 
       - name: Generate temporary lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
