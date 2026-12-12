@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 24.12.0
       - name: Install dependencies
-        run: npm install --no-package-lock
+        run: npm ci
       - name: Build ALIFLY
         run: npm run build
       - name: Run Lighthouse CI
