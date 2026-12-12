@@ -693,3 +693,105 @@ body {
     background-color: #182018;
   }
 }
+
+
+/* Meaningful first paint while Firebase restores the active account safely. */
+.app.app-loading {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  place-items: center;
+  margin: 0;
+  padding: clamp(20px, 5vw, 44px);
+  background: var(--workspace-bg, #10130f);
+  color: var(--workspace-text, #f1f4ed);
+}
+
+.app-loading-message {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 520px);
+  padding: clamp(28px, 6vw, 52px);
+  border: 1px solid var(--workspace-line, rgba(235, 242, 226, .09));
+  border-radius: 26px;
+  background: var(--workspace-panel, #191f18);
+  text-align: center;
+}
+
+.app-loading-mark {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--workspace-accent, #c7f36a);
+  color: var(--workspace-bg, #10130f);
+  font-family: Georgia, serif;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.app-loading-wordmark {
+  margin-top: -6px;
+  color: var(--workspace-text, #f1f4ed);
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: .18em;
+}
+
+.app-loading-eyebrow {
+  margin-top: 6px;
+  color: var(--workspace-muted, #a0a99a);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.app-loading-message h1 {
+  max-width: 430px;
+  margin: 0;
+  color: var(--workspace-text, #f1f4ed);
+  font-size: clamp(30px, 7vw, 44px);
+  font-weight: 780;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+
+.app-loading-message > p {
+  max-width: 390px;
+  margin: 0;
+  color: var(--workspace-muted, #a0a99a);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.app-loading-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  color: var(--workspace-muted, #a0a99a);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.app-loading-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--workspace-accent, #c7f36a);
+}
+
+@media (max-width: 420px) {
+  .app-loading-message {
+    gap: 14px;
+    padding: 28px 22px;
+  }
+
+  .app-loading-message h1 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+}

@@ -1680,11 +1680,17 @@ export default function App() {
 
   if (authLoading || progressOwnerId !== dailyUserId) {
     return (
-      <main className="app app-loading" aria-live="polite">
+      <main className="app app-loading" aria-busy="true">
         <div className="app-loading-message">
-          <span className="logo-mark" aria-hidden="true">ا</span>
-          <strong>ALIFLY</strong>
-          <p>Загружаем твой прогресс…</p>
+          <span className="app-loading-mark" aria-hidden="true">ا</span>
+          <span className="app-loading-wordmark">ALIFLY</span>
+          <span className="app-loading-eyebrow">АРАБСКИЙ С НУЛЯ</span>
+          <h1>Арабский язык — шаг за шагом</h1>
+          <p>Подготавливаем учебный маршрут и проверяем сохранённый прогресс.</p>
+          <span className="app-loading-status" role="status">
+            <span className="app-loading-indicator" aria-hidden="true" />
+            Проверяем сохранённый прогресс…
+          </span>
         </div>
       </main>
     );
