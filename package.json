@@ -24,5 +24,8 @@
     "vite": "^6.4.6",
     "vitest": "^5.1.2",
     "@firebase/rules-unit-testing": "6.0.0"
+  },
+  "engines": {
+    "node": ">=24.12.0"
   }
 }
