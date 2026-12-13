@@ -14,6 +14,7 @@ import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
 import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
+import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1149,6 +1150,21 @@ export default function App() {
     try { localStorage.setItem("alifly-stage-1-exam-passed", String(examPassed)); } catch { /* Storage may be unavailable. */ }
   }, [examPassed, dailyUserId, progressOwnerId]);
 
+  // Keep a device-local, account-scoped snapshot so a signed-in learner can continue offline.
+  useEffect(() => {
+    if (!user || !cloudReady || progressOwnerId !== user.uid) return;
+    writeProgressCache(user.uid, {
+      completed_lesson_ids: completedLessonIds,
+      mistakes,
+      streak,
+      last_study_date: lastStudyDate || null,
+      exam_passed: examPassed,
+      daily_goal: dailyGoal,
+      daily_activity: dailyActivity,
+      starting_level: startingLevel,
+    });
+  }, [user?.uid, cloudReady, progressOwnerId, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel]);
+
   // Resume only the failed sync operation when the browser reports that connectivity returned.
   useEffect(() => {
     if (!user || authLoading) return;
@@ -1203,15 +1219,33 @@ export default function App() {
       } catch (error) {
         if (cancelled) return;
         console.error("ALIFLY: could not load cloud progress", error);
-        // Keep the signed-in learner isolated even when the network is unavailable.
-        setCompletedLessonIds([]);
-        setMistakes([]);
-        setStreak(0);
-        setLastStudyDate("");
-        setExamPassed(false);
-        setDailyGoal(1);
-        setDailyActivity({ date: "", lessonIds: [] });
-        setProgressOwnerId(user.uid);
+        // Restore only this account's last local snapshot; never borrow guest or another user's data.
+        const cached = readProgressCache(user.uid);
+        if (cached) {
+          setCompletedLessonIds(normalizeCompletedLessonIds(cached.completed_lesson_ids));
+          setMistakes(cached.mistakes as Mistake[]);
+          setStreak(cached.streak);
+          setLastStudyDate(cached.last_study_date ?? "");
+          setExamPassed(cached.exam_passed);
+          setDailyGoal(cached.daily_goal);
+          setDailyActivity({
+            date: cached.daily_activity.date,
+            lessonIds: normalizeDailyLessonIds(cached.daily_activity.lessonIds),
+          });
+          setStartingLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : null);
+          setLearningLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : readLearningLevel(user.uid));
+          setProgressOwnerId(user.uid);
+          setCloudReady(true);
+        } else {
+          setCompletedLessonIds([]);
+          setMistakes([]);
+          setStreak(0);
+          setLastStudyDate("");
+          setExamPassed(false);
+          setDailyGoal(1);
+          setDailyActivity({ date: "", lessonIds: [] });
+          setProgressOwnerId(user.uid);
+        }
         setCloudSaveStatus("error");
         return;
       }
@@ -1235,17 +1269,34 @@ export default function App() {
           ? { date: cloudDailyActivity.date, lessonIds: normalizeDailyLessonIds(cloudDailyActivity.lessonIds) }
           : { date: "", lessonIds: [] });
       } else {
-        const restoredLevel = readStartingLevel(user.uid) ?? readStartingLevel("guest");
+        const cached = readProgressCache(user.uid);
+        const restoredLevel = cached?.starting_level && isLearningLevel(cached.starting_level)
+          ? cached.starting_level
+          : readStartingLevel(user.uid) ?? readStartingLevel("guest");
         setStartingLevel(restoredLevel);
         setLearningLevel(restoredLevel ?? readLearningLevel(user.uid));
-        // An empty/new account must never inherit guest or another account's local progress.
-        setCompletedLessonIds([]);
-        setMistakes([]);
-        setStreak(0);
-        setLastStudyDate("");
-        setExamPassed(false);
-        setDailyGoal(1);
-        setDailyActivity({ date: "", lessonIds: [] });
+        if (cached) {
+          // A prior offline session may have progress that has not reached the cloud yet.
+          setCompletedLessonIds(normalizeCompletedLessonIds(cached.completed_lesson_ids));
+          setMistakes(cached.mistakes as Mistake[]);
+          setStreak(cached.streak);
+          setLastStudyDate(cached.last_study_date ?? "");
+          setExamPassed(cached.exam_passed);
+          setDailyGoal(cached.daily_goal);
+          setDailyActivity({
+            date: cached.daily_activity.date,
+            lessonIds: normalizeDailyLessonIds(cached.daily_activity.lessonIds),
+          });
+        } else {
+          // An empty/new account must never inherit guest or another account's local progress.
+          setCompletedLessonIds([]);
+          setMistakes([]);
+          setStreak(0);
+          setLastStudyDate("");
+          setExamPassed(false);
+          setDailyGoal(1);
+          setDailyActivity({ date: "", lessonIds: [] });
+        }
       }
 
       setProgressOwnerId(user.uid);
