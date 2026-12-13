@@ -53,6 +53,13 @@ describe("legacy progress migration", () => {
     expect(result.legacySummary.streak).toBe(12);
   });
 
+  it("accepts the empty-string legacy last-study-date sentinel", () => {
+    const result = migrateLegacyProgress(legacy({ last_study_date: "" }), "cloud");
+    expect(result.status).toBe("migrated");
+    if (result.status !== "migrated") return;
+    expect(result.legacySummary.lastStudyDate).toBe("");
+  });
+
   it("keeps local migration provenance distinct from the cloud baseline", () => {
     const result = migrateLegacyProgress(legacy(), "local");
 
