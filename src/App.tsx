@@ -13,6 +13,7 @@ import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
 import { getMemoryInsights } from "./memory/analytics";
 import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
 import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
+import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1021,6 +1022,8 @@ export default function App() {
   const [showWordGame, setShowWordGame] = useState(false);
   const [progressOwnerId, setProgressOwnerId] = useState("guest");
   const [cloudSaveStatus, setCloudSaveStatus] = useState<"idle" | "loading" | "pending" | "saving" | "saved" | "error">("idle");
+  const [cloudLoadRetryKey, setCloudLoadRetryKey] = useState(0);
+  const [cloudSaveRetryKey, setCloudSaveRetryKey] = useState(0);
   const [selectedStage, setSelectedStage] = useState<Stage | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [lessonPhase, setLessonPhase] = useState<"study" | "practice">("study");
@@ -1146,6 +1149,26 @@ export default function App() {
     try { localStorage.setItem("alifly-stage-1-exam-passed", String(examPassed)); } catch { /* Storage may be unavailable. */ }
   }, [examPassed, dailyUserId, progressOwnerId]);
 
+  // Resume only the failed sync operation when the browser reports that connectivity returned.
+  useEffect(() => {
+    if (!user || authLoading) return;
+
+    const retryOnOnline = () => {
+      const target = getCloudRetryTarget({
+        userId: user.uid,
+        cloudReady,
+        status: cloudSaveStatus,
+        isOnline: navigator.onLine,
+      });
+
+      if (target === "load") setCloudLoadRetryKey((current) => current + 1);
+      if (target === "save") setCloudSaveRetryKey((current) => current + 1);
+    };
+
+    window.addEventListener("online", retryOnOnline);
+    return () => window.removeEventListener("online", retryOnOnline);
+  }, [user?.uid, authLoading, cloudReady, cloudSaveStatus]);
+
   // Load the signed-in learner's progress before allowing cloud writes.
   useEffect(() => {
     let cancelled = false;
@@ -1232,7 +1255,7 @@ export default function App() {
 
     void loadProgress();
     return () => { cancelled = true; };
-  }, [user?.uid, authLoading]);
+  }, [user?.uid, authLoading, cloudLoadRetryKey]);
 
   // Debounce writes and expose whether cloud sync actually succeeded.
   useEffect(() => {
@@ -1273,7 +1296,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [user?.uid, progressOwnerId, cloudReady, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel]);
+  }, [user?.uid, progressOwnerId, cloudReady, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel, cloudSaveRetryKey]);
 
 
   const updateDailyGoal = (goal: DailyGoal) => {
