@@ -9,8 +9,9 @@ test("a learner can switch between registration and sign-in modes", async ({ pag
 
   await dialog.getByRole("button", { name: "Регистрация" }).click();
   await expect(dialog.getByRole("heading", { name: "Начни свой путь в ALIFLY" })).toBeVisible();
-  await expect(dialog.getByLabel("Электронная почта")).toBeVisible();
+  await expect(dialog.getByLabel("Электронная почта")).toHaveAttribute("type", "email");
   await expect(dialog.getByLabel("Пароль")).toHaveAttribute("autocomplete", "new-password");
+  await expect(dialog.getByLabel("Пароль")).toHaveAttribute("minlength", "8");
 
   await dialog.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "С возвращением" })).toBeVisible();
