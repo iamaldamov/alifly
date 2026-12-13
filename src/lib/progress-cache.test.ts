@@ -47,6 +47,39 @@ describe("account-scoped offline progress cache", () => {
     expect(parsed?.daily_activity.lessonIds).toEqual([2]);
   });
 
+  it("filters malformed review cards and bounds oversized collections", () => {
+    const parsed = parseProgressSnapshot(JSON.stringify({
+      ...snapshot,
+      mistakes: [
+        { id: "valid", lessonId: 1, lessonTitle: "Урок", question: {
+          prompt: "Найди ба", options: ["ب", "ت"], correct: "ب", explanation: "Одна точка снизу.",
+        } },
+        { id: "invalid", lessonId: 1, lessonTitle: "Урок", question: { prompt: "bad", options: "not-an-array" } },
+        null,
+      ],
+    }));
+
+    expect(parsed?.mistakes).toHaveLength(1);
+    expect(parsed?.mistakes[0]).toMatchObject({
+      id: "valid",
+      lessonId: 1,
+      dueAt: 0,
+      intervalDays: 0,
+      repetitions: 0,
+      easeFactor: 2.5,
+      errorCount: 1,
+      lastCorrect: false,
+    });
+    expect(parseProgressSnapshot(JSON.stringify({
+      ...snapshot,
+      mistakes: Array.from({ length: 1_001 }, () => ({})),
+    }))).toBeNull();
+    expect(parseProgressSnapshot(JSON.stringify({
+      ...snapshot,
+      completed_lesson_ids: Array.from({ length: 501 }, (_, index) => index + 1),
+    }))).toBeNull();
+  });
+
   it("rejects malformed, incomplete, and oversized cache records", () => {
     expect(parseProgressSnapshot("{bad")).toBeNull();
     expect(parseProgressSnapshot(JSON.stringify({ completed_lesson_ids: [], mistakes: [] }))).toBeNull();
