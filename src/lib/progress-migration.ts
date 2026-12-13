@@ -53,7 +53,7 @@ function isLegacySnapshot(value: unknown): value is LegacyProgressSnapshot {
     || !Number.isSafeInteger(value.streak)
     || value.streak < 0
     || value.streak > 100_000
-    || (value.last_study_date !== null && !isValidDateKey(value.last_study_date))
+    || (value.last_study_date !== null && value.last_study_date !== "" && !isValidDateKey(value.last_study_date))
     || typeof value.exam_passed !== "boolean"
     || (value.daily_goal !== 1 && value.daily_goal !== 2 && value.daily_goal !== 3)
     || !isRecord(value.daily_activity)
