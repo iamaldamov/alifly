@@ -59,6 +59,14 @@ describe("progress sync merge", () => {
     const result = mergeProgressSnapshots(oldDevice, afterReset, "2026-12-13");
 
     expect(result).toEqual({ status: "stale-generation", snapshot: afterReset });
+
+    // A higher generation found only in local storage is not authoritative.
+    const uncommittedLocalReset = snapshot({ generation: 3, completedLessonIds: [] });
+    const olderCloud = snapshot({ generation: 2, completedLessonIds: [1, 2] });
+    expect(mergeProgressSnapshots(uncommittedLocalReset, olderCloud, "2026-12-13")).toEqual({
+      status: "stale-generation",
+      snapshot: olderCloud,
+    });
   });
 
   it("chooses a whole review card by update version, never field-by-field", () => {
@@ -108,6 +116,13 @@ describe("progress sync merge", () => {
 
     expect(isProgressSyncSnapshot(invalid)).toBe(false);
     expect(mergeProgressSnapshots(invalid, snapshot(), "2026-12-13")).toEqual({ status: "invalid" });
+  });
+
+  it("rejects a merged result that exceeds the validated collection limits", () => {
+    const local = snapshot({ completedLessonIds: Array.from({ length: 250 }, (_, index) => index + 1) });
+    const cloud = snapshot({ completedLessonIds: Array.from({ length: 251 }, (_, index) => index + 251) });
+
+    expect(mergeProgressSnapshots(local, cloud, "2026-12-13")).toEqual({ status: "invalid" });
   });
 
   it("counts a streak from today or yesterday and breaks on a missing day", () => {
