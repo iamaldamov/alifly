@@ -168,6 +168,10 @@ export function migrateLegacyPair(
     JSON.stringify(cloud.snapshot.completedLessonIds) !== JSON.stringify(local.snapshot.completedLessonIds)
     || JSON.stringify(cloud.snapshot.dailyActivity) !== JSON.stringify(local.snapshot.dailyActivity)
     || cloud.snapshot.examPassed !== local.snapshot.examPassed
+    || cloud.snapshot.dailyGoal.value !== local.snapshot.dailyGoal.value
+    || cloud.snapshot.startingLevel.value !== local.snapshot.startingLevel.value
+    || cloud.legacySummary.streak !== local.legacySummary.streak
+    || cloud.legacySummary.lastStudyDate !== local.legacySummary.lastStudyDate
     || mistakeResolution.status === "conflict";
 
   return {
