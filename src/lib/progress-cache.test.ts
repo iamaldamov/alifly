@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseProgressSnapshot, progressCacheKey, readProgressCache, writeProgressCache } from "./progress-cache";
+import { parseProgressSnapshot, progressCacheKey, readProgressCache, writeProgressCache, type LocalProgressSnapshot } from "./progress-cache";
 
 class MemoryStorage {
   private values = new Map<string, string>();
@@ -7,14 +7,14 @@ class MemoryStorage {
   setItem(key: string, value: string) { this.values.set(key, String(value)); }
 }
 
-const snapshot = {
-  completed_lesson_ids: [1, 2, 2, -1, "3"],
+const snapshot: LocalProgressSnapshot = {
+  completed_lesson_ids: [1, 2, 2],
   mistakes: [{ id: "mistake-1" }],
   streak: 4,
   last_study_date: "2026-12-13",
   exam_passed: false,
-  daily_goal: 2 as const,
-  daily_activity: { date: "2026-12-13", lessonIds: [1, 2, 0] },
+  daily_goal: 2,
+  daily_activity: { date: "2026-12-13", lessonIds: [1, 2] },
   starting_level: 1,
 };
 
@@ -29,15 +29,22 @@ describe("account-scoped offline progress cache", () => {
     expect(progressCacheKey(" user-a ")).toBe(progressCacheKey("user-a"));
   });
 
-  it("round-trips an account snapshot and filters invalid lesson identifiers", () => {
+  it("round-trips an account snapshot without exposing it to other accounts", () => {
     expect(writeProgressCache("user-a", snapshot)).toBe(true);
-    expect(readProgressCache("user-a")).toEqual({
-      ...snapshot,
-      completed_lesson_ids: [1, 2, 2],
-      daily_activity: { date: "2026-12-13", lessonIds: [1, 2] },
-    });
+    expect(readProgressCache("user-a")).toEqual(snapshot);
     expect(readProgressCache("user-b")).toBeNull();
     expect(readProgressCache(null)).toBeNull();
+  });
+
+  it("filters invalid lesson identifiers from a structurally valid cache", () => {
+    const malformedIds = {
+      ...snapshot,
+      completed_lesson_ids: [1, -1, "3", 2.5],
+      daily_activity: { date: "2026-12-13", lessonIds: [2, 0, "4"] },
+    };
+    const parsed = parseProgressSnapshot(JSON.stringify(malformedIds));
+    expect(parsed?.completed_lesson_ids).toEqual([1]);
+    expect(parsed?.daily_activity.lessonIds).toEqual([2]);
   });
 
   it("rejects malformed, incomplete, and oversized cache records", () => {
