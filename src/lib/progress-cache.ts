@@ -22,7 +22,7 @@ function isLessonId(value: unknown): value is number {
 
 export function progressCacheKey(userId: string | null): string {
   const normalized = userId?.trim();
-  const scope = !normalized ? "guest" : encodeURIComponent(normalized);
+  const scope = !normalized ? "guest" : normalized === "guest" ? "%75ser%3Aguest" : encodeURIComponent(normalized);
   return `${STORAGE_PREFIX}:${scope}`;
 }
 
