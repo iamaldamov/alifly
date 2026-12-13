@@ -209,10 +209,11 @@ export function mergeProgressSnapshots(
     startingLevel: mergePreference(localValue.startingLevel, cloudValue.startingLevel),
   };
 
+  const activeDays = dailyActivity.filter((entry) => entry.lessonIds.length > 0);
   return {
     status: "merged",
     snapshot,
     streak: calculateProgressStreak(dailyActivity, today),
-    lastStudyDate: dailyActivity.filter((entry) => entry.lessonIds.length > 0).at(-1)?.date ?? null,
+    lastStudyDate: activeDays.length > 0 ? activeDays[activeDays.length - 1].date : null,
   };
 }
