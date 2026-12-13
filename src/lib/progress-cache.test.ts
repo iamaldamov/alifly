@@ -9,7 +9,23 @@ class MemoryStorage {
 
 const snapshot: LocalProgressSnapshot = {
   completed_lesson_ids: [1, 2, 2],
-  mistakes: [{ id: "mistake-1" }],
+  mistakes: [{
+    id: "mistake-1",
+    lessonId: 1,
+    lessonTitle: "Первые буквы",
+    question: {
+      prompt: "Найди букву ба",
+      options: ["ب", "ت"],
+      correct: "ب",
+      explanation: "У ба одна точка снизу.",
+    },
+    dueAt: 1_797_000_000_000,
+    intervalDays: 1,
+    repetitions: 1,
+    easeFactor: 2.5,
+    errorCount: 1,
+    lastCorrect: true,
+  }],
   streak: 4,
   last_study_date: "2026-12-13",
   exam_passed: false,
