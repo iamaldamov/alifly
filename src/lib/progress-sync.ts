@@ -166,9 +166,9 @@ export function calculateProgressStreak(activity: DailyActivityEntry[], today: s
   let streak = 0;
   while (cursor && activeDates.has(cursor)) {
     streak += 1;
-    const previous = new Date(`${cursor}T00:00:00.000Z`);
-    previous.setUTCDate(previous.getUTCDate() - 1);
-    cursor = previous.toISOString().slice(0, 10);
+    const previousDate: Date = new Date(`${cursor}T00:00:00.000Z`);
+    previousDate.setUTCDate(previousDate.getUTCDate() - 1);
+    cursor = previousDate.toISOString().slice(0, 10);
   }
   return streak;
 }
