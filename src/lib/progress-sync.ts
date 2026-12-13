@@ -189,9 +189,11 @@ export function mergeProgressSnapshots(
   }
 
   if (localValue.generation !== cloudValue.generation) {
+    // Cloud is authoritative: a local-only higher generation is not proof that
+    // a reset committed. Never let a device invent or advance the reset boundary.
     return {
       status: "stale-generation",
-      snapshot: localValue.generation < cloudValue.generation ? cloudValue : localValue,
+      snapshot: cloudValue,
     };
   }
 
@@ -208,6 +210,10 @@ export function mergeProgressSnapshots(
     dailyGoal: mergePreference(localValue.dailyGoal, cloudValue.dailyGoal),
     startingLevel: mergePreference(localValue.startingLevel, cloudValue.startingLevel),
   };
+
+  // Two individually valid snapshots can exceed limits after union/deduplication.
+  // Reject the proposal rather than producing a snapshot that cannot be reloaded.
+  if (!isProgressSyncSnapshot(snapshot)) return { status: "invalid" };
 
   const activeDays = dailyActivity.filter((entry) => entry.lessonIds.length > 0);
   return {
