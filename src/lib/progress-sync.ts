@@ -116,7 +116,7 @@ function compareVersion(
   right: { updatedAt: number; updatedBy: string },
 ): number {
   if (left.updatedAt !== right.updatedAt) return left.updatedAt - right.updatedAt;
-  return left.updatedBy.localeCompare(right.updatedBy);
+  return left.updatedBy < right.updatedBy ? -1 : left.updatedBy > right.updatedBy ? 1 : 0;
 }
 
 function mergePreference<T extends string | number | null>(
@@ -135,7 +135,7 @@ function mergeReviewCards(
     const current = byId.get(card.id);
     if (!current || compareVersion(card, current) > 0) byId.set(card.id, card);
   }
-  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+  return [...byId.values()].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 function mergeDailyActivity(
@@ -149,7 +149,7 @@ function mergeDailyActivity(
     byDate.set(entry.date, lessons);
   }
   return [...byDate.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([date, lessons]) => ({ date, lessonIds: [...lessons].sort((a, b) => a - b) }));
 }
 
