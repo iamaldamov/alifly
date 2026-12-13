@@ -8,7 +8,7 @@ export type LegacyProgressSnapshot = {
   exam_passed: boolean;
   daily_goal: 1 | 2 | 3;
   daily_activity: { date: string; lessonIds: number[] };
-  starting_level: number | null;
+  starting_level: 1 | 2 | 3 | 4 | null;
 };
 
 export type LegacyMistakeResolution =
