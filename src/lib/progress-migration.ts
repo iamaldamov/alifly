@@ -127,6 +127,8 @@ export type LegacyPairMigrationResult =
       status: "migrated";
       cloud: Extract<LegacyMigrationResult, { status: "migrated" }>;
       local: LegacyMigrationResult | null;
+      /** Original malformed cache, retained for recovery instead of being discarded. */
+      unparsedLocalValue: unknown | null;
       mistakeResolution: LegacyMistakeResolution | null;
       localHasUnmergedProgress: boolean;
     }
@@ -147,6 +149,7 @@ export function migrateLegacyPair(
       status: "migrated",
       cloud,
       local: null,
+      unparsedLocalValue: null,
       mistakeResolution: null,
       localHasUnmergedProgress: false,
     };
@@ -158,6 +161,7 @@ export function migrateLegacyPair(
       status: "migrated",
       cloud,
       local,
+      unparsedLocalValue: localValue,
       mistakeResolution: null,
       localHasUnmergedProgress: true,
     };
@@ -178,6 +182,7 @@ export function migrateLegacyPair(
     status: "migrated",
     cloud,
     local,
+    unparsedLocalValue: null,
     mistakeResolution,
     localHasUnmergedProgress,
   };
