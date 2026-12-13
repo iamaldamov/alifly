@@ -61,6 +61,7 @@ function isLegacySnapshot(value: unknown): value is LegacyProgressSnapshot {
     || !Array.isArray(value.daily_activity.lessonIds)
     || value.daily_activity.lessonIds.length > MAX_ACTIVITY_LESSONS
     || !value.daily_activity.lessonIds.every(isPositiveInteger)
+    || (value.daily_activity.date === "" && value.daily_activity.lessonIds.length > 0)
     || (value.starting_level !== null
       && (typeof value.starting_level !== "number"
         || !Number.isSafeInteger(value.starting_level)
@@ -118,4 +119,62 @@ export function resolveLegacyMistakes(
     return { status: "same", mistakes: cloudMistakes };
   }
   return { status: "conflict", cloudMistakes, localMistakes };
+}
+
+
+export type LegacyPairMigrationResult =
+  | {
+      status: "migrated";
+      cloud: Extract<LegacyMigrationResult, { status: "migrated" }>;
+      local: LegacyMigrationResult | null;
+      mistakeResolution: LegacyMistakeResolution | null;
+      localHasUnmergedProgress: boolean;
+    }
+  | { status: "invalid-cloud" };
+
+/**
+ * Cloud is the authoritative generation-0 baseline. A local legacy snapshot
+ * is retained as a candidate for review, never silently merged into cloud.
+ */
+export function migrateLegacyPair(
+  cloudValue: unknown,
+  localValue: unknown | null,
+): LegacyPairMigrationResult {
+  const cloud = migrateLegacyProgress(cloudValue, "cloud");
+  if (cloud.status !== "migrated") return { status: "invalid-cloud" };
+  if (localValue === null) {
+    return {
+      status: "migrated",
+      cloud,
+      local: null,
+      mistakeResolution: null,
+      localHasUnmergedProgress: false,
+    };
+  }
+
+  const local = migrateLegacyProgress(localValue, "local");
+  if (local.status !== "migrated") {
+    return {
+      status: "migrated",
+      cloud,
+      local,
+      mistakeResolution: null,
+      localHasUnmergedProgress: true,
+    };
+  }
+
+  const mistakeResolution = resolveLegacyMistakes(cloud.legacyMistakes, local.legacyMistakes);
+  const localHasUnmergedProgress =
+    JSON.stringify(cloud.snapshot.completedLessonIds) !== JSON.stringify(local.snapshot.completedLessonIds)
+    || JSON.stringify(cloud.snapshot.dailyActivity) !== JSON.stringify(local.snapshot.dailyActivity)
+    || cloud.snapshot.examPassed !== local.snapshot.examPassed
+    || mistakeResolution.status === "conflict";
+
+  return {
+    status: "migrated",
+    cloud,
+    local,
+    mistakeResolution,
+    localHasUnmergedProgress,
+  };
 }
