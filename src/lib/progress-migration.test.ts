@@ -129,6 +129,7 @@ describe("legacy progress migration", () => {
     if (result.status !== "migrated") return;
     expect(result.cloud.snapshot.generation).toBe(0);
     expect(result.local).toEqual({ status: "invalid" });
+    expect(result.unparsedLocalValue).toEqual({ completed_lesson_ids: "not-an-array" });
     expect(result.localHasUnmergedProgress).toBe(true);
   });
 
