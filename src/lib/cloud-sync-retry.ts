@@ -2,7 +2,7 @@ export type CloudRetryTarget = "load" | "save" | null;
 
 type CloudRetryState = {
   userId: string | null | undefined;
-  cloudReady: boolean;
+  cloudLoadSucceeded: boolean;
   status: string;
   isOnline: boolean;
 };
@@ -14,10 +14,10 @@ type CloudRetryState = {
  */
 export function getCloudRetryTarget({
   userId,
-  cloudReady,
+  cloudLoadSucceeded,
   status,
   isOnline,
 }: CloudRetryState): CloudRetryTarget {
   if (!userId || !isOnline || status !== "error") return null;
-  return cloudReady ? "save" : "load";
+  return cloudLoadSucceeded ? "save" : "load";
 }
