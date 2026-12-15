@@ -414,7 +414,7 @@ html, body, #root { background: #101010 !important; color: #ffffff !important; }
 /* Single-theme product: permanently dark, with no theme-switch control. */
 .theme-toggle,
 button.theme-toggle,
-[ data-theme-toggle ],
+[data-theme-toggle],
 [data-theme-switcher] {
   display: none !important;
   visibility: hidden !important;

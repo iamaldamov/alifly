@@ -1,0 +1,98 @@
+name: Dependency security audit
+
+on:
+  push:
+    branches:
+      - "security/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+      - "fix/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit the committed dependency tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+
+      - name: Install committed dependency lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run npm audit and save full report
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_status=$?
+          set -e
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+          const counts = report.metadata?.vulnerabilities ?? {};
+          const total = counts.total ?? 0;
+          console.log(`npm audit: ${total} vulnerabilities (critical: ${counts.critical ?? 0}, high: ${counts.high ?? 0}, moderate: ${counts.moderate ?? 0}, low: ${counts.low ?? 0}).`);
+          if (total > 0) process.exit(1);
+          NODE
+          if [ "$audit_status" -ne 0 ]; then
+            echo "npm audit exited with status $audit_status despite a zero-vulnerability report."
+            exit "$audit_status"
+          fi
+
+      - name: Save dependency tree
+        if: always()
+        shell: bash
+        run: |
+          npm ls --all --json > dependency-tree.json 2> dependency-tree-errors.txt || true
+
+      - name: Add audit summary to job
+        if: always()
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const audit = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+          const counts = audit.metadata?.vulnerabilities ?? {};
+          const lines = [
+            "## npm audit summary",
+            "",
+            "| Severity | Count |",
+            "| --- | ---: |",
+            ...["critical", "high", "moderate", "low", "info"].map(
+              (level) => `| ${level} | ${counts[level] ?? 0} |`,
+            ),
+            `| **Total** | **${counts.total ?? 0}** |`,
+            "",
+            "Full advisory details and the resolved dependency tree are attached as workflow artifacts.",
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          NODE
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alifly-dependency-audit
+          path: |
+            npm-audit.json
+            package-lock.json
+            dependency-tree.json
+            dependency-tree-errors.txt
+          if-no-files-found: error
+          retention-days: 14

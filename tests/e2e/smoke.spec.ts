@@ -74,3 +74,33 @@ test("first alphabet lesson has no audio controls or pronunciation illustrations
 
   expect(pageErrors).toEqual([]);
 });
+
+test("account panel is downloaded only after opening the profile", async ({ page }) => {
+  const pageErrors: string[] = [];
+  const authPanelRequests: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    if (/AuthPanel/i.test(request.url())) authPanelRequests.push(request.url());
+  });
+
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "1");
+    localStorage.setItem("alifly-learning-level:guest", "1");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+  });
+
+  await page.goto("./");
+  await expect(page.locator(".profile-avatar-button")).toBeVisible();
+  await expect(page.locator(".auth-backdrop")).toHaveCount(0);
+  expect(authPanelRequests).toHaveLength(0);
+
+  await page.locator(".profile-avatar-button").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Начни свой путь в ALIFLY" })).toBeVisible();
+  await expect.poll(() => authPanelRequests.length).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Закрыть" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});

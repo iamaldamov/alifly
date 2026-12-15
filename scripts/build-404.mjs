@@ -11,18 +11,6 @@ await copyFile(indexFile, fallbackFile);
 
 const routePages = [
   {
-    path: "lessons",
-    title: "Уроки арабского языка с нуля | ALIFLY",
-    description: "Последовательные бесплатные уроки арабского языка для начинающих: алфавит, огласовки, чтение и практика.",
-    canonical: "https://iamaldamov.github.io/alifly/lessons",
-  },
-  {
-    path: "lessons/alif",
-    title: "Арабская буква Алиф — первая буква арабского алфавита | ALIFLY",
-    description: "Арабская буква Алиф: форма, название, произношение и первое упражнение в интерактивном уроке ALIFLY.",
-    canonical: "https://iamaldamov.github.io/alifly/lessons/alif",
-  },
-  {
     path: "login",
     title: "Вход в аккаунт ALIFLY | Сохранение прогресса",
     description: "Войди в аккаунт ALIFLY, чтобы синхронизировать прогресс и продолжать обучение на разных устройствах.",
@@ -69,13 +57,76 @@ for (const route of routePages) {
   await writeFile(destination, html, "utf8");
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://iamaldamov.github.io/alifly/</loc></url>
-  <url><loc>https://iamaldamov.github.io/alifly/lessons</loc></url>
-  <url><loc>https://iamaldamov.github.io/alifly/lessons/alif</loc></url>
-</urlset>
-`;
-await writeFile(resolve(outputDir, "sitemap.xml"), sitemap, "utf8");
+const SITE_BASE = "https://iamaldamov.github.io/alifly";
+const seoRoutes = JSON.parse(await readFile(resolve("seo/routes.json"), "utf8"));
+if (!Array.isArray(seoRoutes) || seoRoutes.length === 0) {
+  throw new Error("ALIFLY: SEO route catalogue is missing or empty.");
+}
 
-console.log("ALIFLY: generated 404.html, sitemap.xml and static HTML entry points.");
+// Validate the JSON-LD before publishing the build output.
+const jsonLdMarker = '<script type="application/ld+json">';
+const jsonLdStart = indexHtml.indexOf(jsonLdMarker);
+const jsonLdEnd = indexHtml.indexOf("</script>", jsonLdStart + jsonLdMarker.length);
+if (jsonLdStart < 0 || jsonLdEnd < 0) {
+  throw new Error("ALIFLY: no complete JSON-LD block was found in index.html.");
+}
+const jsonLd = indexHtml.slice(jsonLdStart + jsonLdMarker.length, jsonLdEnd).trim();
+try {
+  JSON.parse(jsonLd);
+} catch (error) {
+  throw new Error("ALIFLY: JSON-LD in index.html is invalid.", { cause: error });
+}
+
+// The Vite SEO plugin owns sitemap.xml. Never overwrite it in postbuild.
+const sitemapFile = resolve(outputDir, "sitemap.xml");
+await access(sitemapFile);
+const sitemapXml = await readFile(sitemapFile, "utf8");
+if (!sitemapXml.includes("<urlset") || !sitemapXml.includes("</urlset>")) {
+  throw new Error("ALIFLY: generated sitemap.xml is not a valid urlset document.");
+}
+const sitemapLocations = sitemapXml
+  .split("<loc>")
+  .slice(1)
+  .map((part) => {
+    const closingTag = part.indexOf("</loc>");
+    if (closingTag < 0) throw new Error("ALIFLY: sitemap contains an unclosed loc element.");
+    return part.slice(0, closingTag).trim();
+  });
+const expectedLocations = seoRoutes.map((route) => SITE_BASE + route.path);
+const uniqueLocations = new Set(sitemapLocations);
+const missingLocations = expectedLocations.filter((url) => !uniqueLocations.has(url));
+const unexpectedLocations = sitemapLocations.filter((url) => !expectedLocations.includes(url));
+if (
+  sitemapLocations.length !== expectedLocations.length ||
+  uniqueLocations.size !== sitemapLocations.length ||
+  missingLocations.length > 0 ||
+  unexpectedLocations.length > 0
+) {
+  throw new Error(
+    "ALIFLY: sitemap does not match seo/routes.json. " +
+    "Expected " + expectedLocations.length + " unique URLs; found " + sitemapLocations.length +
+    ". Missing: " + missingLocations.join(", ") +
+    ". Unexpected: " + unexpectedLocations.join(", "),
+  );
+}
+
+// Every non-home SEO route must have an emitted static HTML entry point.
+for (const route of seoRoutes) {
+  if (route.path === "/") continue;
+  const relativePath = route.path.slice(1, -1);
+  await access(resolve(outputDir, relativePath, "index.html"));
+}
+
+// Prevent this fallback script from replacing a page emitted by the SEO plugin.
+const seoPaths = new Set(seoRoutes.map((route) => route.path));
+for (const route of routePages) {
+  const routePath = "/" + route.path + "/";
+  if (seoPaths.has(routePath)) {
+    throw new Error("ALIFLY: postbuild fallback would overwrite a static SEO page: " + routePath);
+  }
+}
+
+console.log(
+  "ALIFLY: generated 404.html and SPA fallback pages; validated " +
+  seoRoutes.length + " SEO routes, sitemap.xml and JSON-LD.",
+);
