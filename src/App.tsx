@@ -15,6 +15,7 @@ import { EMPTY_MEMORY_STATE, type MemoryState } from "./memory/types";
 import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
+import { migrateLegacyPair } from "./lib/progress-migration";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1001,6 +1002,22 @@ function readLearningLevel(userId: string): LearningLevel {
   }
 }
 
+function withLegacyProgressDefaults(value: Record<string, unknown>): Record<string, unknown> {
+  const field = (key: string, fallback: unknown) =>
+    value[key] === undefined ? fallback : value[key];
+
+  return {
+    completed_lesson_ids: field("completed_lesson_ids", []),
+    mistakes: field("mistakes", []),
+    streak: field("streak", 0),
+    last_study_date: field("last_study_date", null),
+    exam_passed: field("exam_passed", false),
+    daily_goal: field("daily_goal", 1),
+    daily_activity: field("daily_activity", { date: "", lessonIds: [] }),
+    starting_level: field("starting_level", null),
+  };
+}
+
 export default function App() {
   const { user, isLoading: authLoading } = useAuth();
   const location = useLocation();
@@ -1018,6 +1035,8 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [learningLevel, setLearningLevel] = useState<LearningLevel>(() => readLearningLevel("guest"));
   const [cloudReady, setCloudReady] = useState(false);
+  const [cloudLoadSucceeded, setCloudLoadSucceeded] = useState(false);
+  const [offlineRecoveryConflict, setOfflineRecoveryConflict] = useState(false);
   const [startingLevel, setStartingLevel] = useState<LearningLevel | null>(() => readStartingLevel("guest"));
   const [showLevelSettings, setShowLevelSettings] = useState(false);
   const [showWordGame, setShowWordGame] = useState(false);
@@ -1172,7 +1191,7 @@ export default function App() {
     const retryOnOnline = () => {
       const target = getCloudRetryTarget({
         userId: user.uid,
-        cloudReady,
+        cloudLoadSucceeded,
         status: cloudSaveStatus,
         isOnline: navigator.onLine,
       });
@@ -1183,7 +1202,7 @@ export default function App() {
 
     window.addEventListener("online", retryOnOnline);
     return () => window.removeEventListener("online", retryOnOnline);
-  }, [user?.uid, authLoading, cloudReady, cloudSaveStatus]);
+  }, [user?.uid, authLoading, cloudLoadSucceeded, cloudSaveStatus]);
 
   // Load the signed-in learner's progress before allowing cloud writes.
   useEffect(() => {
@@ -1193,6 +1212,8 @@ export default function App() {
 
     if (!user) {
       setCloudReady(false);
+      setCloudLoadSucceeded(false);
+      setOfflineRecoveryConflict(false);
       setCloudSaveStatus("idle");
       // Restore the guest snapshot after sign-out; never expose the previous account's in-memory progress.
       setCompletedLessonIds(readCompletedLessons());
@@ -1209,7 +1230,24 @@ export default function App() {
     }
 
     setCloudReady(false);
+    setCloudLoadSucceeded(false);
+    setOfflineRecoveryConflict(false);
     setCloudSaveStatus("loading");
+
+    const restoreCachedProgress = (cached: NonNullable<ReturnType<typeof readProgressCache>>) => {
+      setCompletedLessonIds(normalizeCompletedLessonIds(cached.completed_lesson_ids));
+      setMistakes(cached.mistakes as Mistake[]);
+      setStreak(cached.streak);
+      setLastStudyDate(cached.last_study_date ?? "");
+      setExamPassed(cached.exam_passed);
+      setDailyGoal(cached.daily_goal);
+      setDailyActivity({
+        date: cached.daily_activity.date,
+        lessonIds: normalizeDailyLessonIds(cached.daily_activity.lessonIds),
+      });
+      setStartingLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : null);
+      setLearningLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : readLearningLevel(user.uid));
+    };
 
     const loadProgress = async () => {
       let data: import("./lib/cloud-progress").CloudProgress | null = null;
@@ -1219,21 +1257,10 @@ export default function App() {
       } catch (error) {
         if (cancelled) return;
         console.error("ALIFLY: could not load cloud progress", error);
-        // Restore only this account's last local snapshot; never borrow guest or another user's data.
+        // Keep this account's cache available offline, but do not treat it as a confirmed cloud read.
         const cached = readProgressCache(user.uid);
         if (cached) {
-          setCompletedLessonIds(normalizeCompletedLessonIds(cached.completed_lesson_ids));
-          setMistakes(cached.mistakes as Mistake[]);
-          setStreak(cached.streak);
-          setLastStudyDate(cached.last_study_date ?? "");
-          setExamPassed(cached.exam_passed);
-          setDailyGoal(cached.daily_goal);
-          setDailyActivity({
-            date: cached.daily_activity.date,
-            lessonIds: normalizeDailyLessonIds(cached.daily_activity.lessonIds),
-          });
-          setStartingLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : null);
-          setLearningLevel(isLearningLevel(cached.starting_level) ? cached.starting_level : readLearningLevel(user.uid));
+          restoreCachedProgress(cached);
           setProgressOwnerId(user.uid);
           setCloudReady(true);
         } else {
@@ -1244,13 +1271,35 @@ export default function App() {
           setExamPassed(false);
           setDailyGoal(1);
           setDailyActivity({ date: "", lessonIds: [] });
-          setProgressOwnerId(user.uid);
+          setStartingLevel(readStartingLevel(user.uid));
+          setLearningLevel(readLearningLevel(user.uid));
         }
+        setCloudLoadSucceeded(false);
+        setOfflineRecoveryConflict(false);
         setCloudSaveStatus("error");
         return;
       }
 
       if (cancelled) return;
+
+      const cached = readProgressCache(user.uid);
+      if (data && cached) {
+        // A successful network read does not authorize discarding a different local copy.
+        // Preserve the device snapshot and pause writes until the conflict can be resolved.
+        const comparison = migrateLegacyPair(
+          withLegacyProgressDefaults(data as unknown as Record<string, unknown>),
+          cached,
+        );
+        if (comparison.status !== "migrated" || comparison.localHasUnmergedProgress) {
+          restoreCachedProgress(cached);
+          setProgressOwnerId(user.uid);
+          setCloudReady(true);
+          setCloudLoadSucceeded(false);
+          setOfflineRecoveryConflict(true);
+          setCloudSaveStatus("error");
+          return;
+        }
+      }
 
       if (data) {
         const restoredLevel = isLearningLevel(data.starting_level)
@@ -1269,24 +1318,14 @@ export default function App() {
           ? { date: cloudDailyActivity.date, lessonIds: normalizeDailyLessonIds(cloudDailyActivity.lessonIds) }
           : { date: "", lessonIds: [] });
       } else {
-        const cached = readProgressCache(user.uid);
         const restoredLevel = cached?.starting_level && isLearningLevel(cached.starting_level)
           ? cached.starting_level
           : readStartingLevel(user.uid) ?? readStartingLevel("guest");
         setStartingLevel(restoredLevel);
         setLearningLevel(restoredLevel ?? readLearningLevel(user.uid));
         if (cached) {
-          // A prior offline session may have progress that has not reached the cloud yet.
-          setCompletedLessonIds(normalizeCompletedLessonIds(cached.completed_lesson_ids));
-          setMistakes(cached.mistakes as Mistake[]);
-          setStreak(cached.streak);
-          setLastStudyDate(cached.last_study_date ?? "");
-          setExamPassed(cached.exam_passed);
-          setDailyGoal(cached.daily_goal);
-          setDailyActivity({
-            date: cached.daily_activity.date,
-            lessonIds: normalizeDailyLessonIds(cached.daily_activity.lessonIds),
-          });
+          // A confirmed empty cloud document can safely be initialized from this account's local cache.
+          restoreCachedProgress(cached);
         } else {
           // An empty/new account must never inherit guest or another account's local progress.
           setCompletedLessonIds([]);
@@ -1300,18 +1339,20 @@ export default function App() {
       }
 
       setProgressOwnerId(user.uid);
-      setCloudSaveStatus(data ? "saved" : "pending");
       setCloudReady(true);
+      setCloudLoadSucceeded(true);
+      setOfflineRecoveryConflict(false);
+      setCloudSaveStatus(data ? "saved" : "pending");
     };
 
     void loadProgress();
     return () => { cancelled = true; };
   }, [user?.uid, authLoading, cloudLoadRetryKey]);
 
-  // Debounce writes and expose whether cloud sync actually succeeded.
+  // A local cache can make the workspace available, but cloud writes require a successful cloud read.
   useEffect(() => {
     // Do not write a previous account's in-memory state while the next account is loading.
-    if (!user || !canSaveCloudProgress({
+    if (!user || !cloudLoadSucceeded || !canSaveCloudProgress({
       userId: user.uid,
       progressOwnerId,
       cloudReady,
@@ -1347,7 +1388,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [user?.uid, progressOwnerId, cloudReady, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel, cloudSaveRetryKey]);
+  }, [user?.uid, progressOwnerId, cloudReady, cloudLoadSucceeded, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel, cloudSaveRetryKey]);
 
 
   const updateDailyGoal = (goal: DailyGoal) => {
@@ -1803,6 +1844,12 @@ export default function App() {
             <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
           </div>
         </header>
+
+        {offlineRecoveryConflict && (
+          <p className="auth-error progress-recovery-warning" role="alert">
+            Локальный прогресс отличается от облачного. Данные на этом устройстве сохранены, а автоматическая синхронизация приостановлена, чтобы ничего не потерять.
+          </p>
+        )}
 
       {showSettings && (
         <div className="alifly-settings-backdrop" onClick={() => setShowSettings(false)}>
