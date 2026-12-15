@@ -16,11 +16,13 @@ export function canSaveCloudProgress({
   userId,
   progressOwnerId,
   cloudReady,
+  cloudLoadSucceeded,
   authLoading,
 }: CloudProgressSaveState): boolean {
   return !authLoading
     && typeof userId === "string"
     && userId.length > 0
     && cloudReady
+    && cloudLoadSucceeded
     && progressOwnerId === userId;
 }
