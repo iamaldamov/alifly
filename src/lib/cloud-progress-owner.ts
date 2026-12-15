@@ -2,6 +2,7 @@ type CloudProgressSaveState = {
   userId: string | null | undefined;
   progressOwnerId: string;
   cloudReady: boolean;
+  cloudLoadSucceeded: boolean;
   authLoading: boolean;
 };
 
