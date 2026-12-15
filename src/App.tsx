@@ -1352,10 +1352,11 @@ export default function App() {
   // A local cache can make the workspace available, but cloud writes require a successful cloud read.
   useEffect(() => {
     // Do not write a previous account's in-memory state while the next account is loading.
-    if (!user || !cloudLoadSucceeded || !canSaveCloudProgress({
+    if (!user || !canSaveCloudProgress({
       userId: user.uid,
       progressOwnerId,
       cloudReady,
+      cloudLoadSucceeded,
       authLoading,
     })) return;
 
