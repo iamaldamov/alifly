@@ -5,6 +5,7 @@ const readyFor = (userId: string, progressOwnerId = userId) => ({
   userId,
   progressOwnerId,
   cloudReady: true,
+  cloudLoadSucceeded: true,
   authLoading: false,
 });
 
@@ -21,6 +22,13 @@ describe("cloud progress write ownership", () => {
     expect(canSaveCloudProgress({
       ...readyFor("user-a"),
       cloudReady: false,
+    })).toBe(false);
+  });
+
+  it("blocks writes when the local cache is available but the cloud read has not succeeded", () => {
+    expect(canSaveCloudProgress({
+      ...readyFor("user-a"),
+      cloudLoadSucceeded: false,
     })).toBe(false);
   });
 
