@@ -1002,7 +1002,10 @@ function readLearningLevel(userId: string): LearningLevel {
   }
 }
 
-function withLegacyProgressDefaults(value: Record<string, unknown>): Record<string, unknown> {
+function withLegacyProgressDefaults(
+  value: Record<string, unknown>,
+  startingLevelFallback: unknown = null,
+): Record<string, unknown> {
   const field = (key: string, fallback: unknown) =>
     value[key] === undefined ? fallback : value[key];
 
@@ -1014,7 +1017,7 @@ function withLegacyProgressDefaults(value: Record<string, unknown>): Record<stri
     exam_passed: field("exam_passed", false),
     daily_goal: field("daily_goal", 1),
     daily_activity: field("daily_activity", { date: "", lessonIds: [] }),
-    starting_level: field("starting_level", null),
+    starting_level: field("starting_level", startingLevelFallback),
   };
 }
 
@@ -1287,7 +1290,10 @@ export default function App() {
         // A successful network read does not authorize discarding a different local copy.
         // Preserve the device snapshot and pause writes until the conflict can be resolved.
         const comparison = migrateLegacyPair(
-          withLegacyProgressDefaults(data as unknown as Record<string, unknown>),
+          withLegacyProgressDefaults(
+            data as unknown as Record<string, unknown>,
+            cached.starting_level,
+          ),
           cached,
         );
         if (comparison.status !== "migrated" || comparison.localHasUnmergedProgress) {
