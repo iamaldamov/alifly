@@ -5,7 +5,16 @@ describe("cloud sync retry routing", () => {
   it("retries the initial cloud read when it failed before progress was ready", () => {
     expect(getCloudRetryTarget({
       userId: "user-a",
-      cloudReady: false,
+      cloudLoadSucceeded: false,
+      status: "error",
+      isOnline: true,
+    })).toBe("load");
+  });
+
+  it("retries the initial read when the device cache is available but cloud data was not confirmed", () => {
+    expect(getCloudRetryTarget({
+      userId: "user-a",
+      cloudLoadSucceeded: false,
       status: "error",
       isOnline: true,
     })).toBe("load");
@@ -14,7 +23,7 @@ describe("cloud sync retry routing", () => {
   it("retries the pending write after a successful initial read", () => {
     expect(getCloudRetryTarget({
       userId: "user-a",
-      cloudReady: true,
+      cloudLoadSucceeded: true,
       status: "error",
       isOnline: true,
     })).toBe("save");
@@ -23,7 +32,7 @@ describe("cloud sync retry routing", () => {
   it("does not retry while the browser is still offline", () => {
     expect(getCloudRetryTarget({
       userId: "user-a",
-      cloudReady: true,
+      cloudLoadSucceeded: true,
       status: "error",
       isOnline: false,
     })).toBeNull();
@@ -32,7 +41,7 @@ describe("cloud sync retry routing", () => {
   it("does not retry when there is no signed-in user", () => {
     expect(getCloudRetryTarget({
       userId: null,
-      cloudReady: false,
+      cloudLoadSucceeded: false,
       status: "error",
       isOnline: true,
     })).toBeNull();
@@ -42,7 +51,7 @@ describe("cloud sync retry routing", () => {
     for (const status of ["idle", "loading", "pending", "saving", "saved"]) {
       expect(getCloudRetryTarget({
         userId: "user-a",
-        cloudReady: true,
+        cloudLoadSucceeded: true,
         status,
         isOnline: true,
       })).toBeNull();
@@ -52,7 +61,7 @@ describe("cloud sync retry routing", () => {
   it("does not retry for an empty user identifier", () => {
     expect(getCloudRetryTarget({
       userId: "",
-      cloudReady: true,
+      cloudLoadSucceeded: true,
       status: "error",
       isOnline: true,
     })).toBeNull();
