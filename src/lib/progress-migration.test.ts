@@ -151,6 +151,16 @@ describe("legacy progress migration", () => {
     });
   });
 
+  it("treats legacy mistake objects with different key order as identical", () => {
+    expect(resolveLegacyMistakes(
+      [{ id: "a", dueAt: 10, intervalDays: 2 }],
+      [{ intervalDays: 2, dueAt: 10, id: "a" }],
+    )).toEqual({
+      status: "same",
+      mistakes: [{ id: "a", dueAt: 10, intervalDays: 2 }],
+    });
+  });
+
   it("surfaces differing legacy mistake arrays instead of silently choosing a winner", () => {
     const cloud = [{ id: "a", dueAt: 10 }];
     const local = [{ id: "a", dueAt: 20 }];
