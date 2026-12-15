@@ -107,6 +107,14 @@ export function migrateLegacyProgress(value: unknown, source: "cloud" | "local")
   };
 }
 
+function stableSerialize(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(",")}]`;
+  if (isRecord(value)) {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "undefined";
+}
+
 /**
  * Old review cards have no trustworthy updatedAt. If local and cloud arrays
  * differ, surface the conflict instead of guessing which copy is newer.
@@ -115,7 +123,7 @@ export function resolveLegacyMistakes(
   cloudMistakes: unknown[],
   localMistakes: unknown[],
 ): LegacyMistakeResolution {
-  if (JSON.stringify(cloudMistakes) === JSON.stringify(localMistakes)) {
+  if (stableSerialize(cloudMistakes) === stableSerialize(localMistakes)) {
     return { status: "same", mistakes: cloudMistakes };
   }
   return { status: "conflict", cloudMistakes, localMistakes };
