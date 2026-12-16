@@ -368,3 +368,87 @@ body::before { display: none !important; }
   background: #f5f5f5 !important;
   color: #171717 !important;
 }
+
+
+/* High-specificity light-theme corrections for legacy light selectors. */
+:root[data-theme="light"] .stage-modal,
+:root[data-theme="light"] .lesson-modal,
+:root[data-theme="light"] .auth-modal,
+:root[data-theme="light"] .alifly-settings-panel,
+:root[data-theme="light"] .daily-mission-dialog,
+:root[data-theme="light"] .letter-flashcard,
+:root[data-theme="light"] .study-phrase-card,
+:root[data-theme="light"] .reading-card {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .stage-modal h2,
+:root[data-theme="light"] .lesson-modal h2,
+:root[data-theme="light"] .auth-modal h2,
+:root[data-theme="light"] .alifly-settings-panel h2,
+:root[data-theme="light"] .daily-mission-dialog h2,
+:root[data-theme="light"] .question-block h3 {
+  color: #171717 !important;
+}
+:root[data-theme="light"] .stage-modal p,
+:root[data-theme="light"] .lesson-modal p,
+:root[data-theme="light"] .lesson-intro,
+:root[data-theme="light"] .letter-flashcard-note,
+:root[data-theme="light"] .letter-flashcard-top,
+:root[data-theme="light"] .study-phrase-transliteration,
+:root[data-theme="light"] .study-guidance {
+  color: #666666 !important;
+}
+:root[data-theme="light"] .section-label,
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .daily-quest-kicker,
+:root[data-theme="light"] .lesson-topline .section-label,
+:root[data-theme="light"] .question-label {
+  color: #737373 !important;
+}
+:root[data-theme="light"] .letter-flashcard-character,
+:root[data-theme="light"] .letter-flashcard-name,
+:root[data-theme="light"] .study-phrase-arabic,
+:root[data-theme="light"] .reading-glyph,
+:root[data-theme="light"] .recall-stimulus {
+  color: #171717 !important;
+}
+:root[data-theme="light"] .answer-option,
+:root[data-theme="light"] .reading-option,
+:root[data-theme="light"] .lesson-pick,
+:root[data-theme="light"] .exam-pick,
+:root[data-theme="light"] .recall-input {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+}
+:root[data-theme="light"] .answer-option.answer-correct,
+:root[data-theme="light"] .reading-option-correct {
+  background: #f0f0f0 !important;
+  color: #171717 !important;
+  border-color: #171717 !important;
+}
+:root[data-theme="light"] .answer-option.answer-wrong,
+:root[data-theme="light"] .reading-option-wrong {
+  background: #f7f7f7 !important;
+  color: #333333 !important;
+  border-color: #737373 !important;
+}
+:root[data-theme="light"] .primary-button,
+:root[data-theme="light"] .stage-modal .primary-button,
+:root[data-theme="light"] .lesson-modal .primary-button,
+:root[data-theme="light"] .auth-submit {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .profile-avatar-button {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
