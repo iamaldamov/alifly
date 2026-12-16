@@ -108,3 +108,30 @@ test("the placement diagnostic stops at the first missed foundation", async ({ p
   await page.getByRole("button", { name: "Начать обучение →" }).click();
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 });
+
+
+test("level 3 exposes the first sentence lessons and keeps lesson 38 progress", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "3");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37, 38]));
+  });
+  await page.goto("./");
+
+  await page.getByRole("button", { name: /Слова и первые предложения/ }).click();
+  await expect(page.getByRole("button", { name: /Что это\? — вопрос и ответ/ })).toHaveText(/Пройден/);
+  await expect(page.getByRole("button", { name: /Вопросы с ответом «да» и «нет»/ })).toBeEnabled();
+});
+
+test("level 2 keeps the new reading lessons in sequence and progress", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-starting-level:guest", "2");
+    localStorage.setItem("alifly-daily-goal:guest", "1");
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-completed-lessons", JSON.stringify([6, 7, 8, 9, 10, 11, 12]));
+  });
+  await page.goto("./");
+
+  await expect(page.getByRole("heading", { name: "Шадда: удвоенная согласная" })).toBeVisible();
+});
