@@ -40,16 +40,24 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
 
   const lessonPalette = await page.locator(".stage-modal").evaluate((element) => {
     const styles = getComputedStyle(element);
-    const primary = element.querySelector(".primary-button");
+    const close = element.querySelector(".modal-close");
     return {
       background: styles.backgroundColor,
       color: styles.color,
-      primaryBackground: primary ? getComputedStyle(primary).backgroundColor : null,
+      closeBackground: close ? getComputedStyle(close).backgroundColor : null,
+      closeColor: close ? getComputedStyle(close).color : null,
     };
   });
   expect(lessonPalette.background).toBe("rgb(255, 255, 255)");
   expect(lessonPalette.color).toBe("rgb(23, 23, 23)");
-  expect(lessonPalette.primaryBackground).toBe("rgb(23, 23, 23)");
+  expect(lessonPalette.closeBackground).toBe("rgb(245, 245, 245)");
+  expect(lessonPalette.closeColor).toBe("rgb(23, 23, 23)");
+
+  await page.locator(".letter-progress-dot").last().click();
+  const continueButton = page.getByRole("button", { name: "Перейти к закреплению →" });
+  await expect(continueButton).toBeVisible();
+  await expect.poll(() => continueButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe("rgb(23, 23, 23)");
 
   expect(pageErrors).toEqual([]);
 });
