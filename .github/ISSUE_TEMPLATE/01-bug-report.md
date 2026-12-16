@@ -2,7 +2,7 @@
 name: "Сообщить об ошибке"
 about: "Расскажите, что работает неправильно в ALIFLY"
 title: "[Ошибка] "
-labels: []
+labels: bug
 assignees: []
 ---
 
