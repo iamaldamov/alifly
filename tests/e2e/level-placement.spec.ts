@@ -133,7 +133,7 @@ test("level 2 exposes the final new reading lesson after earlier lessons are com
   });
   await page.goto("./");
 
-  await page.getByRole("button", { name: "Обучение", exact: true }).click();
+  await page.getByRole("button", { name: /Все этапы/ }).click();
   await page.getByRole("button", { name: /Огласовки и чтение/ }).click();
   const finalLesson = page.getByRole("button", { name: /Шадда: удвоенная согласная/ });
   await expect(finalLesson).toBeEnabled();
