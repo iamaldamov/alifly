@@ -1704,7 +1704,7 @@ export default function App() {
     const description = document.querySelector('meta[name="description"]');
     if (description) {
       description.setAttribute("content", routePath === "/lessons"
-        ? "Последовательные бесплатные уроки арабского языка для начинающих: алфавит, огласовки, чтение и практика."
+        ? "Бесплатные уроки арабского языка: алфавит, восемь уроков основ чтения, первые слова и предложения, практика и повторение."
         : routePath === "/lessons/alif"
           ? "Арабская буква Алиф: форма, название, произношение и первое упражнение в интерактивном уроке ALIFLY."
           : "Изучайте арабский язык с нуля вместе с ALIFLY: интерактивные уроки алфавита, произношение букв, огласовки, упражнения и отслеживание прогресса.");
@@ -1770,14 +1770,14 @@ export default function App() {
   const activeRoute = stageFourUnlocked
     ? { title: "диалогов", stageTitle: "Первые диалоги", lessons: stageFourLessons }
     : stageThreeUnlocked
-      ? { title: "чтения слов", stageTitle: "Читаем первые слова", lessons: stageThreeLessons }
+      ? { title: "предложений", stageTitle: "Слова и первые предложения", lessons: stageThreeLessons }
       : stageTwoUnlocked
         ? { title: "огласовок", stageTitle: "Огласовки и чтение", lessons: stageTwoLessons }
         : { title: "алфавита", stageTitle: "Арабский алфавит", lessons };
   const activeRouteCompletedCount = activeRoute.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const activeRoutePercent = Math.round((activeRouteCompletedCount / activeRoute.lessons.length) * 100);
   const hasExistingLearningData = completedLessonIds.length > 0 || mistakes.length > 0 || dailyActivity.lessonIds.length > 0;
-  const shouldShowLevelPlacement = startingLevel === null && !hasExistingLearningData && (!user || cloudReady);
+  const shouldShowLevelPlacement = routePath === "/" && startingLevel === null && !hasExistingLearningData && (!user || cloudReady);
 
   if (authLoading || progressOwnerId !== dailyUserId) {
     return (
@@ -1940,7 +1940,7 @@ export default function App() {
             <p>Выбери этап и продолжай с того места, где остановился.</p>
           </section>
           <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
-          <div className="workspace-learning-list">
+          <div className="workspace-learning-list" id="learning-path">
             {stages.map((stage) => {
               const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
               const completed = stage.id === 1
@@ -2053,7 +2053,7 @@ export default function App() {
                       return (
                         <button key={lesson.id} className={isCompleted ? "lesson-pick lesson-pick-done" : "lesson-pick"} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lesson.id - 5).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} примера · 3 задания</small></span>
+                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} примеров · {lesson.questions.length} заданий</small></span>
                           <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
                         </button>
                       );
@@ -2072,7 +2072,7 @@ export default function App() {
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
                             <strong>{lesson.title}</strong>
-                            <small>{lesson.studyCards?.length ?? 0} слова · {lesson.questions.length} задания</small>
+                            <small>{lesson.studyCards?.length ?? 0} карточек · {lesson.questions.length} заданий</small>
                           </span>
                           <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
                         </button>
@@ -2306,7 +2306,7 @@ export default function App() {
                     <h2 id="stage-modal-title">{correctAnswers >= 8 ? "Этап пройден!" : "Попробуй ещё раз"}</h2>
                     <p>Твой результат: {correctAnswers} из 10 правильных ответов.</p>
                     <div className="result-score">{correctAnswers}/10</div>
-                    <p>{correctAnswers >= 8 ? "Ма ша Аллах! Ты открыл следующий этап — «Огласовки»." : "Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Повтори уроки и возвращайся."}</p>
+                    <p>{correctAnswers >= 8 ? "Ма ша Аллах! Ты открыл следующий этап — «Огласовки и чтение»." : "Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Повтори уроки и возвращайся."}</p>
                     {correctAnswers >= 8 ? (
                       <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setExamMode(false); setSelectedStage(stages[1]); }}>Открыть этап 2 →</button>
                     ) : (
