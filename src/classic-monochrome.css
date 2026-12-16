@@ -31,11 +31,11 @@
   --cream: #ffffff;
   --gold: var(--classic-orange);
   --line: var(--classic-line);
-  color-scheme: dark !important;
+  color-scheme: light !important;
 }
 
 :root[data-theme="light"] {
-  color-scheme: dark !important;
+  color-scheme: light !important;
   --page: #ffffff;
   --surface: #ffffff;
   --surface-strong: #ffffff;
@@ -379,39 +379,39 @@ button:disabled { opacity: .48; }
 }
 
 
-/* Dark-only mode: the light theme is intentionally disabled across the app. */
+/* Single-theme product: permanently light, with no theme-switch control. */
 :root,
-:root[data-theme="light"],
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #101010;
-  --surface: #191919;
-  --surface-strong: #202020;
-  --surface-soft: #242424;
-  --text: #ffffff;
-  --text-soft: #e5e5e5;
-  --text-muted: #a3a3a3;
-  --border: transparent;
-  --accent: #b7ed43;
-  --accent-strong: #c8f46a;
-  --accent-soft: #263019;
-  --green: #b7ed43;
-  --green-dark: #c8f46a;
-  --green-soft: #263019;
-  --cream: #101010;
-  --gold: #ffb13b;
-  --line: transparent;
-  --classic-page: #101010;
-  --classic-surface: #191919;
-  --classic-surface-muted: #242424;
-  --classic-text: #ffffff;
-  --classic-muted: #a3a3a3;
-  --classic-line: transparent;
+:root[data-theme="light"] {
+  color-scheme: light !important;
+  --page: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface-strong: #ffffff !important;
+  --surface-soft: #f5f5f5 !important;
+  --text: #171717 !important;
+  --text-soft: #404040 !important;
+  --text-muted: #737373 !important;
+  --border: #e5e5e5 !important;
+  --accent: #171717 !important;
+  --accent-strong: #171717 !important;
+  --accent-soft: #f5f5f5 !important;
+  --green: #171717 !important;
+  --green-dark: #404040 !important;
+  --green-soft: #f5f5f5 !important;
+  --cream: #ffffff !important;
+  --gold: #737373 !important;
+  --line: #e5e5e5 !important;
+  --classic-page: #ffffff !important;
+  --classic-surface: #ffffff !important;
+  --classic-surface-muted: #f5f5f5 !important;
+  --classic-text: #171717 !important;
+  --classic-muted: #737373 !important;
+  --classic-line: #e5e5e5 !important;
 }
-html, body, #root { background: #101010 !important; color: #ffffff !important; }
-
-
-/* Single-theme product: permanently dark, with no theme-switch control. */
+html, body, #root {
+  color-scheme: light !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+}
 .theme-toggle,
 button.theme-toggle,
 [data-theme-toggle],
@@ -420,44 +420,6 @@ button.theme-toggle,
   visibility: hidden !important;
   pointer-events: none !important;
 }
-:root,
-:root[data-theme],
-:root[data-theme="light"],
-:root[data-theme="dark"] {
-  color-scheme: dark !important;
-  --page: #101010 !important;
-  --surface: #191919 !important;
-  --surface-strong: #202020 !important;
-  --surface-soft: #242424 !important;
-  --text: #ffffff !important;
-  --text-soft: #e5e5e5 !important;
-  --text-muted: #a3a3a3 !important;
-  --accent: #b7ed43 !important;
-  --accent-strong: #c8f46a !important;
-  --green: #b7ed43 !important;
-  --green-dark: #c8f46a !important;
-  --cream: #101010 !important;
-}
-html, body, #root { color-scheme: dark !important; background: #101010 !important; }
-
-
-/* Enforce one dark theme even when an old light preference was saved. */
-:root, :root[data-theme="light"], :root[data-theme="dark"] {
-  color-scheme: dark !important;
-  --page: #101010 !important;
-  --surface: #191919 !important;
-  --surface-strong: #202020 !important;
-  --surface-soft: #242424 !important;
-  --text: #ffffff !important;
-  --text-soft: #e5e5e5 !important;
-  --text-muted: #a3a3a3 !important;
-  --border: transparent !important;
-  --accent: #b7ed43 !important;
-  --accent-strong: #c8f46a !important;
-  --cream: #101010 !important;
-}
-html, body, #root { color-scheme: dark !important; background: #101010 !important; color: #fff !important; }
-.theme-toggle, [data-theme-toggle], [data-theme-switcher] { display: none !important; }
 
 
 /* ALIFLY homepage hero — quieter composition, stronger call to action. */
