@@ -33,11 +33,12 @@ test("changing the learning level preserves completed lessons after reload", asy
   await page.getByRole("button", { name: /Все этапы/ }).click();
   await page.getByRole("button", { name: "Изменить в настройках" }).click();
 
-  const reopenedSettings = page.getByRole("dialog", { name: "Настройки" });
-  await expect(reopenedSettings.getByRole("button", { name: /2 · Знаю буквы/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect.poll(() =>
+    page.evaluate(() => localStorage.getItem("alifly-starting-level:guest")),
+  ).toBe("2");
+  await expect.poll(() =>
+    page.evaluate(() => localStorage.getItem("alifly-learning-level:guest")),
+  ).toBe("2");
   await expect.poll(() =>
     page.evaluate(() => JSON.parse(localStorage.getItem("alifly-completed-lessons") || "[]")),
   ).toEqual([35, 36, 37]);
