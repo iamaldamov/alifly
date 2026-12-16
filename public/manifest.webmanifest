@@ -2,14 +2,14 @@
   "id": "./",
   "name": "ALIFLY — арабский язык с нуля",
   "short_name": "ALIFLY",
-  "description": "Интерактивные уроки арабского языка для начинающих: алфавит, произношение и практика.",
+  "description": "Бесплатные уроки арабского языка: алфавит, огласовки, основы чтения, первые слова и предложения.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0F1F17",
-  "theme_color": "#0F1F17",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "./apple-touch-icon.png",
