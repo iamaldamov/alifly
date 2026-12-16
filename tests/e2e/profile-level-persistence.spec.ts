@@ -5,12 +5,11 @@ test("changing the learning level preserves completed lessons after reload", asy
     localStorage.setItem("alifly-starting-level:guest", "3");
     localStorage.setItem("alifly-learning-level:guest", "3");
     localStorage.setItem("alifly-daily-goal:guest", "1");
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
     localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37]));
   });
 
   await page.goto("./");
-  await expect(page.locator(".auth-backdrop")).toBeVisible();
-  await page.getByRole("button", { name: "Закрыть" }).click();
   await expect(page.locator(".auth-backdrop")).toHaveCount(0);
   await page.getByRole("button", { name: /Все этапы/ }).click();
   await page.getByRole("button", { name: "Изменить в настройках" }).click();
