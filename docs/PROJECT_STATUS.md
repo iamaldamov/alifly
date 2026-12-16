@@ -7,7 +7,7 @@
 - Репозиторий: https://github.com/iamaldamov/alifly
 - Сайт: https://iamaldamov.github.io/alifly/
 - Стек: React + TypeScript + Vite, Firebase Authentication и Cloud Firestore, GitHub Pages.
-- Основная тема интерфейса: постоянная светлая, без переключателя тёмной темы.
+- Целевая тема интерфейса — постоянная светлая, без переключателя тёмной темы. В опубликованной main обнаружен принудительный dark mode; исправление подготовлено в Draft PR #155 и пока не опубликовано.
 
 ## Учебная программа
 
