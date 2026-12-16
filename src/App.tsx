@@ -241,6 +241,7 @@ const stageTwoLessons: Lesson[] = [
       { prompt: "Какое соответствие верное?", options: [], correct: "Дамма — «у»", explanation: "Запомни: фатха — короткое «а», кясра — короткое «и», дамма — короткое «у».", mode: "recall" },
     ],
   },
+  ...arabicReadingLessons,
 ];
 
 
@@ -298,8 +299,7 @@ function makeVocabularyLesson(
     };
     return questionStyle === "mixed"
       ? [index % 2 === 0 ? readingQuestion : meaningQuestion]
-      : [readingQuestion, meaningQuestion  ...arabicReadingLessons,
-];
+      : [readingQuestion, meaningQuestion];
   });
 
   return { id, title, goal, letters: [], studyCards: cards, questions };
@@ -335,12 +335,12 @@ const stageThreeLessons: Lesson[] = [
     expandedVocabularyCards,
     "mixed",
   ),
+  ...arabicSentenceLessons,
 ];
 
 type IntroCard = StudyCard & {
   acceptedTransliterations: string[];
-  acceptedTranslations?: string[  ...arabicSentenceLessons,
-];
+  acceptedTranslations?: string[];
   recallCue?: string;
 };
 
