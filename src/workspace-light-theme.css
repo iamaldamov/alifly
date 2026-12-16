@@ -1,0 +1,211 @@
+/* ALIFLY permanent light workspace palette.
+   Loaded after legacy visual layers so they cannot reintroduce dark surfaces. */
+:root[data-theme="light"] {
+  color-scheme: light !important;
+  --workspace-bg: #ffffff !important;
+  --workspace-sidebar: #ffffff !important;
+  --workspace-panel: #ffffff !important;
+  --workspace-panel-hover: #f5f5f5 !important;
+  --workspace-line: #e5e5e5 !important;
+  --workspace-text: #171717 !important;
+  --workspace-muted: #737373 !important;
+  --workspace-accent: #171717 !important;
+  --workspace-accent-soft: #f5f5f5 !important;
+  --glass-bg: #ffffff !important;
+  --glass-bg-strong: #ffffff !important;
+  --glass-edge: #e5e5e5 !important;
+  --glass-edge-bright: #bdbdbd !important;
+  --glass-shadow: 0 8px 24px rgba(0,0,0,.045) !important;
+  --page: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface-strong: #ffffff !important;
+  --surface-soft: #f5f5f5 !important;
+  --text: #171717 !important;
+  --text-soft: #404040 !important;
+  --text-muted: #737373 !important;
+  --border: #e5e5e5 !important;
+  --accent: #171717 !important;
+  --accent-strong: #171717 !important;
+  --accent-soft: #f5f5f5 !important;
+  --green: #171717 !important;
+  --green-dark: #404040 !important;
+  --green-soft: #f5f5f5 !important;
+  --cream: #ffffff !important;
+  --gold: #737373 !important;
+  --line: #e5e5e5 !important;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+  color-scheme: light !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+}
+body {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+body::before { display: none !important; }
+.app.app-workspace {
+  background: #ffffff !important;
+  color: #171717 !important;
+}
+.app.app-workspace::before,
+.app.app-workspace::after { display: none !important; }
+.app-sidebar {
+  border-right: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+}
+.sidebar-brand { color: #171717 !important; }
+.sidebar-brand-mark {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #171717 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.sidebar-caption,
+.workspace-eyebrow,
+.panel-kicker,
+.sidebar-project-note span,
+.workspace-current-title,
+.workspace-heading p,
+.workspace-section-heading p,
+.workspace-stage-copy small,
+.workspace-stage-copy > span,
+.workspace-quick-actions span,
+.workspace-stage-preview span,
+.workspace-practice-grid span,
+.workspace-stat-grid span,
+.workspace-about-values span {
+  color: #737373 !important;
+}
+.sidebar-nav button,
+.sidebar-about {
+  color: #555555 !important;
+  border-color: transparent !important;
+}
+.sidebar-nav button:hover,
+.sidebar-about:hover {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+  transform: none !important;
+}
+.sidebar-nav button.is-active,
+.sidebar-about.is-active {
+  background: #f1f1f1 !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.sidebar-nav button.is-active > span,
+.sidebar-about.is-active > span { color: #171717 !important; }
+.sidebar-project-note {
+  border: 1px solid #e5e5e5 !important;
+  background: #f7f7f7 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-topbar {
+  border-bottom: 1px solid #e5e5e5 !important;
+  background: rgba(255,255,255,.96) !important;
+  backdrop-filter: none !important;
+}
+.workspace-topbar .streak {
+  border: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.workspace-heading h1,
+.continue-learning-row h2,
+.workspace-section-heading h2,
+.workspace-progress-title h2,
+.workspace-attention-panel h2,
+.workspace-about-panel h2,
+.workspace-quick-actions strong,
+.workspace-stage-preview strong,
+.workspace-practice-grid strong,
+.workspace-stage-copy strong,
+.workspace-about-values strong,
+.workspace-stat-grid strong {
+  color: #171717 !important;
+}
+.continue-learning-panel,
+.workspace-progress-panel,
+.workspace-attention-panel,
+.workspace-about-panel,
+.workspace-learning-stage,
+.workspace-quick-actions button,
+.workspace-stage-preview button,
+.workspace-practice-grid button,
+.workspace-stat-grid > div,
+.workspace-about-values > div {
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-quick-actions button:hover,
+.workspace-stage-preview button:hover,
+.workspace-practice-grid button:hover:not(:disabled),
+.workspace-learning-stage:hover:not(:disabled) {
+  border-color: #bdbdbd !important;
+  background: #f7f7f7 !important;
+  transform: none !important;
+}
+.workspace-primary-button {
+  background: #171717 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.workspace-primary-button:hover { background: #333333 !important; }
+.workspace-text-button,
+.workspace-about-shortcut,
+.workspace-game-toggle,
+.workspace-secondary-button,
+.workspace-about-panel a {
+  color: #171717 !important;
+}
+.workspace-progress-track { background: #e5e5e5 !important; }
+.workspace-progress-track > span { background: #171717 !important; }
+.workspace-stage-icon {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.workspace-stage-copy em,
+.workspace-stage-arrow,
+.workspace-stat-grid strong { color: #171717 !important; }
+.workspace-practice-note {
+  border-left-color: #171717 !important;
+  background: #f7f7f7 !important;
+  color: #555555 !important;
+}
+.workspace-secondary-button {
+  border: 1px solid #e5e5e5 !important;
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+}
+.workspace-secondary-button:hover:not(:disabled) { background: #eeeeee !important; }
+.mobile-bottom-nav {
+  border-top: 1px solid #e5e5e5 !important;
+  background: rgba(255,255,255,.98) !important;
+  backdrop-filter: none !important;
+}
+.mobile-bottom-nav button { color: #737373 !important; }
+.mobile-bottom-nav button.is-active {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.mobile-bottom-nav button > span { color: currentColor !important; }
+.app-workspace button:focus-visible,
+.app-workspace a:focus-visible {
+  outline: 3px solid #737373 !important;
+  outline-offset: 3px !important;
+}
+.workspace-content,
+.workspace-heading { color: #171717; }
