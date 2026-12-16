@@ -2,11 +2,22 @@ import { expect, test } from "@playwright/test";
 
 test("changing the learning level preserves completed lessons after reload", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("alifly-starting-level:guest", "3");
-    localStorage.setItem("alifly-learning-level:guest", "3");
-    localStorage.setItem("alifly-daily-goal:guest", "1");
-    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
-    localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37]));
+    // addInitScript runs again after reload: seed defaults only once per browser context.
+    if (localStorage.getItem("alifly-starting-level:guest") === null) {
+      localStorage.setItem("alifly-starting-level:guest", "3");
+    }
+    if (localStorage.getItem("alifly-learning-level:guest") === null) {
+      localStorage.setItem("alifly-learning-level:guest", "3");
+    }
+    if (localStorage.getItem("alifly-daily-goal:guest") === null) {
+      localStorage.setItem("alifly-daily-goal:guest", "1");
+    }
+    if (localStorage.getItem("alifly-auth-prompt-dismissed") === null) {
+      localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    }
+    if (localStorage.getItem("alifly-completed-lessons") === null) {
+      localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37]));
+    }
   });
 
   await page.goto("./");
