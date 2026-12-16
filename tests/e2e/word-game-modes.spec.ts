@@ -11,7 +11,7 @@ test("flashcards reveal translations and record self-assessment", async ({ page 
   await page.goto("./");
   await page.getByRole("button", { name: "Закрыть" }).click();
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
-  await page.getByRole("button", { name: "Карточки" }).click();
+  await page.locator(".word-game-mode-tabs").getByRole("button", { name: "Карточки" }).click();
 
   const card = page.locator(".word-game-flashcard");
   await expect(card).toBeVisible();
@@ -30,7 +30,7 @@ test("matching mode validates Arabic-to-Russian pairs", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Закрыть" }).click();
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
-  await page.getByRole("button", { name: "Найди пары" }).click();
+  await page.locator(".word-game-mode-tabs").getByRole("button", { name: "Найди пары" }).click();
 
   const firstArabic = page.locator(".word-game-match-arabic").first();
   const key = await firstArabic.getAttribute("data-word-key");
