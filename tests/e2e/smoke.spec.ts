@@ -9,6 +9,15 @@ test("homepage loads with Russian language and ALIFLY metadata", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const theme = await page.evaluate(() => ({
+    declared: document.documentElement.style.colorScheme,
+    computed: getComputedStyle(document.documentElement).colorScheme,
+    background: getComputedStyle(document.body).backgroundColor,
+  }));
+  expect(theme.declared).toBe("light");
+  expect(theme.computed).toBe("light");
+  expect(theme.background).toBe("rgb(255, 255, 255)");
 
   expect(pageErrors).toEqual([]);
 });
@@ -25,7 +34,23 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
   await page.goto("./lessons/alif/");
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/alif/");
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".level-placement")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
+
+  expect(pageErrors).toEqual([]);
+});
+
+test("direct lessons route opens the learning list without overlapping onboarding", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("./lessons/");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/");
+  await expect(page.locator(".level-placement")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Обучение" })).toBeVisible();
+  await expect(page.locator("#learning-path")).toBeVisible();
+  await expect(page.locator(".workspace-learning-stage").first()).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });
