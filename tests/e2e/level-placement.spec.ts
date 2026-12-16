@@ -30,10 +30,10 @@ test("the diagnostic recommends a level and opens the matching route", async ({ 
   await page.getByRole("button", { name: "ب" }).click();
   await page.getByRole("button", { name: "Продолжить →" }).click();
 
-  await page.getByRole("button", { name: "ба" }).click();
+  await page.getByRole("button", { name: "ба", exact: true }).click();
   await page.getByRole("button", { name: "Продолжить →" }).click();
 
-  await page.getByRole("button", { name: "китаб" }).click();
+  await page.getByRole("button", { name: "китаб", exact: true }).click();
   await page.getByRole("button", { name: "Продолжить →" }).click();
 
   await page.getByRole("button", { name: "Как тебя зовут?" }).click();
@@ -124,7 +124,7 @@ test("level 3 exposes the first sentence lessons and keeps lesson 38 progress", 
   await expect(page.getByRole("button", { name: /Вопросы с ответом «да» и «нет»/ })).toBeEnabled();
 });
 
-test("level 2 keeps the new reading lessons in sequence and progress", async ({ page }) => {
+test("level 2 exposes the final new reading lesson after earlier lessons are completed", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("alifly-starting-level:guest", "2");
     localStorage.setItem("alifly-daily-goal:guest", "1");
@@ -133,5 +133,10 @@ test("level 2 keeps the new reading lessons in sequence and progress", async ({ 
   });
   await page.goto("./");
 
+  await page.getByRole("button", { name: "Обучение", exact: true }).click();
+  await page.getByRole("button", { name: /Огласовки и чтение/ }).click();
+  const finalLesson = page.getByRole("button", { name: /Шадда: удвоенная согласная/ });
+  await expect(finalLesson).toBeEnabled();
+  await finalLesson.click();
   await expect(page.getByRole("heading", { name: "Шадда: удвоенная согласная" })).toBeVisible();
 });
