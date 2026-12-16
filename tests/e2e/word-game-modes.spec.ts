@@ -4,12 +4,12 @@ function setBeginnerState() {
   localStorage.setItem("alifly-starting-level:guest", "1");
   localStorage.setItem("alifly-learning-level:guest", "1");
   localStorage.setItem("alifly-daily-goal:guest", "1");
+  localStorage.setItem("alifly-auth-prompt-dismissed", "1");
 }
 
 test("flashcards reveal translations and record self-assessment", async ({ page }) => {
   await page.addInitScript(setBeginnerState);
   await page.goto("./");
-  await page.getByRole("button", { name: "Закрыть" }).click();
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
   await page.locator(".word-game-mode-tabs").getByRole("button", { name: "Карточки" }).click();
 
