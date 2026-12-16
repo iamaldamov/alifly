@@ -406,6 +406,11 @@ button:disabled { opacity: .48; }
   --classic-text: #171717 !important;
   --classic-muted: #737373 !important;
   --classic-line: #e5e5e5 !important;
+  --classic-green: #171717 !important;
+  --classic-blue: #737373 !important;
+  --classic-orange: #737373 !important;
+  --classic-purple: #737373 !important;
+  --classic-pink: #737373 !important;
 }
 html, body, #root {
   color-scheme: light !important;
