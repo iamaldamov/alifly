@@ -38,6 +38,19 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 
+  const lessonPalette = await page.locator(".stage-modal").evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const primary = element.querySelector(".primary-button");
+    return {
+      background: styles.backgroundColor,
+      color: styles.color,
+      primaryBackground: primary ? getComputedStyle(primary).backgroundColor : null,
+    };
+  });
+  expect(lessonPalette.background).toBe("rgb(255, 255, 255)");
+  expect(lessonPalette.color).toBe("rgb(23, 23, 23)");
+  expect(lessonPalette.primaryBackground).toBe("rgb(23, 23, 23)");
+
   expect(pageErrors).toEqual([]);
 });
 
