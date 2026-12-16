@@ -55,6 +55,27 @@ test("direct lessons route opens the learning list without overlapping onboardin
   expect(pageErrors).toEqual([]);
 });
 
+test("all new reading and sentence SEO pages are generated with Arabic RTL examples", async ({ page }) => {
+  const routes = [
+    { path: "study/reading-foundations-01/", heading: "Соединяем буквы: первое слово", arabic: "كَتَبَ" },
+    { path: "study/reading-foundations-02/", heading: "Сукун: согласная без краткой гласной", arabic: "عِلْم" },
+    { path: "study/reading-foundations-03/", heading: "Долгие гласные", arabic: "بَا، بِي، بُو" },
+    { path: "study/reading-foundations-04/", heading: "Танвин: окончания -un, -in и -an", arabic: "قَلَمٌ، قَلَمٍ، قَلَمًا" },
+    { path: "study/reading-foundations-05/", heading: "Шадда: удвоенная согласная", arabic: "مُعَلِّمٌ" },
+    { path: "study/sentence-reading-01/", heading: "Что это? — вопрос и ответ", arabic: "مَا هَٰذَا؟" },
+    { path: "study/sentence-reading-02/", heading: "Вопросы с ответом «да» и «нет»", arabic: "أَهَٰذَا بَيْتٌ؟" },
+  ];
+
+  for (const route of routes) {
+    await page.goto("./" + route.path);
+    await expect(page.getByRole("heading", { name: route.heading })).toBeVisible();
+    await expect(page.locator("p.arabic[lang='ar'][dir='rtl']")).toHaveText(route.arabic);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(route.path.replaceAll("/", "\\/") + "$"));
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  }
+});
+
 test("direct sign-in URL opens the sign-in dialog", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
