@@ -30,6 +30,7 @@ test("changing the learning level preserves completed lessons after reload", asy
   ).toEqual([35, 36, 37]);
 
   await page.reload();
+  // Verify persistence at the storage boundary before checking retained lesson IDs.
   await page.getByRole("button", { name: /Все этапы/ }).click();
   await page.getByRole("button", { name: "Изменить в настройках" }).click();
 
