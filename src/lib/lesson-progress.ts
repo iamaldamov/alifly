@@ -8,7 +8,7 @@ const legacyAlphabetProgress: Record<number, number[]> = {
 
 function normalizeLessonIds(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
-  const ids = value.filter((id): id is number => Number.isSafeInteger(id) && id > 0);
+  const ids = value.filter((id): id is number => typeof id === "number" && Number.isSafeInteger(id) && id > 0);
   const alreadyMigrated = ids.some(
     (id) => (id >= 20 && id <= 28) || (id >= 30 && id <= 39),
   );
