@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { WORDS, type Word } from "./data/arabic-vocabulary";
 
 export type { Word };
