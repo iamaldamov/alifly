@@ -221,3 +221,150 @@ body::before { display: none !important; }
 }
 .workspace-content,
 .workspace-heading { color: #171717; }
+
+
+/* The lesson layer had older hard-coded green/olive text values.
+   Normalize lesson surfaces and controls here, after every legacy stylesheet. */
+.stage-modal,
+.lesson-modal,
+.auth-modal,
+.alifly-settings-panel,
+.daily-mission-dialog,
+.letter-flashcard,
+.study-phrase-card,
+.reading-card,
+.daily-quest-card,
+.progress-card,
+.stage-card {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.stage-modal h2,
+.lesson-modal h2,
+.auth-modal h2,
+.alifly-settings-panel h2,
+.daily-mission-dialog h2,
+.stage-modal h3,
+.lesson-modal h3,
+.question-block h3,
+.reading-result h3 {
+  color: #171717 !important;
+}
+.stage-modal p,
+.lesson-modal p,
+.lesson-intro,
+.letter-flashcard-note,
+.letter-flashcard-top,
+.study-phrase-transliteration,
+.study-phrase-card small,
+.study-guidance,
+.auth-description,
+.alifly-settings-panel p,
+.alifly-settings-panel small,
+.daily-mission-dialog p,
+.daily-mission-dialog small,
+.lesson-pick-text small,
+.lesson-pick-state,
+.local-progress-note {
+  color: #666666 !important;
+}
+.section-label,
+.eyebrow,
+.daily-quest-kicker,
+.lesson-topline .section-label,
+.question-label {
+  color: #737373 !important;
+}
+.letter-flashcard-character,
+.letter-flashcard-name,
+.study-phrase-arabic,
+.study-phrase-translation,
+.reading-glyph,
+.recall-stimulus {
+  color: #171717 !important;
+}
+.primary-button,
+.lesson-modal .primary-button,
+.stage-modal .primary-button,
+.auth-submit,
+.word-game-primary,
+.daily-quest-option,
+.support-project-button,
+.study-card-reveal {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+  box-shadow: none !important;
+}
+.primary-button:hover,
+.auth-submit:hover,
+.word-game-primary:hover,
+.study-card-reveal:hover {
+  background: #333333 !important;
+  color: #ffffff !important;
+}
+.answer-option,
+.reading-option,
+.lesson-pick,
+.exam-pick,
+.recall-input,
+.study-phrase-nav-button {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.answer-option:hover:not(:disabled),
+.reading-option:hover:not(:disabled),
+.lesson-pick:hover:not(:disabled),
+.exam-pick:hover:not(:disabled),
+.study-phrase-nav-button:hover:not(:disabled) {
+  border-color: #737373 !important;
+  background: #f7f7f7 !important;
+}
+.lesson-pick-done,
+.exam-pick-passed {
+  border-color: #bdbdbd !important;
+  background: #f5f5f5 !important;
+}
+.answer-option.answer-correct,
+.reading-option-correct,
+.feedback-correct,
+.reading-feedback.is-correct {
+  border-color: #171717 !important;
+  background: #f0f0f0 !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.answer-option.answer-wrong,
+.reading-option-wrong,
+.feedback-wrong,
+.reading-feedback.is-wrong {
+  border-color: #737373 !important;
+  background: #f7f7f7 !important;
+  color: #333333 !important;
+  box-shadow: none !important;
+}
+.modal-icon,
+.result-symbol,
+.lesson-pick-number,
+.exam-pick-mark,
+.daily-mission-symbol {
+  border: 0 !important;
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.result-score {
+  border-color: #bdbdbd !important;
+  color: #171717 !important;
+}
+.local-progress-note,
+.memory-next-review {
+  color: #666666 !important;
+}
+.profile-avatar-button {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+}
