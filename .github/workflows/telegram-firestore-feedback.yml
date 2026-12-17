@@ -38,9 +38,26 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          key = os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"]
-          Path(os.environ["RUNNER_TEMP"], "firebase-service-account.json").write_text(key)
-          os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(Path(os.environ["RUNNER_TEMP"], "firebase-service-account.json"))
+          raw = os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"].strip()
+          try:
+              credentials = json.loads(raw)
+              # Accept both raw JSON and a JSON string containing escaped JSON.
+              if isinstance(credentials, str):
+                  credentials = json.loads(credentials)
+          except json.JSONDecodeError as error:
+              raise SystemExit(
+                  "FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON. "
+                  "Update the GitHub Actions secret with the complete service-account JSON."
+              ) from error
+          if not isinstance(credentials, dict) or credentials.get("type") != "service_account":
+              raise SystemExit(
+                  "FIREBASE_SERVICE_ACCOUNT_JSON must contain a service-account JSON object."
+              )
+          if credentials.get("project_id") != os.environ["FIREBASE_PROJECT_ID"]:
+              raise SystemExit("Firebase service-account project_id does not match ALIFLY.")
+          credentials_path = Path(os.environ["RUNNER_TEMP"], "firebase-service-account.json")
+          credentials_path.write_text(json.dumps(credentials))
+          os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(credentials_path)
           import runpy
           runpy.run_path("scripts/notify_firestore_reports.py", run_name="__main__")
           PY

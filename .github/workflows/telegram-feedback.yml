@@ -2,16 +2,20 @@ name: Telegram feedback notifications
 
 on:
   issues:
-    types: [opened, edited, reopened]
+    types: [opened, reopened]
 
 permissions:
   issues: read
 
 jobs:
   notify:
+    # Only genuine bug reports created from the bug-report template (label: bug).
+    # Roadmap edits, PR activity and feature suggestions must not reach the support chat.
+    if: contains(github.event.issue.labels.*.name, 'bug')
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - name: Send issue to Telegram
+      - name: Send bug report to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -19,14 +23,21 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
-          ACTION: ${{ github.event.action }}
         run: |
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+          set -euo pipefail
+
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
             echo "Telegram secrets are not configured."
             exit 1
           fi
 
-          MESSAGE="$(printf 'Новое обращение ALIFLY\nТип события: %s\nТема: %s\nАвтор: %s\n\n%s\n\nОткрыть обращение: %s' "$ACTION" "$ISSUE_TITLE" "$ISSUE_AUTHOR" "$ISSUE_BODY" "$ISSUE_URL")"
+          # Keep the Telegram message below the Bot API's 4096-character limit.
+          BODY="${ISSUE_BODY:0:3000}"
+          if (( ${#ISSUE_BODY} > 3000 )); then
+            BODY+="\n\n[Текст обращения сокращён. Полная версия — по ссылке.]"
+          fi
+
+          MESSAGE="$(printf 'Новая жалоба ALIFLY\nТип: Ошибка на сайте\nТема: %s\nАвтор: %s\n\nОписание проблемы:\n%s\n\nОткрыть жалобу: %s' "$ISSUE_TITLE" "$ISSUE_AUTHOR" "$BODY" "$ISSUE_URL")"
 
           jq -n \
             --arg chat_id "$TELEGRAM_CHAT_ID" \
