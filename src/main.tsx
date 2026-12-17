@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import "./styles.css";
+import "./loading-experience.css";
 import "./forest-glass.css";
 import "./experience-polish.css";
 import "./lime-noir.css";
