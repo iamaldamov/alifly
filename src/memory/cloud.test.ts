@@ -76,14 +76,16 @@ describe("cloud memory synchronization", () => {
     expect(() => parseCloudMemoryState({ schemaVersion: 1, items: "invalid", recentEvents: [] })).toThrow();
   });
 
-  it("validates cloud snapshots with the local memory schema", () => {
+  it("accepts valid cloud snapshots and rejects partially corrupt records", () => {
     const valid = makeItem("valid", 10);
     const parsed = parseCloudMemoryState({
       schemaVersion: 1,
       updatedAt: 10,
-      items: [valid, { id: "invalid" }],
-      recentEvents: [makeEvent("event-1", 10), { id: "bad" }],
+      items: [valid],
+      recentEvents: [makeEvent("event-1", 10)],
     });
+    expect(parsed.items.map((item) => item.id)).toEqual(["valid"]);
+    expect(parsed.recentEvents.map((event) => event.id)).toEqual(["event-1"]);
 
     expect(() => parseCloudMemoryState({
       schemaVersion: 1,
