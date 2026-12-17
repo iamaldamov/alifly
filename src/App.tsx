@@ -1817,7 +1817,20 @@ export default function App() {
         </header>
 
         {offlineRecoveryConflict && (
-          <p className="progress-recovery-notice" role="status">
+          <p
+            className="progress-recovery-notice"
+            role="status"
+            style={{
+              margin: "12px 0",
+              padding: "10px 14px",
+              border: "1px solid rgba(120, 130, 110, 0.22)",
+              borderRadius: "12px",
+              background: "rgba(120, 130, 110, 0.07)",
+              color: "var(--text-secondary, #777)",
+              fontSize: "13px",
+              lineHeight: 1.5,
+            }}
+          >
             Локальный прогресс отличается от облачного. Данные на этом устройстве сохранены; синхронизация временно приостановлена, чтобы избежать потери данных.
           </p>
         )}
