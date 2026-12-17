@@ -13,6 +13,7 @@ import { normalizeCompletedLessonIds, normalizeDailyLessonIds } from "./lib/less
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createCloudMemoryPayload, mergeMemoryStates, parseCloudMemoryState } from "./memory/cloud";
+const CLOUD_MEMORY_SYNC_ENABLED = import.meta.env.VITE_ENABLE_CLOUD_MEMORY_SYNC === "true";
 import { db } from "./lib/firebase";
 import { getDoc, runTransaction, doc, serverTimestamp } from "firebase/firestore";
 import { createLessonMemoryIdentity } from "./memory/lessonAdapter";
@@ -1095,6 +1096,13 @@ export default function App() {
   // blocks writes rather than being interpreted as an empty state.
   useEffect(() => {
     if (authLoading) return;
+    if (!CLOUD_MEMORY_SYNC_ENABLED) {
+      setMemoryOwnerId(user?.uid ?? "guest");
+      setMemoryState(loadMemoryState(user?.uid ?? null));
+      setMemoryCloudReady(false);
+      setMemoryCloudStatus("local");
+      return;
+    }
 
     const storageUserId = user?.uid ?? null;
     const ownerId = user?.uid ?? "guest";
@@ -1139,7 +1147,7 @@ export default function App() {
   }, [dailyUserId, memoryOwnerId, memoryState]);
   // Sync only after a successful cloud read. Transactions merge concurrent devices.
   useEffect(() => {
-    if (!user || !memoryCloudReady || memoryOwnerId !== dailyUserId) return;
+    if (!CLOUD_MEMORY_SYNC_ENABLED || !user || !memoryCloudReady || memoryOwnerId !== dailyUserId) return;
     let cancelled = false;
     const timeout = window.setTimeout(async () => {
       const payload = createCloudMemoryPayload(memoryState);
