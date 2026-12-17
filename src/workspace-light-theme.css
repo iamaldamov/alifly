@@ -1,0 +1,454 @@
+/* ALIFLY permanent light workspace palette.
+   Loaded after legacy visual layers so they cannot reintroduce dark surfaces. */
+:root[data-theme="light"] {
+  color-scheme: light !important;
+  --workspace-bg: #ffffff !important;
+  --workspace-sidebar: #ffffff !important;
+  --workspace-panel: #ffffff !important;
+  --workspace-panel-hover: #f5f5f5 !important;
+  --workspace-line: #e5e5e5 !important;
+  --workspace-text: #171717 !important;
+  --workspace-muted: #737373 !important;
+  --workspace-accent: #171717 !important;
+  --workspace-accent-soft: #f5f5f5 !important;
+  --glass-bg: #ffffff !important;
+  --glass-bg-strong: #ffffff !important;
+  --glass-edge: #e5e5e5 !important;
+  --glass-edge-bright: #bdbdbd !important;
+  --glass-shadow: 0 8px 24px rgba(0,0,0,.045) !important;
+  --page: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface-strong: #ffffff !important;
+  --surface-soft: #f5f5f5 !important;
+  --text: #171717 !important;
+  --text-soft: #404040 !important;
+  --text-muted: #737373 !important;
+  --border: #e5e5e5 !important;
+  --accent: #171717 !important;
+  --accent-strong: #171717 !important;
+  --accent-soft: #f5f5f5 !important;
+  --green: #171717 !important;
+  --green-dark: #404040 !important;
+  --green-soft: #f5f5f5 !important;
+  --cream: #ffffff !important;
+  --gold: #737373 !important;
+  --line: #e5e5e5 !important;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+  color-scheme: light !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+}
+body {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+body::before { display: none !important; }
+.app.app-workspace {
+  background: #ffffff !important;
+  color: #171717 !important;
+}
+.app.app-workspace::before,
+.app.app-workspace::after { display: none !important; }
+.app-sidebar {
+  border-right: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+}
+.sidebar-brand { color: #171717 !important; }
+.profile-avatar-button {
+  border: 1px solid #e5e5e5 !important;
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.profile-avatar-button:hover {
+  border-color: #bdbdbd !important;
+  background: #eeeeee !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.sidebar-brand-mark {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #171717 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.sidebar-caption,
+.workspace-eyebrow,
+.panel-kicker,
+.sidebar-project-note span,
+.workspace-current-title,
+.workspace-heading p,
+.workspace-section-heading p,
+.workspace-stage-copy small,
+.workspace-stage-copy > span,
+.workspace-quick-actions span,
+.workspace-stage-preview span,
+.workspace-practice-grid span,
+.workspace-stat-grid span,
+.workspace-about-values span {
+  color: #737373 !important;
+}
+.sidebar-nav button,
+.sidebar-about {
+  color: #555555 !important;
+  border-color: transparent !important;
+}
+.sidebar-nav button:hover,
+.sidebar-about:hover {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+  transform: none !important;
+}
+.sidebar-nav button.is-active,
+.sidebar-about.is-active {
+  background: #f1f1f1 !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.sidebar-nav button.is-active > span,
+.sidebar-about.is-active > span { color: #171717 !important; }
+.sidebar-project-note {
+  border: 1px solid #e5e5e5 !important;
+  background: #f7f7f7 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-topbar {
+  border-bottom: 1px solid #e5e5e5 !important;
+  background: rgba(255,255,255,.96) !important;
+  backdrop-filter: none !important;
+}
+.workspace-topbar .streak {
+  border: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.workspace-heading h1,
+.continue-learning-row h2,
+.workspace-section-heading h2,
+.workspace-progress-title h2,
+.workspace-attention-panel h2,
+.workspace-about-panel h2,
+.workspace-quick-actions strong,
+.workspace-stage-preview strong,
+.workspace-practice-grid strong,
+.workspace-stage-copy strong,
+.workspace-about-values strong,
+.workspace-stat-grid strong {
+  color: #171717 !important;
+}
+.continue-learning-panel,
+.workspace-progress-panel,
+.workspace-attention-panel,
+.workspace-about-panel,
+.workspace-learning-stage,
+.workspace-quick-actions button,
+.workspace-stage-preview button,
+.workspace-practice-grid button,
+.workspace-stat-grid > div,
+.workspace-about-values > div {
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-quick-actions button:hover,
+.workspace-stage-preview button:hover,
+.workspace-practice-grid button:hover:not(:disabled),
+.workspace-learning-stage:hover:not(:disabled) {
+  border-color: #bdbdbd !important;
+  background: #f7f7f7 !important;
+  transform: none !important;
+}
+.workspace-primary-button {
+  background: #171717 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.workspace-primary-button:hover { background: #333333 !important; }
+.workspace-text-button,
+.workspace-about-shortcut,
+.workspace-game-toggle,
+.workspace-secondary-button,
+.workspace-about-panel a {
+  color: #171717 !important;
+}
+.workspace-progress-track { background: #e5e5e5 !important; }
+.workspace-progress-track > span { background: #171717 !important; }
+.workspace-stage-icon {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.workspace-stage-copy em,
+.workspace-stage-arrow,
+.workspace-stat-grid strong { color: #171717 !important; }
+.workspace-practice-note {
+  border-left-color: #171717 !important;
+  background: #f7f7f7 !important;
+  color: #555555 !important;
+}
+.workspace-secondary-button {
+  border: 1px solid #e5e5e5 !important;
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+}
+.workspace-secondary-button:hover:not(:disabled) { background: #eeeeee !important; }
+.mobile-bottom-nav {
+  border-top: 1px solid #e5e5e5 !important;
+  background: rgba(255,255,255,.98) !important;
+  backdrop-filter: none !important;
+}
+.mobile-bottom-nav button { color: #737373 !important; }
+.mobile-bottom-nav button.is-active {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.mobile-bottom-nav button > span { color: currentColor !important; }
+.app-workspace button:focus-visible,
+.app-workspace a:focus-visible {
+  outline: 3px solid #737373 !important;
+  outline-offset: 3px !important;
+}
+.workspace-content,
+.workspace-heading { color: #171717; }
+
+
+/* The lesson layer had older hard-coded green/olive text values.
+   Normalize lesson surfaces and controls here, after every legacy stylesheet. */
+.stage-modal,
+.lesson-modal,
+.auth-modal,
+.alifly-settings-panel,
+.daily-mission-dialog,
+.letter-flashcard,
+.study-phrase-card,
+.reading-card,
+.daily-quest-card,
+.progress-card,
+.stage-card {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.stage-modal h2,
+.lesson-modal h2,
+.auth-modal h2,
+.alifly-settings-panel h2,
+.daily-mission-dialog h2,
+.stage-modal h3,
+.lesson-modal h3,
+.question-block h3,
+.reading-result h3 {
+  color: #171717 !important;
+}
+.stage-modal p,
+.lesson-modal p,
+.lesson-intro,
+.letter-flashcard-note,
+.letter-flashcard-top,
+.study-phrase-transliteration,
+.study-phrase-card small,
+.study-guidance,
+.auth-description,
+.alifly-settings-panel p,
+.alifly-settings-panel small,
+.daily-mission-dialog p,
+.daily-mission-dialog small,
+.lesson-pick-text small,
+.lesson-pick-state,
+.local-progress-note {
+  color: #666666 !important;
+}
+.section-label,
+.eyebrow,
+.daily-quest-kicker,
+.lesson-topline .section-label,
+.question-label {
+  color: #737373 !important;
+}
+.letter-flashcard-character,
+.letter-flashcard-name,
+.study-phrase-arabic,
+.study-phrase-translation,
+.reading-glyph,
+.recall-stimulus {
+  color: #171717 !important;
+}
+.primary-button,
+.lesson-modal .primary-button,
+.stage-modal .primary-button,
+.auth-submit,
+.word-game-primary,
+.daily-quest-option,
+.support-project-button,
+.study-card-reveal {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+  box-shadow: none !important;
+}
+.primary-button:hover,
+.auth-submit:hover,
+.word-game-primary:hover,
+.study-card-reveal:hover {
+  background: #333333 !important;
+  color: #ffffff !important;
+}
+.answer-option,
+.reading-option,
+.lesson-pick,
+.exam-pick,
+.recall-input,
+.study-phrase-nav-button {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.answer-option:hover:not(:disabled),
+.reading-option:hover:not(:disabled),
+.lesson-pick:hover:not(:disabled),
+.exam-pick:hover:not(:disabled),
+.study-phrase-nav-button:hover:not(:disabled) {
+  border-color: #737373 !important;
+  background: #f7f7f7 !important;
+}
+.lesson-pick-done,
+.exam-pick-passed {
+  border-color: #bdbdbd !important;
+  background: #f5f5f5 !important;
+}
+.answer-option.answer-correct,
+.reading-option-correct,
+.feedback-correct,
+.reading-feedback.is-correct {
+  border-color: #171717 !important;
+  background: #f0f0f0 !important;
+  color: #171717 !important;
+  box-shadow: none !important;
+}
+.answer-option.answer-wrong,
+.reading-option-wrong,
+.feedback-wrong,
+.reading-feedback.is-wrong {
+  border-color: #737373 !important;
+  background: #f7f7f7 !important;
+  color: #333333 !important;
+  box-shadow: none !important;
+}
+.modal-icon,
+.result-symbol,
+.lesson-pick-number,
+.exam-pick-mark,
+.daily-mission-symbol {
+  border: 0 !important;
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+}
+.result-score {
+  border-color: #bdbdbd !important;
+  color: #171717 !important;
+}
+.local-progress-note,
+.memory-next-review {
+  color: #666666 !important;
+}
+.profile-avatar-button {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+}
+
+
+/* High-specificity light-theme corrections for legacy light selectors. */
+:root[data-theme="light"] .stage-modal,
+:root[data-theme="light"] .lesson-modal,
+:root[data-theme="light"] .auth-modal,
+:root[data-theme="light"] .alifly-settings-panel,
+:root[data-theme="light"] .daily-mission-dialog,
+:root[data-theme="light"] .letter-flashcard,
+:root[data-theme="light"] .study-phrase-card,
+:root[data-theme="light"] .reading-card {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .stage-modal h2,
+:root[data-theme="light"] .lesson-modal h2,
+:root[data-theme="light"] .auth-modal h2,
+:root[data-theme="light"] .alifly-settings-panel h2,
+:root[data-theme="light"] .daily-mission-dialog h2,
+:root[data-theme="light"] .question-block h3 {
+  color: #171717 !important;
+}
+:root[data-theme="light"] .stage-modal p,
+:root[data-theme="light"] .lesson-modal p,
+:root[data-theme="light"] .lesson-intro,
+:root[data-theme="light"] .letter-flashcard-note,
+:root[data-theme="light"] .letter-flashcard-top,
+:root[data-theme="light"] .study-phrase-transliteration,
+:root[data-theme="light"] .study-guidance {
+  color: #666666 !important;
+}
+:root[data-theme="light"] .section-label,
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .daily-quest-kicker,
+:root[data-theme="light"] .lesson-topline .section-label,
+:root[data-theme="light"] .question-label {
+  color: #737373 !important;
+}
+:root[data-theme="light"] .letter-flashcard-character,
+:root[data-theme="light"] .letter-flashcard-name,
+:root[data-theme="light"] .study-phrase-arabic,
+:root[data-theme="light"] .reading-glyph,
+:root[data-theme="light"] .recall-stimulus {
+  color: #171717 !important;
+}
+:root[data-theme="light"] .answer-option,
+:root[data-theme="light"] .reading-option,
+:root[data-theme="light"] .lesson-pick,
+:root[data-theme="light"] .exam-pick,
+:root[data-theme="light"] .recall-input {
+  background: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+}
+:root[data-theme="light"] .answer-option.answer-correct,
+:root[data-theme="light"] .reading-option-correct {
+  background: #f0f0f0 !important;
+  color: #171717 !important;
+  border-color: #171717 !important;
+}
+:root[data-theme="light"] .answer-option.answer-wrong,
+:root[data-theme="light"] .reading-option-wrong {
+  background: #f7f7f7 !important;
+  color: #333333 !important;
+  border-color: #737373 !important;
+}
+:root[data-theme="light"] .primary-button,
+:root[data-theme="light"] .stage-modal .primary-button,
+:root[data-theme="light"] .lesson-modal .primary-button,
+:root[data-theme="light"] .auth-submit {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #171717 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .profile-avatar-button {
+  background: #f5f5f5 !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+  box-shadow: none !important;
+}

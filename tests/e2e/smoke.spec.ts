@@ -9,6 +9,15 @@ test("homepage loads with Russian language and ALIFLY metadata", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const theme = await page.evaluate(() => ({
+    declared: document.documentElement.style.colorScheme,
+    computed: getComputedStyle(document.documentElement).colorScheme,
+    background: getComputedStyle(document.body).backgroundColor,
+  }));
+  expect(theme.declared).toBe("light");
+  expect(theme.computed).toBe("light");
+  expect(theme.background).toBe("rgb(255, 255, 255)");
 
   expect(pageErrors).toEqual([]);
 });
@@ -25,9 +34,67 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
   await page.goto("./lessons/alif/");
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/alif/");
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".level-placement")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
 
+  const lessonPalette = await page.locator(".stage-modal").evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const close = element.querySelector(".modal-close");
+    return {
+      background: styles.backgroundColor,
+      color: styles.color,
+      closeBackground: close ? getComputedStyle(close).backgroundColor : null,
+      closeColor: close ? getComputedStyle(close).color : null,
+    };
+  });
+  expect(lessonPalette.background).toBe("rgb(255, 255, 255)");
+  expect(lessonPalette.color).toBe("rgb(23, 23, 23)");
+  expect(lessonPalette.closeBackground).toBe("rgb(245, 245, 245)");
+  expect(lessonPalette.closeColor).toBe("rgb(23, 23, 23)");
+
+  await page.locator(".letter-progress-dot").last().click();
+  const continueButton = page.getByRole("button", { name: "Перейти к закреплению →" });
+  await expect(continueButton).toBeVisible();
+  await expect.poll(() => continueButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .toBe("rgb(23, 23, 23)");
+
   expect(pageErrors).toEqual([]);
+});
+
+test("direct lessons route opens the learning list without overlapping onboarding", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("./lessons/");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/");
+  await expect(page.locator(".level-placement")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Обучение" })).toBeVisible();
+  await expect(page.locator("#learning-path")).toBeVisible();
+  await expect(page.locator(".workspace-learning-stage").first()).toBeVisible();
+
+  expect(pageErrors).toEqual([]);
+});
+
+test("all new reading and sentence SEO pages are generated with Arabic RTL examples", async ({ page }) => {
+  const routes = [
+    { path: "study/reading-foundations-01/", heading: "Соединяем буквы: первое слово", arabic: "كَتَبَ" },
+    { path: "study/reading-foundations-02/", heading: "Сукун: согласная без краткой гласной", arabic: "عِلْم" },
+    { path: "study/reading-foundations-03/", heading: "Долгие гласные", arabic: "بَا، بِي، بُو" },
+    { path: "study/reading-foundations-04/", heading: "Танвин: окончания -un, -in и -an", arabic: "قَلَمٌ، قَلَمٍ، قَلَمًا" },
+    { path: "study/reading-foundations-05/", heading: "Шадда: удвоенная согласная", arabic: "مُعَلِّمٌ" },
+    { path: "study/sentence-reading-01/", heading: "Что это? — вопрос и ответ", arabic: "مَا هَٰذَا؟" },
+    { path: "study/sentence-reading-02/", heading: "Вопросы с ответом «да» и «нет»", arabic: "أَهَٰذَا بَيْتٌ؟" },
+  ];
+
+  for (const route of routes) {
+    await page.goto("./" + route.path);
+    await expect(page.getByRole("heading", { name: route.heading })).toBeVisible();
+    await expect(page.locator("p.arabic[lang='ar'][dir='rtl']")).toHaveText(route.arabic);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(route.path.replaceAll("/", "\\/") + "$"));
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  }
 });
 
 test("direct sign-in URL opens the sign-in dialog", async ({ page }) => {

@@ -19,11 +19,13 @@ describe("ALIFLY SEO route catalogue", () => {
     expect(paths.every((path) => path.startsWith("/") && (path === "/" || path.endsWith("/")))).toBe(true);
   });
 
-  it("covers all twenty lessons currently in the course", () => {
-    expect(lessonRoutes).toHaveLength(20);
+  it("covers all twenty-seven lessons currently in the course", () => {
+    expect(lessonRoutes).toHaveLength(27);
     expect(lessonRoutes.filter((route) => route.path.startsWith("/study/alphabet-"))).toHaveLength(9);
     expect(lessonRoutes.filter((route) => route.path.startsWith("/study/vowels-"))).toHaveLength(3);
+    expect(lessonRoutes.filter((route) => route.path.startsWith("/study/reading-foundations-"))).toHaveLength(5);
     expect(lessonRoutes.filter((route) => route.path.startsWith("/study/vocabulary-"))).toHaveLength(3);
+    expect(lessonRoutes.filter((route) => route.path.startsWith("/study/sentence-reading-"))).toHaveLength(2);
     expect(lessonRoutes.filter((route) => route.path.startsWith("/study/conversation-"))).toHaveLength(5);
   });
 
@@ -33,6 +35,10 @@ describe("ALIFLY SEO route catalogue", () => {
       "/study/vocabulary-02/",
       "/study/vocabulary-03/",
       "/study/conversation-05/",
+      "/study/reading-foundations-01/",
+      "/study/reading-foundations-05/",
+      "/study/sentence-reading-01/",
+      "/study/sentence-reading-02/",
     ]));
   });
 
