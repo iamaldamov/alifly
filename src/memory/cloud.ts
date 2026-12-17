@@ -1,5 +1,4 @@
 import {
-  EMPTY_MEMORY_STATE,
   MEMORY_SCHEMA_VERSION,
   type MemoryItem,
   type MemoryReviewEvent,
@@ -17,10 +16,6 @@ export type CloudMemoryPayload = {
   items: MemoryItem[];
   recentEvents: MemoryReviewEvent[];
 };
-
-function emptyMemoryState(): MemoryState {
-  return { ...EMPTY_MEMORY_STATE, items: [], recentEvents: [] };
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
