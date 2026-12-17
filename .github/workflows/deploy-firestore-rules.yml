@@ -36,7 +36,7 @@ jobs:
           }
           const path = process.env.RUNNER_TEMP + "/alifly-firebase-service-account.json";
           fs.writeFileSync(path, raw, { mode: 0o600 });
-          fs.appendFileSync(process.env.GITHUB_ENV, "GOOGLE_APPLICATION_CREDENTIALS=" + path + "\\n");
+          fs.appendFileSync(process.env.GITHUB_ENV, "GOOGLE_APPLICATION_CREDENTIALS=" + path + "\n");
           NODE
       - name: Deploy Firestore rules to Firebase project alifly
         run: npx --yes firebase-tools@15.37.0 deploy --only firestore:rules --project alifly --non-interactive
