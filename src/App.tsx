@@ -19,6 +19,7 @@ import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 import { migrateLegacyPair } from "./lib/progress-migration";
+import LoadingExperience from "./LoadingExperience";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1780,21 +1781,7 @@ export default function App() {
   const shouldShowLevelPlacement = routePath === "/" && startingLevel === null && !hasExistingLearningData && (!user || cloudReady);
 
   if (authLoading || progressOwnerId !== dailyUserId) {
-    return (
-      <main className="app app-loading" aria-busy="true">
-        <div className="app-loading-message">
-          <span className="app-loading-mark" aria-hidden="true">ا</span>
-          <span className="app-loading-wordmark">ALIFLY</span>
-          <span className="app-loading-eyebrow">АРАБСКИЙ С НУЛЯ</span>
-          <h1>Арабский язык — шаг за шагом</h1>
-          <p>Подготавливаем учебный маршрут и проверяем сохранённый прогресс.</p>
-          <span className="app-loading-status" role="status">
-            <span className="app-loading-indicator" aria-hidden="true" />
-            Проверяем сохранённый прогресс…
-          </span>
-        </div>
-      </main>
-    );
+    return <LoadingExperience />;
   }
 
   return (
@@ -1830,8 +1817,21 @@ export default function App() {
         </header>
 
         {offlineRecoveryConflict && (
-          <p className="auth-error progress-recovery-warning" role="alert">
-            Локальный прогресс отличается от облачного. Данные на этом устройстве сохранены, а автоматическая синхронизация приостановлена, чтобы ничего не потерять.
+          <p
+            className="progress-recovery-notice"
+            role="status"
+            style={{
+              margin: "12px 0",
+              padding: "10px 14px",
+              border: "1px solid rgba(120, 130, 110, 0.22)",
+              borderRadius: "12px",
+              background: "rgba(120, 130, 110, 0.07)",
+              color: "var(--text-secondary, #777)",
+              fontSize: "13px",
+              lineHeight: 1.5,
+            }}
+          >
+            Локальный прогресс отличается от облачного. Данные на этом устройстве сохранены; синхронизация временно приостановлена, чтобы избежать потери данных.
           </p>
         )}
 
