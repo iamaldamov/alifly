@@ -1,0 +1,42 @@
+name: Deploy Firestore rules
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type DEPLOY to publish the Firestore rules to Firebase project alifly"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-rules:
+    if: ${{ inputs.confirm_production == 'DEPLOY' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+      - name: Validate Firebase service account without printing credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "";
+          if (!raw.trim()) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON GitHub Actions secret.");
+          const credentials = JSON.parse(raw);
+          if (credentials.type !== "service_account" || credentials.project_id !== "alifly") {
+            throw new Error("The service account must belong to Firebase project alifly.");
+          }
+          const path = process.env.RUNNER_TEMP + "/alifly-firebase-service-account.json";
+          fs.writeFileSync(path, raw, { mode: 0o600 });
+          fs.appendFileSync(process.env.GITHUB_ENV, "GOOGLE_APPLICATION_CREDENTIALS=" + path + "\\n");
+          NODE
+      - name: Deploy Firestore rules to Firebase project alifly
+        run: npx --yes firebase-tools@15.37.0 deploy --only firestore:rules --project alifly --non-interactive
