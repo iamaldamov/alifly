@@ -1,36 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test("a learner can switch between registration and sign-in modes", async ({ page }) => {
+test("the welcome screen offers only working email sign-in and registration", async ({ page }) => {
   await page.goto("./login");
 
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "С возвращением" })).toBeVisible();
+  const screen = page.locator(".alifly-auth-screen");
+  await expect(screen).toBeVisible();
+  await expect(screen.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Войти по почте" })).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Зарегистрироваться" })).toBeVisible();
 
-  await dialog.getByRole("button", { name: "Регистрация" }).click();
-  await expect(dialog.getByRole("heading", { name: "Начни свой путь в ALIFLY" })).toBeVisible();
-  await expect(dialog.getByLabel("Электронная почта")).toHaveAttribute("type", "email");
-  await expect(dialog.getByLabel("Пароль")).toHaveAttribute("autocomplete", "new-password");
-  await expect(dialog.getByLabel("Пароль")).toHaveAttribute("minlength", "8");
+  await screen.getByRole("button", { name: "Войти по почте" }).click();
+  await expect(screen.getByRole("heading", { name: "Войти в ALIFLY" })).toBeVisible();
+  await expect(screen.getByLabel("Электронная почта")).toHaveAttribute("type", "email");
+  await expect(screen.getByLabel("Пароль")).toHaveAttribute("autocomplete", "current-password");
+  await expect(screen.getByLabel("Пароль")).toHaveAttribute("minlength", "8");
 
-  await dialog.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(dialog.getByRole("heading", { name: "С возвращением" })).toBeVisible();
-  await expect(dialog.getByLabel("Пароль")).toHaveAttribute("autocomplete", "current-password");
-  await expect(dialog.getByRole("button", { name: "Забыли пароль? Отправить ссылку" })).toBeVisible();
+  await screen.getByRole("button", { name: "Нет аккаунта? Зарегистрироваться" }).click();
+  await expect(screen.getByRole("heading", { name: "Регистрация" })).toBeVisible();
+  await expect(screen.getByLabel("Пароль")).toHaveAttribute("autocomplete", "new-password");
+
+  await screen.getByRole("button", { name: "Уже есть аккаунт? Войти" }).click();
+  await expect(screen.getByRole("heading", { name: "Войти в ALIFLY" })).toBeVisible();
 });
 
 test("password recovery explains that an email address is required", async ({ page }) => {
   await page.goto("./login");
 
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Забыли пароль? Отправить ссылку" }).click();
+  const screen = page.locator(".alifly-auth-screen");
+  await screen.getByRole("button", { name: "Войти по почте" }).click();
+  await screen.getByRole("button", { name: "Забыли пароль?" }).click();
 
-  await expect(dialog.getByRole("alert")).toHaveText("Сначала введи адрес электронной почты.");
-  await expect(dialog.getByRole("status")).toHaveCount(0);
+  await expect(screen.getByRole("alert")).toHaveText("Сначала введи адрес электронной почты.");
+  await expect(screen.getByRole("status")).toHaveCount(0);
 });
 
-test("closing the account dialog allows reopening it from the profile", async ({ page }) => {
+test("the first-use welcome can be dismissed into guest mode and reopened from the profile", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("alifly-starting-level:guest", "1");
     localStorage.setItem("alifly-learning-level:guest", "1");
@@ -38,13 +42,15 @@ test("closing the account dialog allows reopening it from the profile", async ({
   });
 
   await page.goto("./");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-
-  await dialog.getByRole("button", { name: "Закрыть" }).click();
-  await expect(dialog).toHaveCount(0);
+  let screen = page.locator(".alifly-auth-screen");
+  await expect(screen).toBeVisible();
+  await screen.getByRole("button", { name: "Продолжить без аккаунта" }).click();
+  await expect(screen).toHaveCount(0);
 
   await page.locator(".profile-avatar-button").click();
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Начни свой путь в ALIFLY" })).toBeVisible();
+  screen = page.locator(".alifly-auth-screen");
+  await expect(screen).toBeVisible();
+  await expect(screen.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
+  await screen.getByRole("button", { name: "Продолжить без аккаунта" }).click();
+  await expect(screen).toHaveCount(0);
 });
