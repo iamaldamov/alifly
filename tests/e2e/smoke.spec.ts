@@ -97,14 +97,16 @@ test("all new reading and sentence SEO pages are generated with Arabic RTL examp
   }
 });
 
-test("direct sign-in URL opens the sign-in dialog", async ({ page }) => {
+test("direct sign-in URL opens the minimal ALIFLY welcome screen", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("./login");
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/login");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "С возвращением" })).toBeVisible();
+  await expect(page.locator(".alifly-auth-screen")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Войти по почте" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Зарегистрироваться" })).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });
@@ -142,7 +144,7 @@ test("first alphabet lesson has no audio controls or pronunciation illustrations
   expect(pageErrors).toEqual([]);
 });
 
-test("account panel is downloaded only after opening the profile", async ({ page }) => {
+test("auth welcome is downloaded only after opening the profile", async ({ page }) => {
   const pageErrors: string[] = [];
   const authPanelRequests: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -159,15 +161,15 @@ test("account panel is downloaded only after opening the profile", async ({ page
 
   await page.goto("./");
   await expect(page.locator(".profile-avatar-button")).toBeVisible();
-  await expect(page.locator(".auth-backdrop")).toHaveCount(0);
+  await expect(page.locator(".alifly-auth-screen")).toHaveCount(0);
   expect(authPanelRequests).toHaveLength(0);
 
   await page.locator(".profile-avatar-button").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Начни свой путь в ALIFLY" })).toBeVisible();
+  await expect(page.locator(".alifly-auth-screen")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
   await expect.poll(() => authPanelRequests.length).toBeGreaterThan(0);
 
-  await page.getByRole("button", { name: "Закрыть" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Продолжить без аккаунта" }).click();
+  await expect(page.locator(".alifly-auth-screen")).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
