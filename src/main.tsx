@@ -15,6 +15,7 @@ import "./lesson-experience-polish.css";
 import "./classic-monochrome.css";
 import "./homepage-redesign.css";
 import "./workspace-light-theme.css";
+import "./auth-welcome.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
