@@ -79,6 +79,7 @@ export default function AuthLauncher({
             suppressInitialPrompt={suppressInitialPrompt}
             openOnMount={openOnMount}
             forceOpen={forceOpen}
+            presentation="page"
             onClose={closePanel}
           />
         )}
