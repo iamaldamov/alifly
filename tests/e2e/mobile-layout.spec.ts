@@ -7,6 +7,46 @@ test.use({
   hasTouch: true,
 });
 
+test("the dark welcome screen is readable and fits iPhone and compact mobile viewports", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./login");
+
+  const welcome = page.locator(".alifly-auth-screen");
+  await expect(welcome).toBeVisible();
+  await expect(welcome.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
+  await expect(welcome.getByRole("button", { name: "Войти по почте" })).toBeVisible();
+  await expect(welcome.getByRole("button", { name: "Зарегистрироваться" })).toBeVisible();
+
+  const assertWelcomeFits = async () => {
+    const metrics = await page.evaluate(() => ({
+      viewportWidth: document.documentElement.clientWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      shellWidth: document.querySelector(".alifly-auth-shell")?.getBoundingClientRect().width ?? 0,
+      buttonWidth: document.querySelector(".alifly-auth-primary")?.getBoundingClientRect().width ?? 0,
+    }));
+    expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.shellWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.buttonWidth).toBeGreaterThanOrEqual(240);
+  };
+
+  await assertWelcomeFits();
+  await page.screenshot({ path: "test-results/mobile-welcome.png" });
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await assertWelcomeFits();
+  await expect(welcome.getByRole("button", { name: "Войти по почте" })).toBeVisible();
+  await expect(welcome.getByRole("button", { name: "Зарегистрироваться" })).toBeVisible();
+
+  await welcome.getByRole("button", { name: "Войти по почте" }).tap();
+  await expect(welcome.getByRole("heading", { name: "Войти в ALIFLY" })).toBeVisible();
+  await expect(welcome.getByLabel("Электронная почта")).toBeVisible();
+  await expect(welcome.getByLabel("Пароль")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test("mobile workspace navigation fits the screen and all primary views render", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
