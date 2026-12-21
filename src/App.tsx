@@ -1003,6 +1003,57 @@ function withLegacyProgressDefaults(
   };
 }
 
+type WorkspaceNavIconName = "home" | "book" | "repeat" | "info";
+
+function WorkspaceNavIcon({ name }: { name: WorkspaceNavIconName }) {
+  const iconPaths = {
+    home: (
+      <>
+        <path d="m3 10 9-7 9 7" />
+        <path d="M5 9.5V21h14V9.5" />
+        <path d="M9 21v-7h6v7" />
+      </>
+    ),
+    book: (
+      <>
+        <path d="M12 7v14" />
+        <path d="M3 18V5a2 2 0 0 1 2-2h3a4 4 0 0 1 4 4 4 4 0 0 1 4-4h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4a3 3 0 0 0-3 3 3 3 0 0 0-3-3H5a2 2 0 0 1-2-2Z" />
+      </>
+    ),
+    repeat: (
+      <>
+        <path d="m17 2 4 4-4 4" />
+        <path d="M3 11V9a3 3 0 0 1 3-3h15" />
+        <path d="m7 22-4-4 4-4" />
+        <path d="M21 13v2a3 3 0 0 1-3 3H3" />
+      </>
+    ),
+    info: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      className="workspace-nav-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {iconPaths[name]}
+    </svg>
+  );
+}
+
 export default function App() {
   const { user, isLoading: authLoading } = useAuth();
   const location = useLocation();
@@ -1885,19 +1936,18 @@ export default function App() {
         <span className="sidebar-caption">АРАБСКИЙ С НУЛЯ</span>
         <div className="sidebar-divider" />
         <nav className="sidebar-nav">
-          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span>•</span>Главная</button>
-          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span>•</span>Обучение</button>
-          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span>•</span>Практика</button>
-          <button type="button" className={activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("progress")} aria-current={activeView === "progress" ? "page" : undefined}><span>•</span>Мой прогресс</button>
+          <button type="button" className={activeView === "home" || activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" || activeView === "progress" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
+          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
+          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
         </nav>
         <div className="sidebar-divider sidebar-divider-lower" />
-        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span>•</span>О проекте</button>
+        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>О проекте</button>
         <div className="sidebar-project-note"><strong>Открытый проект</strong><span>Бесплатно. Без рекламы.</span></div>
       </aside>
 
       <div className="app-main">
         <header className="workspace-topbar">
-          <span className="workspace-current-title">{{ home: "Главная", learning: "Обучение", practice: "Практика", progress: "Мой прогресс", about: "О проекте" }[activeView]}</span>
+          <span className="workspace-current-title">{{ home: "Главная", learning: "Уроки", practice: "Тренировка", progress: "Мои результаты", about: "О проекте" }[activeView]}</span>
           <div className="topbar-right">
             <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
               <span className="streak-icon" aria-hidden="true">🔥</span>
@@ -1964,7 +2014,7 @@ export default function App() {
             <h2 id="daily-mission-heading">Миссия дня</h2>
             <p>Выбери комфортный темп и пройди ещё несколько уроков сегодня.</p>
             <div className="daily-mission-options" role="group" aria-label="Выбери дневную цель">
-              {([1, 2, 3] as DailyGoal[]).map((goal) => <button key={goal} type="button" onClick={() => updateDailyGoal(goal)}><strong>{goal}</strong><span>{goal === 1 ? "урок" : "урока"}</span></button>)}
+              {([1, 2, 3] as DailyGoal[]).map((goal) => <button key={goal} type="button" className={dailyGoal === goal ? "is-selected" : ""} aria-pressed={dailyGoal === goal} onClick={() => updateDailyGoal(goal)}><strong>{goal}</strong><span>{goal === 1 ? "урок" : "урока"}</span></button>)}
             </div>
             <small>Цель и отметки дня сохраняются на этом устройстве. Изменить цель можно позже в настройках.</small>
           </section>
@@ -1997,6 +2047,7 @@ export default function App() {
               <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>Продолжить</button>
             </div>
             <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего этапа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+            <button type="button" className="workspace-text-button workspace-results-link" onClick={() => setActiveView("progress")}>Мои результаты <span aria-hidden="true">→</span></button>
           </section>
 
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
@@ -2027,7 +2078,7 @@ export default function App() {
         <div className="workspace-content">
           <section className="workspace-heading">
             <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
-            <h1>Обучение</h1>
+            <h1>Уроки</h1>
             <p>Выбери этап и продолжай с того места, где остановился.</p>
           </section>
           <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
@@ -2057,8 +2108,8 @@ export default function App() {
         <div className="workspace-content">
           <section className="workspace-heading">
             <span className="workspace-eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</span>
-            <h1>Практика</h1>
-            <p>Повторяй изученное и возвращайся к темам, которые требуют внимания.</p>
+            <h1>Тренировка</h1>
+            <p>Закрепляй изученное, проверяй себя и возвращайся к сложным вопросам.</p>
           </section>
           <div className="workspace-practice-grid">
             <button type="button" onClick={openCurrentLearning}><strong>Карточки</strong><span>Повтори буквы и их формы.</span></button>
@@ -2080,7 +2131,7 @@ export default function App() {
         <div className="workspace-content">
           <section className="workspace-heading">
             <span className="workspace-eyebrow">ТВОИ РЕЗУЛЬТАТЫ</span>
-            <h1>Мой прогресс</h1>
+            <h1>Мои результаты</h1>
             <p>Смотри, что уже освоено и чему стоит уделить внимание.</p>
           </section>
           <section className="workspace-progress-panel">
@@ -2132,10 +2183,9 @@ export default function App() {
       )}
 
       <nav className="mobile-bottom-nav" aria-label="Навигация по разделам">
-        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span>⌂</span>Главная</button>
-        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span>ا</span>Обучение</button>
-        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span>◇</span>Практика</button>
-        <button type="button" className={activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("progress")} aria-current={activeView === "progress" ? "page" : undefined}><span>↗</span>Прогресс</button>
+        <button type="button" className={activeView === "home" || activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" || activeView === "progress" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
+        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
+        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
       </nav>
 
       {selectedStage && (
