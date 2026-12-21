@@ -13,8 +13,8 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "firebase": "^13.5.0",
-    "react-router-dom": "^7.18.7"
+    "firebase": "^13.5.1",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
@@ -24,7 +24,7 @@
     "vite": "^6.4.6",
     "vitest": "^5.1.2",
     "@firebase/rules-unit-testing": "6.0.0",
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.66.1"
   },
   "engines": {
     "node": ">=24.12.0"
