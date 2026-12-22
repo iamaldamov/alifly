@@ -89,16 +89,21 @@ test("mobile workspace navigation fits the screen and all primary views render",
 
   await navigation.getByRole("button", { name: "Уроки" }).tap();
   await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveAttribute("aria-current", "page");
+  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
   await capture("lessons");
 
   await navigation.getByRole("button", { name: "Тренировка" }).tap();
   await expect(page.getByRole("heading", { name: "Тренировка" })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveAttribute("aria-current", "page");
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
   await capture("training");
 
   await navigation.getByRole("button", { name: "Главная" }).tap();
   await page.getByRole("button", { name: "Мои результаты" }).tap();
   await expect(page.getByRole("heading", { name: "Мои результаты" })).toBeVisible();
+  await expect(navigation.locator('[aria-current="page"]')).toHaveCount(0);
+  await expect(navigation.getByRole("button", { name: "Главная" })).not.toHaveClass(/is-active/);
   await capture("results");
 
   await expect(navigation.getByRole("button", { name: /Прогресс/ })).toHaveCount(0);
