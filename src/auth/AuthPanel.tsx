@@ -305,9 +305,11 @@ export default function AuthPanel({
                 Изменить уровень обучения
               </button>
             )}
-            <button className="auth-reset-button" type="button" onClick={() => { closePanel(); onChangeLevel?.(); }} disabled={busy}>
-              Изменить уровень обучения
-            </button>
+            {onChangeLevel && (
+              <button className="auth-reset-button" type="button" onClick={() => { closePanel(); onChangeLevel(); }} disabled={busy}>
+                Изменить уровень обучения
+              </button>
+            )}
             <button className="auth-submit" type="button" onClick={signOut} disabled={busy}>{busy ? "Подожди…" : "Выйти из аккаунта"}</button>
           </>
         ) : (
