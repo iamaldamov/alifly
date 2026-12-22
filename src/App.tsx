@@ -1936,7 +1936,7 @@ export default function App() {
         <span className="sidebar-caption">АРАБСКИЙ С НУЛЯ</span>
         <div className="sidebar-divider" />
         <nav className="sidebar-nav">
-          <button type="button" className={activeView === "home" || activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" || activeView === "progress" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
+          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
           <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
           <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
         </nav>
@@ -2183,7 +2183,7 @@ export default function App() {
       )}
 
       <nav className="mobile-bottom-nav" aria-label="Навигация по разделам">
-        <button type="button" className={activeView === "home" || activeView === "progress" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" || activeView === "progress" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
+        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
         <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
         <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
       </nav>
