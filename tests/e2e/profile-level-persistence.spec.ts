@@ -25,7 +25,7 @@ test("changing the learning level preserves completed lessons after reload", asy
   await page.getByRole("button", { name: "Открыть регистрацию" }).click();
   await page.getByRole("button", { name: "Выбрать уровень обучения" }).click();
 
-  const placement = page.getByRole("dialog");
+  const placement = page.locator(".level-placement");
   await expect(placement).toBeVisible();
 
   const levelTwo = placement.getByRole("button", { name: /Знаю буквы/ });
