@@ -16,6 +16,7 @@ import "./classic-monochrome.css";
 import "./homepage-redesign.css";
 import "./workspace-light-theme.css";
 import "./auth-welcome.css";
+import "./readability-and-practice.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
