@@ -1,0 +1,350 @@
+/* Readability: long Russian and Arabic content must stay inside the lesson viewport. */
+.stage-modal,
+.lesson-modal,
+.question-block,
+.study-phrase-card,
+.study-phrase-card-single,
+.recall-stimulus,
+.answer-option {
+  min-width: 0;
+  max-width: 100%;
+}
+.stage-modal h2,
+.lesson-modal h2 {
+  max-width: 100%;
+  font-size: clamp(20px, 5vw, 27px);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.stage-modal p,
+.lesson-intro,
+.study-guidance,
+.question-block h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+.lesson-intro {
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.55;
+}
+.question-block h3 {
+  margin: 10px 0 16px;
+  font-size: clamp(16px, 4.2vw, 20px);
+  line-height: 1.42;
+}
+.study-phrase-arabic,
+.letter-flashcard-character,
+.recall-stimulus[lang="ar"],
+.answer-option[lang="ar"] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  letter-spacing: normal !important;
+}
+.study-phrase-card-single .study-phrase-arabic,
+.study-phrase-arabic {
+  font-size: clamp(32px, 7.5vw, 54px);
+  line-height: 1.7;
+}
+.recall-stimulus {
+  width: 100%;
+  font-size: clamp(42px, 10vw, 68px);
+  line-height: 1.45;
+}
+.recall-stimulus-long[lang="ar"] {
+  font-size: clamp(30px, 7vw, 46px);
+  line-height: 1.6;
+}
+.recall-stimulus-text {
+  font-size: clamp(16px, 4vw, 22px);
+  line-height: 1.5;
+}
+.recall-stimulus-text.recall-stimulus-long {
+  font-size: clamp(15px, 3.8vw, 20px);
+}
+.answer-option,
+.answer-option.answer-option-text,
+.answer-option.answer-option-phrase {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.answer-option[lang="ar"] {
+  padding: 10px 8px;
+  font-size: clamp(30px, 8vw, 44px);
+  line-height: 1.5;
+}
+.answer-option.answer-option-text {
+  font-size: clamp(14px, 3.8vw, 17px);
+  line-height: 1.4;
+}
+.answer-option.answer-option-phrase {
+  font-size: clamp(15px, 4vw, 21px);
+  line-height: 1.65;
+}
+.study-phrase-card-single { overflow: hidden; }
+.study-phrase-card-single .study-phrase-arabic { min-height: 0; }
+
+/* Simple, bright loading screen with an original animated student illustration. */
+.alifly-loading-screen {
+  background: linear-gradient(145deg, #fffdf6 0%, #f2fbf5 54%, #f4f8ff 100%) !important;
+  color: #23352a;
+}
+.alifly-loading-screen::before,
+.alifly-loading-screen::after { display: none; }
+.alifly-loading-shell {
+  width: min(100%, 620px);
+  justify-content: space-between;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom));
+}
+.alifly-loading-screen .alifly-auth-brand {
+  margin-top: 8px;
+  color: #284b35;
+  font-size: 15px;
+}
+.alifly-loading-screen .alifly-auth-brand-mark {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 13px;
+  background: #d7f0c9;
+  color: #287044;
+  box-shadow: none;
+}
+.alifly-loading-screen .alifly-loading-center {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px 0 24px;
+  animation: loading-content-in .55s ease both;
+}
+.alifly-loading-screen .alifly-auth-kicker {
+  margin: 0 0 9px;
+  color: #398050;
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+.alifly-loading-screen .alifly-loading-center h1 {
+  margin: 0;
+  color: #203b2b;
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.alifly-loading-screen .alifly-loading-center p {
+  max-width: 310px;
+  margin: 9px auto 0;
+  color: #647568;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.loading-illustration {
+  position: relative;
+  width: min(100%, 390px);
+  margin: 0 auto 3px;
+  isolation: isolate;
+}
+.loading-illustration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.loading-sparkle {
+  position: absolute;
+  z-index: 1;
+  color: #f2b94b;
+  font-size: 25px;
+  animation: loading-sparkle 1.5s ease-in-out infinite;
+}
+.loading-sparkle-one { top: 13%; left: 18%; }
+.loading-sparkle-two { top: 26%; right: 12%; color: #70a7e6; animation-delay: .35s; }
+.loading-sparkle-three { top: 62%; left: 6%; color: #ef8d76; animation-delay: .7s; }
+.loading-runner { transform-origin: 180px 150px; animation: loading-runner-bob .56s ease-in-out infinite; }
+.loading-runner-leg { transform-box: view-box; transform-origin: 180px 177px; }
+.loading-runner-leg-back { animation: loading-leg-back .42s ease-in-out infinite alternate; }
+.loading-runner-leg-front { animation: loading-leg-front .42s ease-in-out infinite alternate; }
+.loading-runner-arm { transform-box: view-box; transform-origin: 192px 118px; }
+.loading-runner-arm-back { animation: loading-arm-back .42s ease-in-out infinite alternate; }
+.loading-runner-arm-front { animation: loading-arm-front .42s ease-in-out infinite alternate; }
+.loading-backpack { transform-origin: 130px 145px; animation: loading-backpack-bounce .56s ease-in-out infinite; }
+.loading-dropped-book-one { transform-origin: 60px 210px; animation: loading-book-one 1.65s ease-in-out infinite; }
+.loading-dropped-book-two { transform-origin: 289px 211px; animation: loading-book-two 1.9s ease-in-out infinite; }
+.loading-loose-paper { transform-origin: 106px 220px; animation: loading-paper 1.8s ease-in-out infinite; }
+.loading-flying-paper { transform-origin: 305px 132px; animation: loading-flying 1.55s ease-in-out infinite; }
+.alifly-loading-screen .alifly-loading-footer {
+  width: min(100%, 340px);
+  padding: 0 0 4px;
+  color: #76917d;
+  font-size: 9px;
+  text-align: center;
+}
+.alifly-loading-screen .alifly-loading-track {
+  height: 5px;
+  margin: 10px 0 9px;
+  border-radius: 99px;
+  background: #e2eee3;
+}
+.alifly-loading-screen .alifly-loading-track span {
+  width: 36%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #87cf7a, #44a96c, #7ec9e8);
+}
+.alifly-loading-screen .alifly-loading-caption {
+  color: #85968a;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+@keyframes loading-content-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes loading-runner-bob {
+  0%, 100% { transform: translateY(1px) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+@keyframes loading-leg-back {
+  from { transform: rotate(17deg); }
+  to { transform: rotate(-20deg); }
+}
+@keyframes loading-leg-front {
+  from { transform: rotate(-19deg); }
+  to { transform: rotate(18deg); }
+}
+@keyframes loading-arm-back {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(17deg); }
+}
+@keyframes loading-arm-front {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-17deg); }
+}
+@keyframes loading-backpack-bounce {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes loading-book-one {
+  0%, 100% { transform: translate(0, 0) rotate(-5deg); }
+  50% { transform: translate(-5px, -7px) rotate(7deg); }
+}
+@keyframes loading-book-two {
+  0%, 100% { transform: translate(0, 0) rotate(5deg); }
+  50% { transform: translate(5px, -8px) rotate(-8deg); }
+}
+@keyframes loading-paper {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(-7px, -10px) rotate(-10deg); }
+}
+@keyframes loading-flying {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(5px, -13px) rotate(13deg); }
+}
+@keyframes loading-sparkle {
+  0%, 100% { opacity: .45; transform: scale(.8) rotate(-12deg); }
+  50% { opacity: 1; transform: scale(1.13) rotate(12deg); }
+}
+
+/* Sentence-builder activity: arrange verified Arabic phrase blocks. */
+.word-game-mode-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+.word-game-mode-tabs button { flex: 1 1 120px; min-width: 0; }
+.word-game-builder-prompt {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 16px;
+  text-align: center;
+}
+.word-game-builder-prompt span {
+  color: var(--muted, #758477);
+  font-size: 11px;
+  font-weight: 750;
+}
+.word-game-builder-prompt strong {
+  color: var(--text, #234735);
+  font-size: clamp(17px, 4vw, 22px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.word-game-builder-answer {
+  display: flex;
+  min-height: 82px;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 12px 0;
+  padding: 13px 10px;
+  border: 1.5px dashed var(--green, #398050);
+  border-radius: 17px;
+  background: var(--surface-soft, #f7f8f2);
+}
+.word-game-builder-placeholder {
+  color: var(--muted, #879188);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+.word-game-builder-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 10px 0 18px;
+}
+.word-game-builder-token {
+  min-height: 47px;
+  padding: 9px 16px;
+  border: 1px solid var(--line, #dce5dc);
+  border-radius: 13px;
+  background: var(--surface, #fffefa);
+  color: var(--green, #285b45);
+  font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", Tahoma, serif;
+  font-size: clamp(21px, 5vw, 27px);
+  line-height: 1.55;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.word-game-builder-token:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: var(--green, #398050);
+  background: #eef7e9;
+}
+.word-game-builder-token:disabled { opacity: .38; cursor: default; }
+.word-game-builder-answer .word-game-builder-token:disabled { opacity: 1; }
+.word-game-match-feedback.is-correct { color: #27814b; }
+.word-game-match-feedback.is-wrong { color: #b34a42; }
+@media (max-width: 700px) {
+  .alifly-loading-shell { padding-inline: 18px; }
+  .alifly-loading-screen .alifly-loading-center { padding: 12px 0 18px; }
+  .loading-illustration { width: min(100%, 340px); }
+  .alifly-loading-screen .alifly-loading-center p { max-width: 285px; font-size: 12px; }
+  .word-game-mode-tabs button { flex-basis: calc(50% - 7px); }
+  .word-game-builder-answer { min-height: 76px; gap: 7px; }
+  .word-game-builder-token { padding: 8px 12px; }
+  .word-game-builder-placeholder { font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .alifly-loading-screen .alifly-auth-brand { font-size: 13px; }
+  .loading-illustration { width: min(100%, 300px); }
+  .word-game-card { padding: 17px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alifly-loading-screen *,
+  .alifly-loading-screen *::before,
+  .alifly-loading-screen *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .word-game-builder-token { transition: none; }
+}
