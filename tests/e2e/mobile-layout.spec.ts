@@ -56,18 +56,10 @@ test("mobile workspace navigation fits the screen and all primary views render",
   const navigation = page.getByRole("navigation", { name: "Навигация по разделам" });
   await expect(navigation).toBeVisible();
   await expect(page.locator(".app-sidebar")).toBeHidden();
-  // Complete the first-visit level choice so screenshots show the actual workspace.
-  await page.getByRole("button", { name: /Начинаю с нуля/ }).tap();
-  // Selecting a level intentionally opens its first lesson; close it to test the workspace shell.
-  const lessonDialog = page.locator(".stage-modal");
-  await expect(lessonDialog).toBeVisible();
-  await lessonDialog.getByRole("button", { name: "Закрыть" }).tap();
-  await expect(lessonDialog).toBeHidden();
-  // New users are also asked to choose a daily goal before entering the workspace.
-  const dailyMission = page.locator(".daily-mission-dialog");
-  await expect(dailyMission).toBeVisible({ timeout: 10000 });
-  await dailyMission.locator(".daily-mission-options button").first().tap();
-  await expect(page.locator(".daily-mission-backdrop")).toBeHidden();
+  // First visit opens the workspace directly, without level or daily-goal popups.
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toHaveCount(0);
+  await expect(page.locator(".daily-mission-backdrop")).toHaveCount(0);
+  await expect(page.locator(".stage-modal")).toHaveCount(0);
 
   const assertNoHorizontalOverflow = async () => {
     const dimensions = await page.evaluate(() => ({
