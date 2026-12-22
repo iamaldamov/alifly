@@ -231,6 +231,11 @@ export default function AuthPanel({
                   Зарегистрироваться
                 </button>
               </div>
+              {onChangeLevel && (
+                <button className="alifly-auth-text-action" type="button" onClick={() => { closePanel(); onChangeLevel(); }}>
+                  Выбрать уровень обучения
+                </button>
+              )}
               <button className="alifly-auth-guest" type="button" onClick={closePanel}>
                 Продолжить без аккаунта
               </button>
@@ -297,6 +302,11 @@ export default function AuthPanel({
                 onClick={() => { closePanel(); onChangeLevel(); }}
                 disabled={busy}
               >
+                Изменить уровень обучения
+              </button>
+            )}
+            {onChangeLevel && (
+              <button className="auth-reset-button" type="button" onClick={() => { closePanel(); onChangeLevel(); }} disabled={busy}>
                 Изменить уровень обучения
               </button>
             )}

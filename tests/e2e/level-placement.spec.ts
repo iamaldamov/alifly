@@ -1,10 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function openLevelPlacement(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("alifly-auth-prompt-dismissed", "1"));
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Открыть регистрацию" }).click();
+  await page.getByRole("button", { name: "Выбрать уровень обучения" }).click();
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeVisible();
+}
 
 test("a learner can skip the alphabet and start with simple words", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
 
   await expect(page.locator(".auth-backdrop")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toBeVisible();
   await page.getByRole("button", { name: /Читаю простые слова/ }).click();
 
   await expect(page.getByRole("heading", { name: "Книга, ручка, вода и хлеб" })).toBeVisible();
@@ -22,7 +30,7 @@ test("a learner can skip the alphabet and start with simple words", async ({ pag
 });
 
 test("the diagnostic recommends a level and opens the matching route", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
 
   await page.getByRole("button", { name: "Не знаю свой уровень — проверить" }).click();
   await expect(page.getByRole("heading", { name: "Короткая диагностика" })).toBeVisible();
@@ -47,7 +55,7 @@ test("the diagnostic recommends a level and opens the matching route", async ({ 
 
 test("vocabulary flashcards stay readable on an iPhone-sized viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await openLevelPlacement(page);
 
   await page.getByRole("button", { name: /Читаю простые слова/ }).click();
   const arabicCard = page.locator(".study-phrase-arabic").first();
@@ -70,7 +78,7 @@ test("vocabulary flashcards stay readable on an iPhone-sized viewport", async ({
 });
 
 test("the beginner route starts at the alphabet and remembers the selected level", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
   await page.getByRole("button", { name: /Начинаю с нуля/ }).click();
 
   await expect(page.getByRole("heading", { name: "Алиф, ба, та и са" })).toBeVisible();
@@ -81,7 +89,7 @@ test("the beginner route starts at the alphabet and remembers the selected level
 });
 
 test("the letter-known route starts directly at short vowels", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
   await page.getByRole("button", { name: /Знаю буквы/ }).click();
 
   await expect(page.getByRole("heading", { name: "Фатха — короткий звук «а»" })).toBeVisible();
@@ -89,7 +97,7 @@ test("the letter-known route starts directly at short vowels", async ({ page }) 
 });
 
 test("the experienced-reader route starts directly at dialogue practice", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
   await page.getByRole("button", { name: /Уже умею читать/ }).click();
 
   await expect(page.getByRole("heading", { name: "Приветствие и ответ" })).toBeVisible();
@@ -97,7 +105,7 @@ test("the experienced-reader route starts directly at dialogue practice", async 
 });
 
 test("the placement diagnostic stops at the first missed foundation", async ({ page }) => {
-  await page.goto("./");
+  await openLevelPlacement(page);
   await page.getByRole("button", { name: "Не знаю свой уровень — проверить" }).click();
 
   await page.getByRole("button", { name: "ت" }).click();

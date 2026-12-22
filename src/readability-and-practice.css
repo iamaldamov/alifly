@@ -170,18 +170,39 @@
 .loading-sparkle-one { top: 13%; left: 18%; }
 .loading-sparkle-two { top: 26%; right: 12%; color: #70a7e6; animation-delay: .35s; }
 .loading-sparkle-three { top: 62%; left: 6%; color: #ef8d76; animation-delay: .7s; }
-.loading-runner { transform-origin: 180px 150px; animation: loading-runner-bob .56s ease-in-out infinite; }
-.loading-runner-leg { transform-box: view-box; transform-origin: 180px 177px; }
-.loading-runner-leg-back { animation: loading-leg-back .42s ease-in-out infinite alternate; }
-.loading-runner-leg-front { animation: loading-leg-front .42s ease-in-out infinite alternate; }
-.loading-runner-arm { transform-box: view-box; transform-origin: 192px 118px; }
-.loading-runner-arm-back { animation: loading-arm-back .42s ease-in-out infinite alternate; }
-.loading-runner-arm-front { animation: loading-arm-front .42s ease-in-out infinite alternate; }
-.loading-backpack { transform-origin: 130px 145px; animation: loading-backpack-bounce .56s ease-in-out infinite; }
-.loading-dropped-book-one { transform-origin: 60px 210px; animation: loading-book-one 1.65s ease-in-out infinite; }
-.loading-dropped-book-two { transform-origin: 289px 211px; animation: loading-book-two 1.9s ease-in-out infinite; }
-.loading-loose-paper { transform-origin: 106px 220px; animation: loading-paper 1.8s ease-in-out infinite; }
-.loading-flying-paper { transform-origin: 305px 132px; animation: loading-flying 1.55s ease-in-out infinite; }
+.loading-book {
+  transform-origin: 180px 182px;
+  animation: loading-book-float 2.6s ease-in-out infinite;
+}
+.loading-book-left-page {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: loading-page-left 3.2s ease-in-out infinite;
+}
+.loading-book-right-page {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: loading-page-right 3.2s ease-in-out infinite;
+}
+.loading-pen {
+  transform-origin: 239px 140px;
+  animation: loading-pen-float 2.4s ease-in-out infinite;
+}
+.loading-letter-card {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.loading-letter-card-one { animation: loading-letter-one 2.8s ease-in-out infinite; }
+.loading-letter-card-two { animation: loading-letter-two 3.1s ease-in-out infinite; }
+.loading-letter-card-three { animation: loading-letter-three 2.5s ease-in-out infinite; }
+.loading-floating-letter {
+  fill: #347b4b;
+  font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", serif;
+  font-size: 41px;
+}
+.loading-floating-letter-blue { fill: #5a8fc8; }
+.loading-floating-letter-gold { fill: #c28a31; font-size: 31px; }
+
 .alifly-loading-screen .alifly-loading-footer {
   width: min(100%, 340px);
   padding: 0 0 4px;
@@ -210,49 +231,43 @@
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes loading-runner-bob {
-  0%, 100% { transform: translateY(1px) rotate(-1deg); }
-  50% { transform: translateY(-5px) rotate(1deg); }
+@keyframes loading-book-float {
+  0%, 100% { transform: translateY(1px) rotate(-.5deg); }
+  50% { transform: translateY(-5px) rotate(.5deg); }
 }
-@keyframes loading-leg-back {
-  from { transform: rotate(17deg); }
-  to { transform: rotate(-20deg); }
+@keyframes loading-page-left {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-2.2deg); }
 }
-@keyframes loading-leg-front {
-  from { transform: rotate(-19deg); }
-  to { transform: rotate(18deg); }
+@keyframes loading-page-right {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(2.2deg); }
 }
-@keyframes loading-arm-back {
-  from { transform: rotate(-18deg); }
-  to { transform: rotate(17deg); }
-}
-@keyframes loading-arm-front {
-  from { transform: rotate(18deg); }
-  to { transform: rotate(-17deg); }
-}
-@keyframes loading-backpack-bounce {
-  0%, 100% { transform: rotate(-3deg) translateY(0); }
-  50% { transform: rotate(4deg) translateY(-3px); }
-}
-@keyframes loading-book-one {
-  0%, 100% { transform: translate(0, 0) rotate(-5deg); }
-  50% { transform: translate(-5px, -7px) rotate(7deg); }
-}
-@keyframes loading-book-two {
-  0%, 100% { transform: translate(0, 0) rotate(5deg); }
-  50% { transform: translate(5px, -8px) rotate(-8deg); }
-}
-@keyframes loading-paper {
+@keyframes loading-pen-float {
   0%, 100% { transform: translate(0, 0) rotate(0); }
-  50% { transform: translate(-7px, -10px) rotate(-10deg); }
+  50% { transform: translate(3px, -7px) rotate(4deg); }
 }
-@keyframes loading-flying {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  50% { transform: translate(5px, -13px) rotate(13deg); }
+@keyframes loading-letter-one {
+  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(-4px, -7px) rotate(4deg); }
+}
+@keyframes loading-letter-two {
+  0%, 100% { transform: translate(0, 0) rotate(3deg); }
+  50% { transform: translate(4px, -8px) rotate(-4deg); }
+}
+@keyframes loading-letter-three {
+  0%, 100% { transform: translate(0, 0) rotate(4deg); }
+  50% { transform: translate(3px, -5px) rotate(-5deg); }
 }
 @keyframes loading-sparkle {
   0%, 100% { opacity: .45; transform: scale(.8) rotate(-12deg); }
   50% { opacity: 1; transform: scale(1.13) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-book, .loading-book-left-page, .loading-book-right-page, .loading-pen,
+  .loading-letter-card, .loading-sparkle, .alifly-loading-track span {
+    animation: none !important;
+  }
 }
 
 /* Sentence-builder activity: arrange verified Arabic phrase blocks. */

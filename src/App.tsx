@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import DailyQuest, { type DailyGoal } from "./DailyQuest";
+import type { DailyGoal } from "./DailyQuest";
 import AuthLauncher from "./auth/AuthLauncher";
 import LevelPlacement from "./LevelPlacement";
 import { isLearningLevel, type LearningLevel } from "./learning-level";
@@ -1067,7 +1067,6 @@ export default function App() {
   const dailyUserId = user?.uid ?? "guest";
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
   const [dailyActivity, setDailyActivity] = useState<DailyActivity>(() => readDailyActivity("guest"));
-  const [showDailyMissionSetup, setShowDailyMissionSetup] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [learningLevel, setLearningLevel] = useState<LearningLevel>(() => readLearningLevel("guest"));
   const [cloudReady, setCloudReady] = useState(false);
@@ -1123,7 +1122,6 @@ export default function App() {
     const restoredLevel = readStartingLevel(dailyUserId);
     setStartingLevel(restoredLevel);
     setLearningLevel(restoredLevel ?? readLearningLevel(dailyUserId));
-    setShowDailyMissionSetup(false);
   }, [dailyUserId]);
 
   useEffect(() => {
@@ -1135,13 +1133,6 @@ export default function App() {
       // The selected route remains available for this session if storage is blocked.
     }
   }, [dailyUserId, startingLevel]);
-
-  useEffect(() => {
-    const hasExistingLearningData = completedLessonIds.length > 0 || mistakes.length > 0 || dailyActivity.lessonIds.length > 0;
-    if (selectedLesson === null && (startingLevel !== null || hasExistingLearningData) && !hasDailyGoalChoice(dailyUserId)) {
-      setShowDailyMissionSetup(true);
-    }
-  }, [dailyUserId, startingLevel, selectedLesson, completedLessonIds.length, mistakes.length, dailyActivity.lessonIds.length]);
 
   // Keep memory isolated per account. A malformed or unsupported cloud snapshot
   // blocks writes rather than being interpreted as an empty state.
@@ -1517,16 +1508,6 @@ export default function App() {
     };
   }, [user?.uid, progressOwnerId, cloudReady, cloudLoadSucceeded, authLoading, completedLessonIds, mistakes, streak, lastStudyDate, examPassed, dailyGoal, dailyActivity, startingLevel, cloudSaveRetryKey]);
 
-
-  const updateDailyGoal = (goal: DailyGoal) => {
-    setDailyGoal(goal);
-    try {
-      localStorage.setItem(dailyGoalStorageKey(dailyUserId), String(goal));
-    } catch {
-      // The daily goal remains available for this session if storage is blocked.
-    }
-    setShowDailyMissionSetup(false);
-  };
 
   const updateLearningLevel = (level: LearningLevel) => {
     setLearningLevel(level);
@@ -1905,8 +1886,6 @@ export default function App() {
     }
   };
   const firstStageCompletedCount = lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
-  const today = localDateKey();
-  const dailyCompletedCount = dailyActivity.date === today ? dailyActivity.lessonIds.length : 0;
   const stageTwoUnlocked = examPassed || (startingLevel !== null && startingLevel >= 2);
   const stageThreeUnlocked = stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id)) || (startingLevel !== null && startingLevel >= 3);
   const stageFourUnlocked = stageThreeLessons.every((lesson) => completedLessonIds.includes(lesson.id)) || (startingLevel !== null && startingLevel >= 4) || (startingLevel === null && stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id))) || stageFourLessons.some((lesson) => completedLessonIds.includes(lesson.id));
@@ -1919,8 +1898,6 @@ export default function App() {
         : { title: "алфавита", stageTitle: "Арабский алфавит", lessons };
   const activeRouteCompletedCount = activeRoute.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const activeRoutePercent = Math.round((activeRouteCompletedCount / activeRoute.lessons.length) * 100);
-  const hasExistingLearningData = completedLessonIds.length > 0 || mistakes.length > 0 || dailyActivity.lessonIds.length > 0;
-  const shouldShowLevelPlacement = routePath === "/" && startingLevel === null && !hasExistingLearningData && (!user || cloudReady);
 
   if (authLoading || progressOwnerId !== dailyUserId) {
     return <LoadingExperience />;
@@ -1953,7 +1930,7 @@ export default function App() {
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
-            <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={shouldShowLevelPlacement || showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
+            <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
           </div>
         </header>
 
@@ -1963,14 +1940,6 @@ export default function App() {
             <button className="alifly-settings-close" type="button" onClick={() => setShowSettings(false)} aria-label="Закрыть настройки">×</button>
             <span className="section-label">ПЕРСОНАЛЬНЫЕ ПАРАМЕТРЫ</span>
             <h2 id="alifly-settings-title">Настройки</h2>
-            <div className="settings-group">
-              <h3>Миссия дня</h3>
-              <p>Сколько уроков ты хочешь проходить ежедневно?</p>
-              <div className="settings-choice-row" role="group" aria-label="Дневная цель">
-                {([1, 2, 3] as DailyGoal[]).map((goal) => <button key={goal} type="button" className={dailyGoal === goal ? "settings-choice is-active" : "settings-choice"} aria-pressed={dailyGoal === goal} onClick={() => updateDailyGoal(goal)}>{goal} {goal === 1 ? "урок" : "урока"}</button>)}
-              </div>
-              <small>Цель и отметки сохраняются на этом устройстве.</small>
-            </div>
             <div className="settings-group">
               <h3>Мой уровень арабского</h3>
               <p>Выбери этап, с которого тебе удобнее продолжить. Пройденные уроки сохраняются.</p>
@@ -1987,26 +1956,11 @@ export default function App() {
         </div>
       )}
 
-      {showDailyMissionSetup && (
-        <div className="daily-mission-backdrop">
-          <section className="daily-mission-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-mission-heading">
-            <span className="daily-quest-kicker">НЕБОЛЬШОЙ ШАГ К БОЛЬШОЙ ЦЕЛИ</span>
-            <div className="daily-mission-symbol" aria-hidden="true">ا</div>
-            <h2 id="daily-mission-heading">Миссия дня</h2>
-            <p>Выбери комфортный темп и пройди ещё несколько уроков сегодня.</p>
-            <div className="daily-mission-options" role="group" aria-label="Выбери дневную цель">
-              {([1, 2, 3] as DailyGoal[]).map((goal) => <button key={goal} type="button" className={dailyGoal === goal ? "is-selected" : ""} aria-pressed={dailyGoal === goal} onClick={() => updateDailyGoal(goal)}><strong>{goal}</strong><span>{goal === 1 ? "урок" : "урока"}</span></button>)}
-            </div>
-            <small>Цель и отметки дня сохраняются на этом устройстве. Изменить цель можно позже в настройках.</small>
-          </section>
-        </div>
-      )}
-
-      {(shouldShowLevelPlacement || showLevelSettings) && (
+      {showLevelSettings && (
         <LevelPlacement
           currentLevel={startingLevel}
           onSelectLevel={startLearningLevel}
-          onClose={showLevelSettings && !shouldShowLevelPlacement ? () => setShowLevelSettings(false) : undefined}
+          onClose={() => setShowLevelSettings(false)}
         />
       )}
 
@@ -2062,7 +2016,6 @@ export default function App() {
             <h1>Уроки</h1>
             <p>Выбери этап и продолжай с того места, где остановился.</p>
           </section>
-          <DailyQuest goal={dailyGoal} completedCount={dailyCompletedCount} onEdit={() => setShowSettings(true)} />
           <div className="workspace-learning-list" id="learning-path">
             {stages.map((stage) => {
               const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
@@ -2082,6 +2035,22 @@ export default function App() {
               );
             })}
           </div>
+          <section className="workspace-method-card" aria-label="Советы по изучению букв">
+            <span className="workspace-eyebrow">ПОЛЕЗНОЕ</span>
+            <div className="alphabet-tips">
+              <button className="alphabet-tips-toggle" type="button" aria-expanded={showAlphabetTips} onClick={() => setShowAlphabetTips((value) => !value)}>
+                <span>Как запоминать арабские буквы</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
+              </button>
+              {showAlphabetTips && (
+                <div className="alphabet-tips-content">
+                  <p><strong>1. Записывай.</strong> Пиши букву крупно, рядом — её название и произношение.</p>
+                  <p><strong>2. Произноси.</strong> Назови букву вслух и повтори несколько раз.</p>
+                  <p><strong>3. Тренируй руку.</strong> Напиши каждую букву пять раз, сверяясь с образцом.</p>
+                  <p><strong>4. Повторяй постепенно.</strong> Изучай по 2–4 буквы, делай перерыв и возвращайся к ним позже.</p>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       )}
 
@@ -2412,19 +2381,6 @@ export default function App() {
                         </div>
                       );
                     })()}
-                    <div className="alphabet-tips">
-                      <button className="alphabet-tips-toggle" type="button" aria-expanded={showAlphabetTips} onClick={() => setShowAlphabetTips((value) => !value)}>
-                        <span>Советы: как выучить буквы</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
-                      </button>
-                      {showAlphabetTips && (
-                        <div className="alphabet-tips-content">
-                          <p><strong>1. Заведи отдельный блокнот.</strong> Записывай букву крупно, рядом — её название и произношение.</p>
-                          <p><strong>2. Произноси самостоятельно.</strong> Прочитай название буквы и повтори его несколько раз.</p>
-                          <p><strong>3. Пиши рукой.</strong> Повтори каждую букву 5 раз, сверяясь с карточкой.</p>
-                          <p><strong>4. Повторяй понемногу.</strong> Изучи 2–4 буквы, сделай перерыв и вернись к ним позже.</p>
-                        </div>
-                      )}
-                    </div>
                   </>
                 )}
                 {((selectedLesson.studyCards && activeStudyCardIndex === selectedLesson.studyCards.length - 1) || (!selectedLesson.studyCards && activeLetterIndex === selectedLesson.letters.length - 1)) && (

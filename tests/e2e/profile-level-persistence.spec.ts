@@ -22,28 +22,27 @@ test("changing the learning level preserves completed lessons after reload", asy
 
   await page.goto("./");
   await expect(page.locator(".auth-backdrop")).toHaveCount(0);
-  await page.getByRole("button", { name: /Все этапы/ }).click();
-  await page.getByRole("button", { name: "Изменить в настройках" }).click();
+  await page.getByRole("button", { name: "Открыть регистрацию" }).click();
+  await page.getByRole("button", { name: "Выбрать уровень обучения" }).click();
 
-  const settings = page.getByRole("dialog", { name: "Настройки" });
-  await expect(settings).toBeVisible();
+  const placement = page.locator(".level-placement");
+  await expect(placement).toBeVisible();
 
-  const levelTwo = settings.getByRole("button", { name: /2 · Знаю буквы/ });
+  const levelTwo = placement.getByRole("button", { name: /Знаю буквы/ });
   await levelTwo.click();
-  await expect(levelTwo).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() =>
     page.evaluate(() => localStorage.getItem("alifly-starting-level:guest")),
   ).toBe("2");
 
-  await settings.getByRole("button", { name: "Готово" }).click();
+  await expect(placement).toHaveCount(0);
   await expect.poll(() =>
     page.evaluate(() => JSON.parse(localStorage.getItem("alifly-completed-lessons") || "[]")),
   ).toEqual([35, 36, 37]);
 
   await page.reload();
-  // Verify persistence at the storage boundary before checking retained lesson IDs.
-  await page.getByRole("button", { name: /Все этапы/ }).click();
-  await page.getByRole("button", { name: "Изменить в настройках" }).click();
+  // Verify persistence at the storage boundary after a clean, popup-free reload.
+  await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toHaveCount(0);
+  await expect(page.locator(".daily-mission-backdrop")).toHaveCount(0);
 
   await expect.poll(() =>
     page.evaluate(() => localStorage.getItem("alifly-starting-level:guest")),

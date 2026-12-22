@@ -712,3 +712,48 @@ body::before { display: none !important; }
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Separate, quiet location for alphabet study tips. */
+.workspace-method-card {
+  margin-top: 20px;
+  padding: 17px 19px;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  background: #ffffff;
+}
+.workspace-method-card > .workspace-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+.workspace-method-card .alphabet-tips {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.workspace-method-card .alphabet-tips-toggle {
+  min-height: 42px;
+  padding: 7px 0 0;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 700;
+}
+.workspace-method-card .alphabet-tips-toggle span:last-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #171717;
+}
+.workspace-method-card .alphabet-tips-content {
+  gap: 9px;
+  padding: 11px 0 1px;
+}
+.workspace-method-card .alphabet-tips-content p { color: #525252; }
+.workspace-method-card .alphabet-tips-content strong { color: #171717; }
+@media (max-width: 680px) {
+  .workspace-method-card { margin-top: 16px; padding: 14px 15px; }
+}
