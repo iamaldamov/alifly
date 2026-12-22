@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { WORDS, type Word } from "./data/arabic-vocabulary";
+import { arabicSentenceLessons } from "./data/arabic-sentence-lessons";
 
 export type { Word };
 
@@ -7,7 +8,28 @@ const ROUND_SIZE = 10;
 const MATCH_SIZE = 6;
 const BEST_SCORE_KEY = "alifly-word-game-best";
 
-type ActivityMode = "quiz" | "flashcards" | "matching";
+type ActivityMode = "quiz" | "flashcards" | "matching" | "builder";
+
+type SentencePuzzle = {
+  arabic: string;
+  translation: string;
+  tokens: string[];
+};
+
+// Reuse only phrases already present in the verified beginner lesson material.
+const SENTENCE_PUZZLES: SentencePuzzle[] = Array.from(
+  new Map(
+    arabicSentenceLessons.flatMap((lesson) =>
+      lesson.studyCards
+        .filter((card) => card.arabic.includes(" ") && !card.arabic.includes("؟"))
+        .map((card) => [card.arabic, {
+          arabic: card.arabic,
+          translation: card.translation,
+          tokens: card.arabic.trim().split(/\s+/),
+        }] as const),
+    ),
+  ).values(),
+);
 
 function shuffle<T,>(items: T[]): T[] {
   const result = [...items];
@@ -53,6 +75,11 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const [matchingAttempts, setMatchingAttempts] = useState(0);
   const [matchingFeedback, setMatchingFeedback] = useState("");
 
+  const [sentenceIndex, setSentenceIndex] = useState(0);
+  const [selectedSentenceBlocks, setSelectedSentenceBlocks] = useState<number[]>([]);
+  const [sentenceSolved, setSentenceSolved] = useState(false);
+  const [sentenceFeedback, setSentenceFeedback] = useState("");
+
   const currentWord = roundWords[currentIndex];
   const options = useMemo(() => {
     if (!currentWord) return [];
@@ -62,6 +89,14 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
 
   const currentFlashcard = flashcardDeck[flashcardIndex];
   const matchingComplete = matchedWords.length === matchingWords.length;
+  const currentSentence = SENTENCE_PUZZLES[sentenceIndex % SENTENCE_PUZZLES.length];
+  const sentenceBlocks = useMemo(() => {
+    const blocks = currentSentence.tokens.map((text, id) => ({ id, text }));
+    const mixed = shuffle(blocks);
+    return mixed.length > 1 && mixed.every((block, index) => block.id === index)
+      ? [...mixed.slice(1), mixed[0]]
+      : mixed;
+  }, [currentSentence, sentenceIndex]);
 
   const chooseAnswer = (answer: string) => {
     if (selectedAnswer !== null || !currentWord) return;
@@ -146,6 +181,28 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     setMatchingFeedback("");
   };
 
+  const resetSentence = () => {
+    setSelectedSentenceBlocks([]);
+    setSentenceFeedback("");
+  };
+
+  const checkSentence = () => {
+    if (selectedSentenceBlocks.length !== currentSentence.tokens.length || sentenceSolved) return;
+    const assembled = selectedSentenceBlocks
+      .map((id) => sentenceBlocks.find((block) => block.id === id)?.text ?? "")
+      .join(" ");
+    const correct = assembled === currentSentence.tokens.join(" ");
+    setSentenceFeedback(correct ? "Верно! Ты собрал предложение." : "Порядок слов пока неверный. Попробуй ещё раз.");
+    if (correct) setSentenceSolved(true);
+  };
+
+  const nextSentence = () => {
+    setSentenceIndex((index) => (index + 1) % SENTENCE_PUZZLES.length);
+    setSelectedSentenceBlocks([]);
+    setSentenceSolved(false);
+    setSentenceFeedback("");
+  };
+
   const checkMatchingPair = () => {
     if (!selectedArabic || !selectedTranslation) return;
     const word = matchingWords.find((item) => item.arabic === selectedArabic);
@@ -170,7 +227,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         <div>
           <span className="section-label">ТРЕНИРУЙ ПАМЯТЬ</span>
           <h2 id="word-game-title">Слово за словом</h2>
-          <p>{WORDS.length} слов и три способа запомнить их — выбирай удобный формат.</p>
+          <p>{WORDS.length} слов и четыре способа запомнить их — выбирай удобный формат.</p>
         </div>
         <div className="word-game-best-pill">★ Рекорд теста: {bestScore}/{ROUND_SIZE}</div>
       </div>
@@ -179,6 +236,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>Мини-тест</button>
         <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>Карточки</button>
         <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>Найди пары</button>
+        <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>Собери фразу</button>
       </div>
 
       <div className="word-game-card">
@@ -308,6 +366,54 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
               )}
             </>
           ) : null
+        )}
+
+        {gameMode === "builder" && currentSentence && (
+          <>
+            <div className="word-game-topline">
+              <span>СОБЕРИ ПРЕДЛОЖЕНИЕ</span>
+              <strong>{sentenceIndex + 1} / {SENTENCE_PUZZLES.length}</strong>
+            </div>
+            <div className="word-game-progress" role="progressbar" aria-label="Прогресс сборки предложений" aria-valuemin={0} aria-valuemax={SENTENCE_PUZZLES.length} aria-valuenow={sentenceIndex + (sentenceSolved ? 1 : 0)}>
+              <span style={{ width: (((sentenceIndex + (sentenceSolved ? 1 : 0)) / SENTENCE_PUZZLES.length) * 100) + "%" }} />
+            </div>
+            <div className="word-game-builder-prompt">
+              <span>Собери предложение по переводу</span>
+              <strong>«{currentSentence.translation}»</strong>
+            </div>
+            <div className="word-game-builder-answer" lang="ar" dir="rtl" aria-label="Собранное предложение">
+              {selectedSentenceBlocks.length === 0 && <span className="word-game-builder-placeholder">Выбери блоки в правильном порядке</span>}
+              {selectedSentenceBlocks.map((id) => {
+                const block = sentenceBlocks.find((item) => item.id === id);
+                return block ? (
+                  <button key={id} type="button" className="word-game-builder-token" onClick={() => { if (!sentenceSolved) { setSelectedSentenceBlocks((items) => items.filter((item) => item !== id)); setSentenceFeedback(""); } }} disabled={sentenceSolved}>
+                    {block.text}
+                  </button>
+                ) : null;
+              })}
+            </div>
+            <div className="word-game-builder-bank" aria-label="Доступные блоки">
+              {sentenceBlocks.map((block) => (
+                <button
+                  key={block.id}
+                  type="button"
+                  className="word-game-builder-token"
+                  lang="ar"
+                  dir="rtl"
+                  onClick={() => { if (!sentenceSolved && !selectedSentenceBlocks.includes(block.id)) { setSelectedSentenceBlocks((items) => [...items, block.id]); setSentenceFeedback(""); } }}
+                  disabled={sentenceSolved || selectedSentenceBlocks.includes(block.id)}
+                >
+                  {block.text}
+                </button>
+              ))}
+            </div>
+            <div className="word-game-match-actions">
+              <button className="word-game-secondary" type="button" onClick={resetSentence} disabled={selectedSentenceBlocks.length === 0 || sentenceSolved}>Сбросить</button>
+              <button className="word-game-primary" type="button" onClick={checkSentence} disabled={selectedSentenceBlocks.length !== currentSentence.tokens.length || sentenceSolved}>Проверить</button>
+            </div>
+            {sentenceFeedback && <p className={"word-game-match-feedback" + (sentenceSolved ? " is-correct" : " is-wrong")} role="status" aria-live="polite">{sentenceFeedback}</p>}
+            {sentenceSolved && <button className="word-game-primary" type="button" onClick={nextSentence}>Следующее предложение <span aria-hidden="true">→</span></button>}
+          </>
         )}
 
         {gameMode === "matching" && (
