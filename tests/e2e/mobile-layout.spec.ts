@@ -87,20 +87,30 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(page.getByRole("heading", { name: "Продолжим изучать арабский?" })).toBeVisible();
   await capture("home");
 
-  await navigation.getByRole("button", { name: "Обучение" }).tap();
-  await expect(page.getByRole("heading", { name: "Обучение" })).toBeVisible();
-  await capture("learning");
+  await navigation.getByRole("button", { name: "Уроки" }).tap();
+  await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveAttribute("aria-current", "page");
+  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  await capture("lessons");
 
-  await navigation.getByRole("button", { name: "Практика" }).tap();
-  await expect(page.getByRole("heading", { name: "Практика" })).toBeVisible();
-  await capture("practice");
+  await navigation.getByRole("button", { name: "Тренировка" }).tap();
+  await expect(page.getByRole("heading", { name: "Тренировка" })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveAttribute("aria-current", "page");
+  await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  await capture("training");
 
-  await navigation.getByRole("button", { name: "Прогресс" }).tap();
-  await expect(page.getByRole("heading", { name: "Мой прогресс" })).toBeVisible();
-  await capture("progress");
+  await navigation.getByRole("button", { name: "Главная" }).tap();
+  await page.getByRole("button", { name: "Мои результаты" }).tap();
+  await expect(page.getByRole("heading", { name: "Мои результаты" })).toBeVisible();
+  await expect(navigation.locator('[aria-current="page"]')).toHaveCount(0);
+  await expect(navigation.getByRole("button", { name: "Главная" })).not.toHaveClass(/is-active/);
+  await capture("results");
+
+  await expect(navigation.getByRole("button", { name: /Прогресс/ })).toHaveCount(0);
 
   const navButtons = navigation.getByRole("button");
   const count = await navButtons.count();
+  expect(count).toBe(3);
   for (let index = 0; index < count; index += 1) {
     const bounds = await navButtons.nth(index).boundingBox();
     expect(bounds, "mobile navigation button should have a visible hit area").not.toBeNull();

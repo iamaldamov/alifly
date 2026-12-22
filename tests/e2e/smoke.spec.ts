@@ -57,7 +57,7 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
   const continueButton = page.getByRole("button", { name: "Перейти к закреплению →" });
   await expect(continueButton).toBeVisible();
   await expect.poll(() => continueButton.evaluate((element) => getComputedStyle(element).backgroundColor))
-    .toBe("rgb(23, 23, 23)");
+    .toBe("rgb(88, 204, 2)");
 
   expect(pageErrors).toEqual([]);
 });
@@ -69,7 +69,7 @@ test("direct lessons route opens the learning list without overlapping onboardin
   await page.goto("./lessons/");
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/");
   await expect(page.locator(".level-placement")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Обучение" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
   await expect(page.locator("#learning-path")).toBeVisible();
   await expect(page.locator(".workspace-learning-stage").first()).toBeVisible();
 
