@@ -146,10 +146,10 @@ body::before {
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid #3b5141 !important;
+  border: 1px solid var(--border, #e5e5e5);
   border-radius: 999px;
-  background: #19251d !important;
-  color: #dce9df !important;
+  background: var(--surface, #ffffff);
+  color: var(--text, #171717);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
@@ -157,6 +157,17 @@ body::before {
 }
 
 .workspace-theme-toggle:hover {
+  border-color: var(--accent, #6d985e);
+  background: var(--surface-soft, #f5f5f5);
+}
+
+:root[data-theme="dark"] .workspace-theme-toggle {
+  border-color: #3b5141 !important;
+  background: #19251d !important;
+  color: #dce9df !important;
+}
+
+:root[data-theme="dark"] .workspace-theme-toggle:hover {
   border-color: #6d985e !important;
   background: #223329 !important;
 }
