@@ -1079,6 +1079,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content",
+      theme === "dark" ? "#101812" : "#FFFFFF",
+    );
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme);
     try {
       localStorage.setItem("alifly-theme", theme);
     } catch {
