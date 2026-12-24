@@ -8,7 +8,22 @@ const ROUND_SIZE = 10;
 const MATCH_SIZE = 6;
 const BEST_SCORE_KEY = "alifly-word-game-best";
 
-type ActivityMode = "quiz" | "flashcards" | "matching" | "builder";
+type ActivityMode = "quiz" | "reading" | "flashcards" | "matching" | "harakat" | "builder";
+
+type HarakatDrill = { arabic: string; sound: string; mark: string };
+
+// These examples match the beginner fatha, kasra and damma lessons in App.tsx.
+const HARAKAT_DRILLS: HarakatDrill[] = [
+  { arabic: "بَ", sound: "а", mark: "фатха" },
+  { arabic: "بِ", sound: "и", mark: "кясра" },
+  { arabic: "بُ", sound: "у", mark: "дамма" },
+  { arabic: "تَ", sound: "а", mark: "фатха" },
+  { arabic: "تِ", sound: "и", mark: "кясра" },
+  { arabic: "تُ", sound: "у", mark: "дамма" },
+  { arabic: "مَ", sound: "а", mark: "фатха" },
+  { arabic: "مِ", sound: "и", mark: "кясра" },
+  { arabic: "مُ", sound: "у", mark: "дамма" },
+];
 
 type SentencePuzzle = {
   arabic: string;
@@ -49,7 +64,7 @@ function readBestScore(): number {
   }
 }
 
-export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct: boolean) => void }) {
+export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct: boolean, skill?: "meaning" | "reading", contentType?: "word" | "vowel_mark") => void }) {
   const [gameMode, setGameMode] = useState<ActivityMode>("quiz");
 
   const [roundWords, setRoundWords] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
@@ -80,6 +95,18 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const [sentenceSolved, setSentenceSolved] = useState(false);
   const [sentenceFeedback, setSentenceFeedback] = useState("");
 
+  const [readingDeck, setReadingDeck] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
+  const [readingIndex, setReadingIndex] = useState(0);
+  const [readingSelectedAnswer, setReadingSelectedAnswer] = useState<string | null>(null);
+  const [readingScore, setReadingScore] = useState(0);
+  const [readingFinished, setReadingFinished] = useState(false);
+
+  const [harakatDeck, setHarakatDeck] = useState<HarakatDrill[]>(() => shuffle(HARAKAT_DRILLS));
+  const [harakatIndex, setHarakatIndex] = useState(0);
+  const [harakatSelectedAnswer, setHarakatSelectedAnswer] = useState<string | null>(null);
+  const [harakatScore, setHarakatScore] = useState(0);
+  const [harakatFinished, setHarakatFinished] = useState(false);
+
   const currentWord = roundWords[currentIndex];
   const options = useMemo(() => {
     if (!currentWord) return [];
@@ -90,6 +117,16 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const currentFlashcard = flashcardDeck[flashcardIndex];
   const matchingComplete = matchedWords.length === matchingWords.length;
   const currentSentence = SENTENCE_PUZZLES[sentenceIndex % SENTENCE_PUZZLES.length];
+  const currentReadingWord = readingDeck[readingIndex];
+  const readingOptions = useMemo(() => {
+    if (!currentReadingWord) return [];
+    const distractors = shuffle(WORDS.filter((word) => word.arabic !== currentReadingWord.arabic))
+      .slice(0, 3)
+      .map((word) => word.transliteration);
+    return shuffle([currentReadingWord.transliteration, ...distractors]);
+  }, [currentReadingWord]);
+  const currentHarakat = harakatDeck[harakatIndex];
+  const harakatOptions = ["а", "и", "у"];
   const sentenceBlocks = useMemo(() => {
     const blocks = currentSentence.tokens.map((text, id) => ({ id, text }));
     const mixed = shuffle(blocks);
@@ -203,6 +240,61 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     setSentenceFeedback("");
   };
 
+  const chooseReadingAnswer = (answer: string) => {
+    if (readingSelectedAnswer !== null || !currentReadingWord) return;
+    setReadingSelectedAnswer(answer);
+    const correct = answer === currentReadingWord.transliteration;
+    onAnswer?.(currentReadingWord, correct, "reading", "word");
+    if (correct) setReadingScore((value) => value + 1);
+  };
+
+  const nextReadingQuestion = () => {
+    if (readingIndex === readingDeck.length - 1) {
+      setReadingFinished(true);
+      return;
+    }
+    setReadingIndex((value) => value + 1);
+    setReadingSelectedAnswer(null);
+  };
+
+  const restartReading = () => {
+    setReadingDeck(shuffle(WORDS).slice(0, ROUND_SIZE));
+    setReadingIndex(0);
+    setReadingSelectedAnswer(null);
+    setReadingScore(0);
+    setReadingFinished(false);
+  };
+
+  const chooseHarakatAnswer = (answer: string) => {
+    if (harakatSelectedAnswer !== null || !currentHarakat) return;
+    setHarakatSelectedAnswer(answer);
+    const correct = answer === currentHarakat.sound;
+    const reviewWord: Word = {
+      arabic: currentHarakat.arabic,
+      transliteration: currentHarakat.sound,
+      translation: currentHarakat.mark,
+    };
+    onAnswer?.(reviewWord, correct, "reading", "vowel_mark");
+    if (correct) setHarakatScore((value) => value + 1);
+  };
+
+  const nextHarakatQuestion = () => {
+    if (harakatIndex === harakatDeck.length - 1) {
+      setHarakatFinished(true);
+      return;
+    }
+    setHarakatIndex((value) => value + 1);
+    setHarakatSelectedAnswer(null);
+  };
+
+  const restartHarakat = () => {
+    setHarakatDeck(shuffle(HARAKAT_DRILLS));
+    setHarakatIndex(0);
+    setHarakatSelectedAnswer(null);
+    setHarakatScore(0);
+    setHarakatFinished(false);
+  };
+
   const checkMatchingPair = () => {
     if (!selectedArabic || !selectedTranslation) return;
     const word = matchingWords.find((item) => item.arabic === selectedArabic);
@@ -227,15 +319,17 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         <div>
           <span className="section-label">ТРЕНИРУЙ ПАМЯТЬ</span>
           <h2 id="word-game-title">Слово за словом</h2>
-          <p>{WORDS.length} слов и четыре способа запомнить их — выбирай удобный формат.</p>
+          <p>{WORDS.length} слов и шесть интерактивных форматов — выбирай удобный способ тренировки.</p>
         </div>
         <div className="word-game-best-pill">★ Рекорд теста: {bestScore}/{ROUND_SIZE}</div>
       </div>
 
       <div className="word-game-mode-tabs" role="group" aria-label="Формат упражнения">
         <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>Мини-тест</button>
+        <button type="button" className={gameMode === "reading" ? "is-active" : ""} aria-pressed={gameMode === "reading"} onClick={() => setGameMode("reading")}>Чтение</button>
         <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>Карточки</button>
         <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>Найди пары</button>
+        <button type="button" className={gameMode === "harakat" ? "is-active" : ""} aria-pressed={gameMode === "harakat"} onClick={() => setGameMode("harakat")}>Огласовки</button>
         <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>Собери фразу</button>
       </div>
 
@@ -322,6 +416,71 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
           ) : null
         )}
 
+
+        {gameMode === "reading" && (
+          readingFinished ? (
+            <div className="word-game-result">
+              <div className="word-game-kicker">ЧТЕНИЕ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-result-icon" aria-hidden="true">{readingScore >= 8 ? "🏆" : "🌱"}</div>
+              <h3>Раунд завершён!</h3>
+              <p className="word-game-result-score">{readingScore} из {readingDeck.length} слов прочитано верно</p>
+              <p className="word-game-muted">{readingScore >= 8 ? "Отлично! Ты уверенно узнаёшь слова." : "Повтори сложные слова и попробуй ещё раз."}</p>
+              <button className="word-game-primary" type="button" onClick={restartReading}>Повторить чтение</button>
+            </div>
+          ) : currentReadingWord ? (
+            <>
+              <div className="word-game-topline">
+                <span>ЧТЕНИЕ · СЛОВО {readingIndex + 1} ИЗ {readingDeck.length}</span>
+                <strong>{readingScore} верно</strong>
+              </div>
+              <div className="word-game-progress" role="progressbar" aria-label="Прогресс чтения" aria-valuemin={0} aria-valuemax={readingDeck.length} aria-valuenow={readingIndex + (readingSelectedAnswer !== null ? 1 : 0)}>
+                <span style={{ width: (((readingIndex + (readingSelectedAnswer !== null ? 1 : 0)) / readingDeck.length) * 100) + "%" }} />
+              </div>
+              <div className="word-game-question" aria-live="polite" aria-atomic="true">
+                <div className="word-game-prompt">Как читается это слово?</div>
+                <div className="word-game-arabic" lang="ar" dir="rtl">{currentReadingWord.arabic}</div>
+              </div>
+              <div className="word-game-options">
+                {readingOptions.map((option) => {
+                  const isCorrect = option === currentReadingWord.transliteration;
+                  const isSelected = readingSelectedAnswer === option;
+                  const stateClass = readingSelectedAnswer === null
+                    ? ""
+                    : isCorrect
+                      ? " is-correct"
+                      : isSelected
+                        ? " is-wrong"
+                        : "";
+                  return (
+                    <button
+                      className={"word-game-option" + stateClass}
+                      type="button"
+                      key={option}
+                      onClick={() => chooseReadingAnswer(option)}
+                      disabled={readingSelectedAnswer !== null}
+                      aria-pressed={isSelected}
+                    >
+                      <span>{option}</span>
+                      {readingSelectedAnswer !== null && isCorrect && <span aria-hidden="true">✓</span>}
+                      {readingSelectedAnswer !== null && isSelected && !isCorrect && <span aria-hidden="true">×</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {readingSelectedAnswer !== null && (
+                <div className={"word-game-feedback " + (readingSelectedAnswer === currentReadingWord.transliteration ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
+                  <strong>{readingSelectedAnswer === currentReadingWord.transliteration ? "Верно! Так читается слово." : "Пока нет. Правильное чтение:"}</strong>
+                  <span>{currentReadingWord.arabic} — {currentReadingWord.transliteration} · {currentReadingWord.translation}</span>
+                </div>
+              )}
+              <button className="word-game-primary" type="button" onClick={nextReadingQuestion} disabled={readingSelectedAnswer === null}>
+                {readingIndex === readingDeck.length - 1 ? "Завершить раунд" : "Следующее слово"}
+                <span aria-hidden="true">→</span>
+              </button>
+            </>
+          ) : null
+        )}
+
         {gameMode === "flashcards" && (
           flashcardsFinished ? (
             <div className="word-game-result">
@@ -364,6 +523,71 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                   <button className="word-game-primary" type="button" onClick={() => rateFlashcard(true)}>Запомнил</button>
                 </div>
               )}
+            </>
+          ) : null
+        )}
+
+
+        {gameMode === "harakat" && (
+          harakatFinished ? (
+            <div className="word-game-result">
+              <div className="word-game-kicker">ОГЛАСОВКИ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-result-icon" aria-hidden="true">{harakatScore >= 7 ? "🏆" : "🌱"}</div>
+              <h3>Тренировка завершена!</h3>
+              <p className="word-game-result-score">{harakatScore} из {harakatDeck.length} правильных ответов</p>
+              <p className="word-game-muted">{harakatScore === harakatDeck.length ? "Все три краткие огласовки усвоены." : "Ещё раз сравни фатху, кясру и дамму в уроке и возвращайся к тренировке."}</p>
+              <button className="word-game-primary" type="button" onClick={restartHarakat}>Повторить огласовки</button>
+            </div>
+          ) : currentHarakat ? (
+            <>
+              <div className="word-game-topline">
+                <span>ОГЛАСОВКИ · ЗАДАНИЕ {harakatIndex + 1} ИЗ {harakatDeck.length}</span>
+                <strong>{harakatScore} верно</strong>
+              </div>
+              <div className="word-game-progress" role="progressbar" aria-label="Прогресс огласовок" aria-valuemin={0} aria-valuemax={harakatDeck.length} aria-valuenow={harakatIndex + (harakatSelectedAnswer !== null ? 1 : 0)}>
+                <span style={{ width: (((harakatIndex + (harakatSelectedAnswer !== null ? 1 : 0)) / harakatDeck.length) * 100) + "%" }} />
+              </div>
+              <div className="word-game-question" aria-live="polite" aria-atomic="true">
+                <div className="word-game-prompt">Какой краткий гласный обозначает огласовка?</div>
+                <div className="word-game-arabic" lang="ar" dir="rtl">{currentHarakat.arabic}</div>
+              </div>
+              <div className="word-game-options word-game-vowel-options">
+                {harakatOptions.map((option) => {
+                  const isCorrect = option === currentHarakat.sound;
+                  const isSelected = harakatSelectedAnswer === option;
+                  const stateClass = harakatSelectedAnswer === null
+                    ? ""
+                    : isCorrect
+                      ? " is-correct"
+                      : isSelected
+                        ? " is-wrong"
+                        : "";
+                  return (
+                    <button
+                      className={"word-game-option" + stateClass}
+                      type="button"
+                      key={option}
+                      onClick={() => chooseHarakatAnswer(option)}
+                      disabled={harakatSelectedAnswer !== null}
+                      aria-pressed={isSelected}
+                    >
+                      <span>{option}</span>
+                      {harakatSelectedAnswer !== null && isCorrect && <span aria-hidden="true">✓</span>}
+                      {harakatSelectedAnswer !== null && isSelected && !isCorrect && <span aria-hidden="true">×</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {harakatSelectedAnswer !== null && (
+                <div className={"word-game-feedback " + (harakatSelectedAnswer === currentHarakat.sound ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
+                  <strong>{harakatSelectedAnswer === currentHarakat.sound ? "Верно!" : "Попробуй запомнить:"}</strong>
+                  <span>{currentHarakat.arabic} читается с кратким звуком «{currentHarakat.sound}». Это {currentHarakat.mark}.</span>
+                </div>
+              )}
+              <button className="word-game-primary" type="button" onClick={nextHarakatQuestion} disabled={harakatSelectedAnswer === null}>
+                {harakatIndex === harakatDeck.length - 1 ? "Завершить тренировку" : "Следующее задание"}
+                <span aria-hidden="true">→</span>
+              </button>
             </>
           ) : null
         )}
