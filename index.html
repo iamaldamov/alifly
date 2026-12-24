@@ -8,11 +8,18 @@
     <meta name="color-scheme" content="light" />
 
     <script>
-      // ALIFLY uses one permanent light theme. Set it before React and styles load.
+      // Restore the user's saved theme before React and styles load.
       (function () {
-        try { localStorage.removeItem("alifly-theme"); } catch (_) {}
-        document.documentElement.setAttribute("data-theme", "light");
-        document.documentElement.style.colorScheme = "light";
+        var theme = "light";
+        try {
+          theme = localStorage.getItem("alifly-theme") === "dark" ? "dark" : "light";
+        } catch (_) {}
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#101812" : "#FFFFFF");
+        var colorScheme = document.querySelector('meta[name="color-scheme"]');
+        if (colorScheme) colorScheme.setAttribute("content", theme);
       })();
     </script>
     <script>
