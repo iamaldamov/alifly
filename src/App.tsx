@@ -1068,6 +1068,23 @@ export default function App() {
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
   const [dailyActivity, setDailyActivity] = useState<DailyActivity>(() => readDailyActivity("guest"));
   const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      return localStorage.getItem("alifly-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    try {
+      localStorage.setItem("alifly-theme", theme);
+    } catch {
+      // The selected theme remains active for this session when storage is unavailable.
+    }
+  }, [theme]);
   const [learningLevel, setLearningLevel] = useState<LearningLevel>(() => readLearningLevel("guest"));
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudLoadSucceeded, setCloudLoadSucceeded] = useState(false);
@@ -1583,18 +1600,21 @@ export default function App() {
     startLesson(firstLesson);
   };
 
-  const recordWordGameAnswer = (word: Word, correct: boolean) => {
+  const recordWordGameAnswer = (word: Word, correct: boolean, skill: "meaning" | "reading" = "meaning", contentType: "word" | "vowel_mark" = "word") => {
     if (memoryOwnerId !== dailyUserId) return;
-    const identity = createLessonMemoryIdentity(90, "word-game-" + word.arabic, true);
+    const memoryKey = skill === "meaning" && contentType === "word"
+      ? "word-game-" + word.arabic
+      : "word-game-" + skill + "-" + contentType + "-" + word.arabic;
+    const identity = createLessonMemoryIdentity(90, memoryKey, true);
     const previous = memoryState.items.find((item) => item.id === identity.id) ?? createMemoryItem({
       id: identity.id,
-      contentType: "word",
+      contentType,
       contentId: identity.contentId,
-      skill: "meaning",
+      skill,
     });
     const result = reviewMemoryItem(previous, {
       grade: correct ? "good" : "again",
-      errorType: correct ? null : "meaning",
+      errorType: correct ? null : skill,
       usedHint: false,
     }, "word-game-event-" + identity.id + "-" + Date.now());
     setMemoryState((current) => appendReviewResult(current, result));
@@ -1930,6 +1950,16 @@ export default function App() {
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
+            <button
+              type="button"
+              className="workspace-theme-toggle"
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+              aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
+              aria-pressed={theme === "dark"}
+            >
+              <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+              <span className="workspace-theme-toggle-text">{theme === "dark" ? "Светлая тема" : "Тёмная тема"}</span>
+            </button>
             <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
           </div>
         </header>
