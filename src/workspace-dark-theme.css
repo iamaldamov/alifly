@@ -1,0 +1,623 @@
+/* ALIFLY dark theme. Loaded after every legacy light-theme stylesheet. */
+:root[data-theme="dark"] {
+  color-scheme: dark !important;
+  --workspace-bg: #101812 !important;
+  --workspace-sidebar: #121d16 !important;
+  --workspace-panel: #19251d !important;
+  --workspace-panel-hover: #223329 !important;
+  --workspace-line: #34483a !important;
+  --workspace-text: #edf5ee !important;
+  --workspace-muted: #a1b3a5 !important;
+  --workspace-accent: #9cde79 !important;
+  --workspace-accent-soft: #283b2e !important;
+  --glass-bg: #19251d !important;
+  --glass-bg-strong: #1d2b21 !important;
+  --glass-edge: #34483a !important;
+  --glass-edge-bright: #4a6552 !important;
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, .28) !important;
+  --page: #101812 !important;
+  --surface: #19251d !important;
+  --surface-strong: #202f25 !important;
+  --surface-soft: #223329 !important;
+  --text: #edf5ee !important;
+  --text-soft: #cbd9ce !important;
+  --text-muted: #a1b3a5 !important;
+  --border: #34483a !important;
+  --accent: #9cde79 !important;
+  --accent-strong: #b4ed91 !important;
+  --accent-soft: #283b2e !important;
+  --green: #9cde79 !important;
+  --green-dark: #b4ed91 !important;
+  --green-soft: #283b2e !important;
+  --cream: #101812 !important;
+  --gold: #e7c77f !important;
+  --line: #34483a !important;
+  --muted: #a1b3a5 !important;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  color-scheme: dark !important;
+  background: #101812 !important;
+  color: #edf5ee !important;
+}
+
+body {
+  background: #101812 !important;
+  background-image: none !important;
+}
+
+body::before {
+  display: none !important;
+}
+
+.app.app-workspace {
+  background: #101812 !important;
+  color: #edf5ee !important;
+}
+
+.app-sidebar {
+  border-right: 1px solid #293a2e !important;
+  background: #121d16 !important;
+  color: #edf5ee !important;
+  backdrop-filter: none !important;
+}
+
+.sidebar-brand,
+.sidebar-brand:hover {
+  color: #edf5ee !important;
+}
+
+.sidebar-brand-mark {
+  background: #9cde79 !important;
+  color: #142116 !important;
+}
+
+.sidebar-caption,
+.workspace-eyebrow,
+.panel-kicker,
+.sidebar-project-note span,
+.workspace-current-title,
+.workspace-heading p,
+.workspace-section-heading p,
+.workspace-stage-copy small,
+.workspace-stage-copy > span,
+.workspace-quick-actions span,
+.workspace-stage-preview span,
+.workspace-practice-grid span,
+.workspace-stat-grid span,
+.workspace-about-values span {
+  color: #a1b3a5 !important;
+}
+
+.sidebar-nav button,
+.sidebar-about {
+  color: #c0cec3 !important;
+  border-color: transparent !important;
+}
+
+.sidebar-nav button:hover,
+.sidebar-about:hover {
+  background: #203126 !important;
+  color: #edf5ee !important;
+}
+
+.sidebar-nav button.is-active,
+.sidebar-about.is-active {
+  background: #9cde79 !important;
+  color: #142116 !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 0 #6ca94e !important;
+}
+
+.sidebar-nav button.is-active > span,
+.sidebar-about.is-active > span {
+  color: #142116 !important;
+}
+
+.sidebar-project-note {
+  border: 1px solid #34483a !important;
+  background: #19251d !important;
+  color: #edf5ee !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.workspace-topbar {
+  border-bottom: 1px solid #293a2e !important;
+  background: rgba(18, 29, 22, .97) !important;
+  color: #edf5ee !important;
+  backdrop-filter: none !important;
+}
+
+.workspace-topbar .streak {
+  border: 1px solid #34483a !important;
+  background: #19251d !important;
+  color: #edf5ee !important;
+  box-shadow: none !important;
+}
+
+.workspace-theme-toggle {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #3b5141 !important;
+  border-radius: 999px;
+  background: #19251d !important;
+  color: #dce9df !important;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.workspace-theme-toggle:hover {
+  border-color: #6d985e !important;
+  background: #223329 !important;
+}
+
+.workspace-theme-toggle > span:first-child {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.workspace-heading h1,
+.continue-learning-row h2,
+.workspace-section-heading h2,
+.workspace-progress-title h2,
+.workspace-attention-panel h2,
+.workspace-about-panel h2,
+.workspace-quick-actions strong,
+.workspace-stage-preview strong,
+.workspace-practice-grid strong,
+.workspace-stage-copy strong,
+.workspace-about-values strong,
+.workspace-stat-grid strong {
+  color: #edf5ee !important;
+}
+
+.workspace-content,
+.workspace-heading {
+  color: #edf5ee !important;
+}
+
+.continue-learning-panel,
+.workspace-progress-panel,
+.workspace-attention-panel,
+.workspace-about-panel,
+.workspace-learning-stage,
+.workspace-quick-actions button,
+.workspace-stage-preview button,
+.workspace-practice-grid button,
+.workspace-stat-grid > div,
+.workspace-about-values > div,
+.workspace-method-card {
+  border: 1px solid #34483a !important;
+  background: #19251d !important;
+  color: #edf5ee !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.workspace-quick-actions button:hover,
+.workspace-stage-preview button:hover,
+.workspace-practice-grid button:hover:not(:disabled),
+.workspace-learning-stage:hover:not(:disabled) {
+  border-color: #52714f !important;
+  background: #223329 !important;
+  box-shadow: none !important;
+}
+
+.workspace-primary-button,
+.primary-button,
+.lesson-modal .primary-button,
+.stage-modal .primary-button,
+.auth-submit,
+.word-game-primary,
+.study-card-reveal,
+.settings-done-button {
+  border: 0 !important;
+  background: #9cde79 !important;
+  color: #142116 !important;
+  box-shadow: 0 4px 0 #6ca94e !important;
+}
+
+.workspace-primary-button:hover,
+.primary-button:hover,
+.lesson-modal .primary-button:hover,
+.stage-modal .primary-button:hover,
+.auth-submit:hover,
+.word-game-primary:hover,
+.study-card-reveal:hover,
+.settings-done-button:hover {
+  background: #b4ed91 !important;
+  color: #142116 !important;
+  filter: none !important;
+}
+
+.workspace-primary-button:disabled,
+.primary-button:disabled,
+.auth-submit:disabled,
+.word-game-primary:disabled {
+  background: #334138 !important;
+  color: #86988a !important;
+  box-shadow: none !important;
+}
+
+.workspace-text-button,
+.workspace-about-shortcut,
+.workspace-game-toggle,
+.workspace-secondary-button,
+.workspace-about-panel a,
+.workspace-results-link {
+  color: #a8e68a !important;
+}
+
+.workspace-secondary-button,
+.workspace-game-toggle,
+.review-button,
+.word-game-secondary,
+.study-phrase-nav-button {
+  border: 1px solid #405a45 !important;
+  background: #203126 !important;
+  color: #c7efb1 !important;
+  box-shadow: none !important;
+}
+
+.workspace-secondary-button:hover:not(:disabled),
+.workspace-game-toggle:hover,
+.review-button:hover,
+.word-game-secondary:hover,
+.study-phrase-nav-button:hover:not(:disabled) {
+  border-color: #668d5a !important;
+  background: #293d2f !important;
+  color: #e1f4d5 !important;
+}
+
+.workspace-progress-track {
+  background: #2b3b30 !important;
+}
+
+.workspace-progress-track > span {
+  background: #9cde79 !important;
+  box-shadow: none !important;
+}
+
+.workspace-stage-icon,
+.modal-icon,
+.result-symbol,
+.lesson-pick-number,
+.exam-pick-mark,
+.daily-mission-symbol {
+  border-color: #3a5140 !important;
+  background: #26392b !important;
+  color: #b8ec9b !important;
+}
+
+.workspace-stage-copy em,
+.workspace-stage-arrow,
+.workspace-stat-grid strong {
+  color: #b4ed91 !important;
+}
+
+.workspace-practice-note {
+  border: 1px solid #34483a !important;
+  background: #17231b !important;
+  color: #b6c7b9 !important;
+}
+
+.mobile-bottom-nav {
+  border-top: 1px solid #34483a !important;
+  background: rgba(18, 29, 22, .98) !important;
+  color: #edf5ee !important;
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, .2) !important;
+  backdrop-filter: none !important;
+}
+
+.mobile-bottom-nav button {
+  color: #a1b3a5 !important;
+}
+
+.mobile-bottom-nav button.is-active {
+  background: #9cde79 !important;
+  color: #142116 !important;
+  box-shadow: 0 3px 0 #6ca94e !important;
+}
+
+.mobile-bottom-nav button.is-active > span {
+  color: #142116 !important;
+}
+
+.app-workspace button:focus-visible,
+.app-workspace a:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #b4ed91 !important;
+  outline-offset: 3px;
+}
+
+.stage-modal,
+.lesson-modal,
+.auth-modal,
+.alifly-settings-panel,
+.daily-mission-dialog,
+.letter-flashcard,
+.study-phrase-card,
+.reading-card,
+.daily-quest-card,
+.progress-card,
+.stage-card {
+  border: 1px solid #34483a !important;
+  background: #19251d !important;
+  color: #edf5ee !important;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .34) !important;
+}
+
+.modal-backdrop,
+.alifly-settings-backdrop {
+  background: rgba(3, 10, 5, .76) !important;
+}
+
+.stage-modal h2,
+.lesson-modal h2,
+.auth-modal h2,
+.alifly-settings-panel h2,
+.daily-mission-dialog h2,
+.stage-modal h3,
+.lesson-modal h3,
+.question-block h3,
+.reading-result h3 {
+  color: #edf5ee !important;
+}
+
+.stage-modal p,
+.lesson-modal p,
+.lesson-intro,
+.letter-flashcard-note,
+.letter-flashcard-top,
+.study-phrase-transliteration,
+.study-phrase-card small,
+.study-guidance,
+.auth-description,
+.alifly-settings-panel p,
+.alifly-settings-panel small,
+.daily-mission-dialog p,
+.daily-mission-dialog small,
+.lesson-pick-text small,
+.lesson-pick-state,
+.local-progress-note,
+.memory-next-review {
+  color: #a1b3a5 !important;
+}
+
+.section-label,
+.eyebrow,
+.daily-quest-kicker,
+.lesson-topline .section-label,
+.question-label {
+  color: #a7bbab !important;
+}
+
+.letter-flashcard-character,
+.letter-flashcard-name,
+.study-phrase-arabic,
+.study-phrase-translation,
+.reading-glyph,
+.recall-stimulus,
+.result-score {
+  color: #f0f7f1 !important;
+}
+
+.answer-option,
+.reading-option,
+.lesson-pick,
+.exam-pick,
+.recall-input,
+.study-phrase-nav-button,
+.daily-mission-options button,
+.settings-level,
+.settings-choice,
+.word-game-option,
+.word-game-match-option {
+  border: 1px solid #3a5040 !important;
+  background: #1e2d23 !important;
+  color: #e5f0e7 !important;
+  box-shadow: none !important;
+}
+
+.answer-option:hover:not(:disabled),
+.reading-option:hover:not(:disabled),
+.lesson-pick:hover:not(:disabled),
+.exam-pick:hover:not(:disabled),
+.study-phrase-nav-button:hover:not(:disabled),
+.daily-mission-options button:hover:not(:disabled),
+.settings-level:hover:not(:disabled),
+.word-game-option:hover:not(:disabled),
+.word-game-match-option:hover:not(:disabled) {
+  background: #293d2f !important;
+  border-color: #5d8155 !important;
+}
+
+.answer-option.answer-correct,
+.reading-option-correct,
+.feedback-correct,
+.reading-feedback.is-correct,
+.word-game-option.is-correct,
+.lesson-pick-done,
+.exam-pick-passed {
+  border-color: #669b58 !important;
+  background: #29472d !important;
+  color: #c8f2b1 !important;
+  box-shadow: none !important;
+}
+
+.answer-option.answer-wrong,
+.reading-option-wrong,
+.feedback-wrong,
+.reading-feedback.is-wrong,
+.word-game-option.is-wrong {
+  border-color: #87504b !important;
+  background: #482b2a !important;
+  color: #ffd2ca !important;
+  box-shadow: none !important;
+}
+
+.settings-level.is-active,
+.settings-choice.is-active,
+.level-option.is-current,
+.word-game-mode-tabs button.is-active,
+.daily-mission-options button.is-selected {
+  border-color: #82bd68 !important;
+  background: #2b472f !important;
+  color: #d2f5bf !important;
+  box-shadow: inset 0 0 0 1px rgba(156, 222, 121, .18) !important;
+}
+
+.word-game-section,
+.word-game-card {
+  color: #edf5ee !important;
+}
+
+.word-game-card {
+  border-color: #34483a !important;
+  background: #19251d !important;
+  box-shadow: none !important;
+}
+
+.word-game-heading h2,
+.word-game-result h3,
+.word-game-result h2,
+.word-game-result-score,
+.word-game-arabic,
+.word-game-flashcard-translation {
+  color: #edf5ee !important;
+}
+
+.word-game-heading p,
+.word-game-muted,
+.word-game-transliteration,
+.word-game-kicker,
+.word-game-flashcard-kicker {
+  color: #a1b3a5 !important;
+}
+
+.word-game-best-pill,
+.word-game-best {
+  border-color: #3a5040 !important;
+  background: #223329 !important;
+  color: #c6efae !important;
+}
+
+.word-game-mode-tabs button {
+  border-color: #3a5040 !important;
+  background: #1e2d23 !important;
+  color: #c5d4c8 !important;
+}
+
+.word-game-mode-tabs button.is-active {
+  border-color: #82bd68 !important;
+  background: #2b472f !important;
+  color: #d2f5bf !important;
+}
+
+.word-game-progress {
+  background: #2b3b30 !important;
+}
+
+.word-game-progress span {
+  background: #9cde79 !important;
+}
+
+.word-game-feedback {
+  border-color: #3a5040 !important;
+  background: #223329 !important;
+  color: #edf5ee !important;
+}
+
+.word-game-feedback.is-correct,
+.word-game-match-feedback.is-correct {
+  border-color: #669b58 !important;
+  background: #29472d !important;
+  color: #c8f2b1 !important;
+}
+
+.word-game-feedback.is-wrong,
+.word-game-match-feedback.is-wrong {
+  border-color: #87504b !important;
+  background: #482b2a !important;
+  color: #ffd2ca !important;
+}
+
+.word-game-flashcard,
+.word-game-builder-answer,
+.word-game-builder-bank {
+  border-color: #34483a !important;
+  background: #1e2d23 !important;
+  color: #edf5ee !important;
+}
+
+.word-game-builder-token {
+  border-color: #3a5040 !important;
+  background: #26392b !important;
+  color: #edf5ee !important;
+}
+
+input,
+textarea,
+select {
+  border-color: #405747 !important;
+  background: #17231b !important;
+  color: #edf5ee !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #829587 !important;
+}
+
+.alifly-loading-screen {
+  background: linear-gradient(145deg, #101d16 0%, #17271d 55%, #1b2b31 100%) !important;
+  color: #edf5ee !important;
+}
+
+.alifly-loading-screen .alifly-auth-brand,
+.alifly-loading-screen .alifly-loading-center h1,
+.alifly-loading-screen .alifly-loading-center p,
+.alifly-loading-screen .alifly-loading-footer,
+.alifly-loading-screen .alifly-loading-caption {
+  color: #edf5ee !important;
+}
+
+.alifly-loading-screen .alifly-auth-brand-mark {
+  background: #29472f !important;
+  color: #b4ed91 !important;
+}
+
+.alifly-loading-screen .alifly-loading-track {
+  background: #2b3b30 !important;
+}
+
+.alifly-loading-screen .alifly-loading-track span {
+  background: #9cde79 !important;
+}
+
+@media (max-width: 680px) {
+  .workspace-theme-toggle {
+    min-width: 38px;
+    width: 38px;
+    padding: 0;
+  }
+
+  .workspace-theme-toggle-text {
+    display: none;
+  }
+
+  .workspace-theme-toggle > span:first-child {
+    font-size: 18px;
+  }
+}
