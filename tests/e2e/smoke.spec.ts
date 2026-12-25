@@ -28,6 +28,16 @@ test("homepage exposes a usable main landmark", async ({ page }) => {
   await expect(page.getByRole("main")).toBeVisible();
 });
 
+test("Arabic course has a visible link back to all learning directions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./arabic/");
+  const directionsLink = page.getByRole("link", { name: "← Все направления" });
+  await expect(directionsLink).toBeVisible();
+  await directionsLink.click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/");
+  await expect(page.getByRole("heading", { name: "Два направления. Одна платформа." })).toBeVisible();
+});
+
 test("direct first-lesson URL opens the interactive lesson", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
