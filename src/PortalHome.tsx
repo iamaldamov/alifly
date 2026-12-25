@@ -12,39 +12,39 @@ export default function PortalHome() {
             <span className="portal-brand-mark" aria-hidden="true">أ</span>
             <span>ALIFLY</span>
           </a>
-          <span className="portal-header-note">ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</span>
         </header>
 
-        <section className="portal-intro" aria-labelledby="portal-title">
-          <p className="portal-eyebrow">ПРОСТРАНСТВО ЗНАНИЙ</p>
-          <h1 id="portal-title">Два направления.<br /><span>Одна платформа.</span></h1>
-          <p className="portal-description">Выбери, чему хочешь уделить время сегодня.</p>
+        <section className="portal-main" aria-labelledby="portal-title">
+          <div className="portal-intro">
+            <p className="portal-eyebrow">ALIFLY · ОБУЧЕНИЕ</p>
+            <h1 id="portal-title">Что будем изучать?</h1>
+            <p className="portal-description">Выбери одно из двух направлений.</p>
+          </div>
+
+          <section className="portal-course-grid" aria-label="Направления обучения">
+            <button className="portal-course-card portal-course-card--arabic" type="button"
+              onClick={() => navigate("/arabic/")} aria-label="Начать изучение арабского языка">
+              <span className="portal-course-symbol" lang="ar" dir="rtl" aria-hidden="true">ا</span>
+              <span className="portal-course-copy">
+                <span className="portal-course-title">Арабский язык</span>
+                <span className="portal-course-description">Изучение с нуля и практика</span>
+              </span>
+              <span className="portal-course-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button className="portal-course-card portal-course-card--names" type="button"
+              onClick={() => navigate("/names/")} aria-label="Начать изучение 99 имён Аллаха">
+              <span className="portal-course-symbol portal-course-symbol--names" lang="ar" dir="rtl" aria-hidden="true">ﷲ</span>
+              <span className="portal-course-copy">
+                <span className="portal-course-title">99 имён Аллаха</span>
+                <span className="portal-course-description">Значения, запоминание и повторение</span>
+              </span>
+              <span className="portal-course-arrow" aria-hidden="true">→</span>
+            </button>
+          </section>
         </section>
 
-        <section className="portal-course-grid" aria-label="Направления обучения">
-          <button className="portal-course-card portal-course-card--arabic" type="button"
-            onClick={() => navigate("/arabic/")} aria-label="Начать изучение арабского языка">
-            <span className="portal-course-kicker">НАПРАВЛЕНИЕ 01</span>
-            <span className="portal-course-arabic" lang="ar" dir="rtl">اَلْعَرَبِيَّةُ</span>
-            <span className="portal-course-title">Арабский язык</span>
-            <span className="portal-course-description">От первых букв до чтения слов, предложений и диалогов. Начни с нуля или выбери подходящий уровень.</span>
-            <span className="portal-course-action">Открыть обучение <span aria-hidden="true">→</span></span>
-          </button>
-
-          <button className="portal-course-card portal-course-card--names" type="button"
-            onClick={() => navigate("/names/")} aria-label="Начать изучение 99 имён Аллаха">
-            <span className="portal-course-kicker">НАПРАВЛЕНИЕ 02</span>
-            <span className="portal-course-arabic" lang="ar" dir="rtl">أَسْمَاءُ اللَّهِ الْحُسْنَى</span>
-            <span className="portal-course-title">99 имён Аллаха</span>
-            <span className="portal-course-description">Изучай значения прекрасных имён, запоминай их, проверяй себя и возвращайся к повторению.</span>
-            <span className="portal-course-action">Открыть обучение <span aria-hidden="true">→</span></span>
-          </button>
-        </section>
-
-        <footer className="portal-footer">
-          <span>Бесплатное обучение</span><span aria-hidden="true">·</span>
-          <span>Без рекламы</span><span aria-hidden="true">·</span><span>В своём темпе</span>
-        </footer>
+        <footer className="portal-footer">Бесплатно · Без рекламы</footer>
       </div>
     </main>
   );
