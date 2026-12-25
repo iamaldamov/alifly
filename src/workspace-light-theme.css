@@ -757,3 +757,29 @@ body::before { display: none !important; }
 @media (max-width: 680px) {
   .workspace-method-card { margin-top: 16px; padding: 14px 15px; }
 }
+
+
+/* Keep the unified learning portal reachable from the Arabic course on desktop and mobile. */
+.workspace-directions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #2D6D0D;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.workspace-directions-link:hover { text-decoration: underline; }
+.workspace-directions-link:focus-visible {
+  outline: 3px solid #347A11;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 680px) {
+  .workspace-directions-link { font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .workspace-directions-link { font-size: 10px; }
+}
