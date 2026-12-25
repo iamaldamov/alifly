@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the ALIFLY portal offers both learning directions", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "Два направления. Одна платформа." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
