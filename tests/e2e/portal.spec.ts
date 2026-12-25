@@ -20,5 +20,6 @@ test("the 99 Names course is embedded with a direct fallback link", async ({ pag
   const frame = page.locator("iframe[title='Обучение 99 прекрасным именам Аллаха']");
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("src", "https://iamaldamov.github.io/99-names-of-allah/");
+  await expect(frame.contentFrame().locator(".app-shell")).toBeVisible();
   await expect(page.getByRole("link", { name: /Открыть отдельно/ })).toHaveAttribute("href", "https://iamaldamov.github.io/99-names-of-allah/");
 });
