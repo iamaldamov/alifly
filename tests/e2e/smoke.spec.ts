@@ -6,7 +6,7 @@ test("ALIFLY learning portal loads with Russian language and platform metadata",
 
   await page.goto("./");
   await expect(page).toHaveTitle(/ALIFLY/i);
-  await expect(page.getByRole("heading", { name: "Два направления. Одна платформа." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.getByRole("main")).toBeVisible();
@@ -35,7 +35,7 @@ test("Arabic course has a visible link back to all learning directions", async (
   await expect(directionsLink).toBeVisible();
   await directionsLink.click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/");
-  await expect(page.getByRole("heading", { name: "Два направления. Одна платформа." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
 });
 
 test("direct first-lesson URL opens the interactive lesson", async ({ page }) => {
