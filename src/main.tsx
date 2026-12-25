@@ -2,6 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import App from "./App";
+import PortalHome from "./PortalHome";
+import NamesPortal from "./NamesPortal";
 import { AuthProvider } from "./auth/AuthContext";
 import "./styles.css";
 import "./loading-experience.css";
@@ -25,7 +27,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <AuthProvider>
         <>
           <Routes>
-            <Route path="/" element={<App />} />
+            <Route path="/" element={<PortalHome />} />
+            <Route path="/arabic" element={<App />} />
+            <Route path="/arabic/*" element={<App />} />
+            <Route path="/names" element={<NamesPortal />} />
+            <Route path="/names/*" element={<NamesPortal />} />
             <Route path="/lessons" element={<App />} />
             <Route path="/lessons/*" element={<App />} />
             <Route path="/login" element={<App />} />

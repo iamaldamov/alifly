@@ -1,8 +1,10 @@
 /* ALIFLY offline shell. Bump the cache version when changing this file. */
-const CACHE_NAME = "alifly-shell-v6";
+const CACHE_NAME = "alifly-shell-v7";
 const APP_BASE = new URL("./", self.location.href).pathname;
 const APP_SHELL = [
   APP_BASE,
+  `${APP_BASE}arabic/`,
+  `${APP_BASE}names/`,
   `${APP_BASE}manifest.webmanifest`,
   `${APP_BASE}icon.svg`,
   `${APP_BASE}apple-touch-icon.png`,
@@ -45,13 +47,17 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => cache.put(APP_BASE, copy));
+            void caches.open(CACHE_NAME).then(async (cache) => {
+              await cache.put(request, copy);
+              if (url.pathname === APP_BASE) await cache.put(APP_BASE, response.clone());
+            });
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(APP_BASE);
-          return cached || new Response("Нет подключения к интернету. Открой ALIFLY позже.", {
+          const cachedRoute = await caches.match(request);
+          const cachedHome = await caches.match(APP_BASE);
+          return cachedRoute || cachedHome || new Response("Нет подключения к интернету. Открой ALIFLY позже.", {
             status: 503,
             headers: { "Content-Type": "text/plain; charset=utf-8" },
           });

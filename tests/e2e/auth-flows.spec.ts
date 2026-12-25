@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("the welcome screen offers only working email sign-in and registration", async ({ page }) => {
-  await page.goto("./login");
+  await page.goto("./arabic/login");
 
   const screen = page.locator(".alifly-auth-screen");
   await expect(screen).toBeVisible();
@@ -24,7 +24,7 @@ test("the welcome screen offers only working email sign-in and registration", as
 });
 
 test("password recovery explains that an email address is required", async ({ page }) => {
-  await page.goto("./login");
+  await page.goto("./arabic/login");
 
   const screen = page.locator(".alifly-auth-screen");
   await screen.getByRole("button", { name: "Войти по почте" }).click();
@@ -41,7 +41,7 @@ test("the first-use welcome can be dismissed into guest mode and reopened from t
     localStorage.setItem("alifly-daily-goal:guest", "1");
   });
 
-  await page.goto("./");
+  await page.goto("./arabic/");
   let screen = page.locator(".alifly-auth-screen");
   await expect(screen).toBeVisible();
   await screen.getByRole("button", { name: "Продолжить без аккаунта" }).click();
