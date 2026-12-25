@@ -1928,6 +1928,7 @@ export default function App() {
         <header className="workspace-topbar">
           <span className="workspace-current-title">{{ home: "Главная", learning: "Уроки", practice: "Тренировка", progress: "Мои результаты", about: "О проекте" }[activeView]}</span>
           <div className="topbar-right">
+            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>← Все направления</a>
             <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
