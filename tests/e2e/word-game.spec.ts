@@ -7,7 +7,7 @@ test("the vocabulary mini-game gives feedback after an answer", async ({ page })
     localStorage.setItem("alifly-daily-goal:guest", "1");
   });
 
-  await page.goto("./");
+  await page.goto("./arabic/");
   await page.locator(".alifly-auth-screen").getByRole("button", { name: "Продолжить без аккаунта" }).click();
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
 

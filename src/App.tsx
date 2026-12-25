@@ -1060,10 +1060,12 @@ export default function App() {
   const navigate = useNavigate();
   const routeHandled = useRef<string | null>(null);
   const routePath = location.pathname.replace(/\/+$/, "") || "/";
-  const isLessonsRoute = routePath === "/lessons";
-  const isAlifRoute = routePath === "/lessons/alif";
-  const isLoginRoute = routePath === "/login";
-  const [activeView, setActiveView] = useState<"home" | "learning" | "practice" | "progress" | "about">(() => routePath === "/lessons" || routePath.startsWith("/lessons/") ? "learning" : "home");
+  const appPrefix = routePath === "/arabic" || routePath.startsWith("/arabic/") ? "/arabic" : "";
+  const appRoutePath = appPrefix ? routePath.slice(appPrefix.length) || "/" : routePath;
+  const isLessonsRoute = appRoutePath === "/lessons";
+  const isAlifRoute = appRoutePath === "/lessons/alif";
+  const isLoginRoute = appRoutePath === "/login";
+  const [activeView, setActiveView] = useState<"home" | "learning" | "practice" | "progress" | "about">(() => appRoutePath === "/lessons" || appRoutePath.startsWith("/lessons/") ? "learning" : "home");
   const dailyUserId = user?.uid ?? "guest";
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
   const [dailyActivity, setDailyActivity] = useState<DailyActivity>(() => readDailyActivity("guest"));
@@ -1530,7 +1532,7 @@ export default function App() {
   };
 
   const closeStage = () => {
-    if (routePath === "/lessons/alif") navigate("/lessons");
+    if (appRoutePath === "/lessons/alif") navigate(`${appPrefix}/lessons`);
     saveCurrentMemoryAssessment();
     setSelectedStage(null);
     setSelectedLesson(null);
@@ -1559,7 +1561,7 @@ export default function App() {
     setReviewMode(false);
     setReviewMistakeIds([]);
     setExamMode(false);
-    if (lesson.id === 20 && routePath !== "/lessons/alif") navigate("/lessons/alif");
+    if (lesson.id === 20 && appRoutePath !== "/lessons/alif") navigate(`${appPrefix}/lessons/alif`);
   };
 
   const startLearningLevel = (level: LearningLevel) => {
@@ -1824,33 +1826,33 @@ export default function App() {
       "/lessons/alif": "Алиф — первая буква арабского алфавита | ALIFLY",
       "/login": "Вход в аккаунт ALIFLY | Сохранение прогресса",
     };
-    document.title = titles[routePath] ?? titles["/"];
+    document.title = titles[appRoutePath] ?? titles["/"];
     const description = document.querySelector('meta[name="description"]');
     if (description) {
-      description.setAttribute("content", routePath === "/lessons"
+      description.setAttribute("content", appRoutePath === "/lessons"
         ? "Бесплатные уроки арабского языка: алфавит, восемь уроков основ чтения, первые слова и предложения, практика и повторение."
-        : routePath === "/lessons/alif"
+        : appRoutePath === "/lessons/alif"
           ? "Арабская буква Алиф: форма, название, произношение и первое упражнение в интерактивном уроке ALIFLY."
           : "Изучайте арабский язык с нуля вместе с ALIFLY: интерактивные уроки алфавита, произношение букв, огласовки, упражнения и отслеживание прогресса.");
     }
 
-    if (isLessonsRoute && routeHandled.current !== routePath) {
+    if (isLessonsRoute && routeHandled.current !== appRoutePath) {
       if (routeHandled.current === "/lessons/alif") closeStage();
-      routeHandled.current = routePath;
+      routeHandled.current = appRoutePath;
       window.requestAnimationFrame(() => {
         document.getElementById("learning-path")?.scrollIntoView({ behavior: "smooth" });
       });
       return;
     }
 
-    if (routePath === "/" && routeHandled.current === "/lessons/alif") {
+    if (appRoutePath === "/" && routeHandled.current === "/lessons/alif") {
       routeHandled.current = "/";
       closeStage();
       return;
     }
 
-    if (isAlifRoute && routeHandled.current !== routePath) {
-      routeHandled.current = routePath;
+    if (isAlifRoute && routeHandled.current !== appRoutePath) {
+      routeHandled.current = appRoutePath;
       setSelectedStage(stages[0]);
       startLesson(lessons[0]);
     }
@@ -1930,7 +1932,7 @@ export default function App() {
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
-            <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate("/"); }} />
+            <AuthLauncher cloudStatus={cloudSaveStatus} onChangeLevel={() => setShowLevelSettings(true)} suppressInitialPrompt={showLevelSettings || selectedLesson !== null || !hasDailyGoalChoice(dailyUserId)} openOnMount={isLoginRoute} onClose={() => { if (isLoginRoute) navigate(appPrefix || "/"); }} />
           </div>
         </header>
 

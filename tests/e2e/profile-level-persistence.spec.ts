@@ -20,7 +20,7 @@ test("changing the learning level preserves completed lessons after reload", asy
     }
   });
 
-  await page.goto("./");
+  await page.goto("./arabic/");
   await expect(page.locator(".auth-backdrop")).toHaveCount(0);
   await page.getByRole("button", { name: "Открыть регистрацию" }).click();
   await page.getByRole("button", { name: "Выбрать уровень обучения" }).click();

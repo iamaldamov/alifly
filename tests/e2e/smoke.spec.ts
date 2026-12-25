@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("homepage loads with Russian language and ALIFLY metadata", async ({ page }) => {
+test("ALIFLY learning portal loads with Russian language and platform metadata", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("./");
   await expect(page).toHaveTitle(/ALIFLY/i);
+  await expect(page.getByRole("heading", { name: "Два направления. Одна платформа." })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.getByRole("main")).toBeVisible();
@@ -31,8 +32,8 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto("./lessons/alif/");
-  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/alif/");
+  await page.goto("./arabic/lessons/alif/");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/arabic/lessons/alif/");
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".level-placement")).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -66,8 +67,8 @@ test("direct lessons route opens the learning list without overlapping onboardin
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto("./lessons/");
-  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/lessons/");
+  await page.goto("./arabic/lessons/");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/arabic/lessons/");
   await expect(page.locator(".level-placement")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
   await expect(page.locator("#learning-path")).toBeVisible();
@@ -101,8 +102,8 @@ test("direct sign-in URL opens the minimal ALIFLY welcome screen", async ({ page
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto("./login");
-  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/login");
+  await page.goto("./arabic/login");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/arabic/login");
   await expect(page.locator(".alifly-auth-screen")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Открой для себя/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Войти по почте" })).toBeVisible();
@@ -159,7 +160,7 @@ test("auth welcome is downloaded only after opening the profile", async ({ page 
     localStorage.setItem("alifly-auth-prompt-dismissed", "1");
   });
 
-  await page.goto("./");
+  await page.goto("./arabic/");
   await expect(page.locator(".profile-avatar-button")).toBeVisible();
   await expect(page.locator(".alifly-auth-screen")).toHaveCount(0);
   expect(authPanelRequests).toHaveLength(0);

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function openLevelPlacement(page: Page) {
   await page.addInitScript(() => localStorage.setItem("alifly-auth-prompt-dismissed", "1"));
-  await page.goto("./");
+  await page.goto("./arabic/");
   await expect(page.getByRole("heading", { name: "С какого уровня начнём?" })).toHaveCount(0);
   await page.getByRole("button", { name: "Открыть регистрацию" }).click();
   await page.getByRole("button", { name: "Выбрать уровень обучения" }).click();
@@ -125,7 +125,7 @@ test("level 3 exposes the first sentence lessons and keeps lesson 38 progress", 
     localStorage.setItem("alifly-auth-prompt-dismissed", "1");
     localStorage.setItem("alifly-completed-lessons", JSON.stringify([35, 36, 37, 38]));
   });
-  await page.goto("./");
+  await page.goto("./arabic/");
 
   await page.getByRole("button", { name: /Слова и первые предложения/ }).click();
   await expect(page.getByRole("button", { name: /Что это\? — вопрос и ответ/ })).toHaveText(/Пройден/);
@@ -139,7 +139,7 @@ test("level 2 exposes the final new reading lesson after earlier lessons are com
     localStorage.setItem("alifly-auth-prompt-dismissed", "1");
     localStorage.setItem("alifly-completed-lessons", JSON.stringify([6, 7, 8, 9, 10, 11, 12]));
   });
-  await page.goto("./");
+  await page.goto("./arabic/");
 
   await page.getByRole("button", { name: /Все этапы/ }).click();
   await page.getByRole("button", { name: /Огласовки и чтение/ }).click();

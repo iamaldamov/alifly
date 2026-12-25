@@ -12,7 +12,7 @@ test("the dark welcome screen is readable and fits iPhone and compact mobile vie
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./login");
+  await page.goto("./arabic/login");
 
   const welcome = page.locator(".alifly-auth-screen");
   await expect(welcome).toBeVisible();
@@ -52,7 +52,7 @@ test("mobile workspace navigation fits the screen and all primary views render",
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.addInitScript(() => localStorage.setItem("alifly-auth-prompt-dismissed", "1"));
-  await page.goto("./");
+  await page.goto("./arabic/");
   const navigation = page.getByRole("navigation", { name: "Навигация по разделам" });
   await expect(navigation).toBeVisible();
   await expect(page.locator(".app-sidebar")).toBeHidden();

@@ -9,7 +9,7 @@ function setBeginnerState() {
 
 test("flashcards reveal translations and record self-assessment", async ({ page }) => {
   await page.addInitScript(setBeginnerState);
-  await page.goto("./");
+  await page.goto("./arabic/");
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
   await page.locator(".word-game-mode-tabs").getByRole("button", { name: "Карточки" }).click();
 
@@ -27,7 +27,7 @@ test("flashcards reveal translations and record self-assessment", async ({ page 
 
 test("matching mode validates Arabic-to-Russian pairs", async ({ page }) => {
   await page.addInitScript(setBeginnerState);
-  await page.goto("./");
+  await page.goto("./arabic/");
   await page.getByRole("button", { name: "Мини-игра: слова" }).click();
   await page.locator(".word-game-mode-tabs").getByRole("button", { name: "Найди пары" }).click();
 
