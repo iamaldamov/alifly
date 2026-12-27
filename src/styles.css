@@ -2530,35 +2530,6 @@ html, body {
   margin: 14px 0 22px;
   font-size: clamp(42px, 10vw, 58px);
 }
-.word-game-mode-tabs {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 2px 2px 8px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.word-game-mode-tabs::-webkit-scrollbar {
-  display: none;
-}
-.word-game-mode-tabs button {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-@media (max-width: 540px) {
-  .word-game-mode-tabs {
-    display: flex;
-    gap: 7px;
-    margin-right: -2%;
-    margin-left: -2%;
-    padding-right: 2%;
-    padding-left: 2%;
-  }
-  .word-game-mode-tabs button {
-    min-height: 42px;
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-}
 :root[data-theme="dark"] .word-game-reverse-meaning {
   color: var(--text, #edf3e9);
 }
