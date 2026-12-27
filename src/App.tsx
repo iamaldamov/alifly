@@ -2013,7 +2013,7 @@ export default function App() {
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
             <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
             <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
-            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Мини-игра: слова</strong><span>Тренируй память в игровом формате.</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Игровая практика</strong><span>Шесть упражнений для слов и коротких фраз.</span></button>
           </section>
 
           <section className="workspace-route-preview">
@@ -2092,9 +2092,9 @@ export default function App() {
             <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
           </div>
           {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
-          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть игровую практику" : "Открыть игровую практику · 6 упражнений"}</button>
           {showWordGame && (
-            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем мини-игру…</div>}>
+            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем упражнения…</div>}>
               <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>
             </Suspense>
           )}
