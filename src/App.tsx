@@ -1059,6 +1059,28 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const routeHandled = useRef<string | null>(null);
+  const [isTopbarHidden, setIsTopbarHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY.current;
+
+      if (currentScrollY <= 24) {
+        setIsTopbarHidden(false);
+      } else if (scrollDelta > 5 && currentScrollY > 72) {
+        setIsTopbarHidden(true);
+      } else if (scrollDelta < -5) {
+        setIsTopbarHidden(false);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
   const routePath = location.pathname.replace(/\/+$/, "") || "/";
   const appPrefix = routePath === "/arabic" || routePath.startsWith("/arabic/") ? "/arabic" : "";
   const appRoutePath = appPrefix ? routePath.slice(appPrefix.length) || "/" : routePath;
@@ -1925,7 +1947,7 @@ export default function App() {
       </aside>
 
       <div className="app-main">
-        <header className="workspace-topbar">
+        <header className={`workspace-topbar${isTopbarHidden ? " is-scroll-hidden" : ""}`}>
           <span className="workspace-current-title">{{ home: "Главная", learning: "Уроки", practice: "Тренировка", progress: "Мои результаты", about: "О проекте" }[activeView]}</span>
           <div className="topbar-right">
             <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>← Все направления</a>
