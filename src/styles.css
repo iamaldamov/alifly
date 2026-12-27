@@ -2508,3 +2508,57 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Additional Arabic recall and phrase-comprehension activities */
+.word-game-reverse-meaning {
+  margin: 12px 0 20px;
+  color: var(--text, #234735);
+  font-size: clamp(26px, 5vw, 36px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.word-game-option-arabic {
+  justify-content: center;
+  font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", serif;
+  font-size: clamp(24px, 6vw, 31px);
+  line-height: 1.45;
+  text-align: center;
+}
+.word-game-phrase-question {
+  margin: 14px 0 22px;
+  font-size: clamp(42px, 10vw, 58px);
+}
+.word-game-mode-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.word-game-mode-tabs::-webkit-scrollbar {
+  display: none;
+}
+.word-game-mode-tabs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .word-game-mode-tabs {
+    display: flex;
+    gap: 7px;
+    margin-right: -2%;
+    margin-left: -2%;
+    padding-right: 2%;
+    padding-left: 2%;
+  }
+  .word-game-mode-tabs button {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+:root[data-theme="dark"] .word-game-reverse-meaning {
+  color: var(--text, #edf3e9);
+}
