@@ -91,6 +91,20 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
   await capture("training");
 
+  await page.getByRole("button", { name: /Открыть игровую практику/ }).tap();
+  const gameTabs = page.locator(".word-game-mode-tabs");
+  await expect(gameTabs).toBeVisible();
+  await expect(gameTabs.getByRole("button")).toHaveCount(6);
+  await expect(gameTabs.getByRole("button", { name: "Пойми фразу" })).toBeVisible();
+  const practiceDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  expect(practiceDimensions.document).toBeLessThanOrEqual(practiceDimensions.viewport + 1);
+  expect(practiceDimensions.body).toBeLessThanOrEqual(practiceDimensions.viewport + 1);
+  await capture("training-game");
+
   await navigation.getByRole("button", { name: "Главная" }).tap();
   await page.getByRole("button", { name: "Мои результаты" }).tap();
   await expect(page.getByRole("heading", { name: "Мои результаты" })).toBeVisible();
