@@ -113,6 +113,15 @@ body { color: var(--workspace-text) !important; }
 .app-main { min-width: 0; min-height: 100vh; }
 .workspace-topbar {
   position: sticky;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), visibility .24s linear;
+  will-change: transform;
+}
+.workspace-topbar.is-scroll-hidden {
+  transform: translate3d(0, calc(-100% - 2px), 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+.workspace-topbar
   z-index: 3;
   top: 0;
   display: flex;
