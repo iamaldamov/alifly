@@ -9,7 +9,7 @@ test("the vocabulary mini-game gives feedback after an answer", async ({ page })
 
   await page.goto("./arabic/");
   await page.locator(".alifly-auth-screen").getByRole("button", { name: "Продолжить без аккаунта" }).click();
-  await page.getByRole("button", { name: "Игровая практика" }).click();
+  await page.getByRole("button", { name: /Открыть игровую практику/ }).click();
 
   await expect(page.getByRole("heading", { name: "Слово за словом" })).toBeVisible();
   await page.locator(".word-game-option").first().click();
