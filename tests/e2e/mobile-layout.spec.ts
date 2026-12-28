@@ -91,7 +91,16 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
   await capture("training");
 
-  await page.getByRole("button", { name: /Открыть игровую практику/ }).tap();
+  const practiceEntry = page.getByRole("button", { name: /Открыть игровую практику/ });
+  await expect(practiceEntry).toBeVisible();
+  const entryFits = await practiceEntry.evaluate((element) => {
+    const button = element as HTMLButtonElement;
+    return button.scrollWidth <= button.clientWidth + 1
+      && button.getBoundingClientRect().right <= document.documentElement.clientWidth + 1;
+  });
+  expect(entryFits, "practice entry label should wrap inside the mobile button").toBe(true);
+
+  await practiceEntry.tap();
   const gameTabs = page.locator(".word-game-mode-tabs");
   await expect(gameTabs).toBeVisible();
   await expect(gameTabs.getByRole("button")).toHaveCount(6);
