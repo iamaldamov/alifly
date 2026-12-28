@@ -14,7 +14,7 @@ test("the learning path shows progress and locks lessons in order", async ({ pag
   await expect(page.locator(".learning-map-overview")).toBeVisible();
   await expect(page.locator(".learning-map-route")).toBeVisible();
   await expect(page.locator(".learning-map-stage")).toHaveCount(4);
-  await expect(page.locator(".learning-map-overview")).toContainText("0 из 27 уроков пройдено");
+  await expect(page.locator(".learning-map-overview")).toContainText("0 / 27 уроков пройдено");
   await expect(page.locator(".learning-map-stage").first()).toContainText("0 / 9 уроков");
   await expect(page.locator(".learning-map-achievements")).toBeVisible();
   await expect(page.locator(".learning-map-achievement")).toHaveCount(5);
