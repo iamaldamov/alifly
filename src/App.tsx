@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { DailyGoal } from "./DailyQuest";
 import AuthLauncher from "./auth/AuthLauncher";
 import LevelPlacement from "./LevelPlacement";
+import LearningMap, { type LearningAchievement, type LearningMapStage } from "./LearningMap";
 import { isLearningLevel, type LearningLevel } from "./learning-level";
 import { type Word, WORDS as WORD_GAME_WORDS } from "./data/arabic-vocabulary";
 import { useAuth } from "./auth/AuthContext";
@@ -2002,6 +2003,70 @@ export default function App() {
       : selectedStage?.id === 4
         ? "Завершить обучение"
         : "Открыть следующий этап →";
+  const learningMapStages: LearningMapStage[] = [
+    {
+      ...stages[0],
+      completedLessons: firstStageCompletedCount,
+      unlocked: true,
+      passed: examPassed,
+    },
+    {
+      ...stages[1],
+      completedLessons: stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageTwoUnlocked,
+      passed: stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+    {
+      ...stages[2],
+      completedLessons: stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageThreeUnlocked,
+      passed: stageThreeLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+    {
+      ...stages[3],
+      completedLessons: stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageFourUnlocked,
+      passed: stageFourLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+  ];
+  const learningMapCurrentStageId = stages.find((stage) => stage.title === activeRoute.stageTitle)?.id ?? 1;
+  const learningAchievements: LearningAchievement[] = [
+    {
+      id: "first-lesson",
+      icon: "✦",
+      title: "Первый шаг",
+      description: "Завершён первый урок",
+      unlocked: completedLessonIds.length > 0,
+    },
+    {
+      id: "alphabet",
+      icon: "ا",
+      title: "Алфавит освоен",
+      description: "Сдан экзамен по буквам",
+      unlocked: examPassed,
+    },
+    {
+      id: "reading",
+      icon: "َ",
+      title: "Первое чтение",
+      description: "Завершён этап чтения",
+      unlocked: learningMapStages[1].passed,
+    },
+    {
+      id: "vocabulary",
+      icon: "ك",
+      title: "Первые слова",
+      description: "Завершён этап слов и фраз",
+      unlocked: learningMapStages[2].passed,
+    },
+    {
+      id: "dialogues",
+      icon: "م",
+      title: "Первый диалог",
+      description: "Завершён этап диалогов",
+      unlocked: learningMapStages[3].passed,
+    },
+  ];
 
   if (authLoading || progressOwnerId !== dailyUserId) {
     return <LoadingExperience />;
@@ -2119,27 +2184,19 @@ export default function App() {
           <section className="workspace-heading">
             <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
             <h1>Уроки</h1>
-            <p>Выбери этап и продолжай с того места, где остановился.</p>
+            <p>Открывай новые этапы по мере того, как закрепляешь знания.</p>
           </section>
-          <div className="workspace-learning-list" id="learning-path">
-            {stages.map((stage) => {
-              const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
-              const completed = stage.id === 1
-                ? firstStageCompletedCount
-                : stage.id === 2
-                  ? stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
-                  : stage.id === 3
-                    ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
-                    : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
-              return (
-                <button key={stage.id} type="button" className={`workspace-learning-stage ${unlocked ? "" : "is-locked"}`} disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
-                  <span className="workspace-stage-icon" lang="ar" dir="rtl">{stage.icon}</span>
-                  <span className="workspace-stage-copy"><small>ЭТАП {stage.id} · {stage.lessons} УРОКОВ</small><strong>{stage.title}</strong><span>{stage.description}</span><em>{unlocked ? `${completed} уроков пройдено` : "Сначала заверши предыдущий этап"}</em></span>
-                  <span className="workspace-stage-arrow" aria-hidden="true">{unlocked ? "→" : "🔒"}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LearningMap
+            stages={learningMapStages}
+            currentStageId={learningMapCurrentStageId}
+            achievements={learningAchievements}
+            onSelectStage={(stageId) => {
+              const stage = stages.find((item) => item.id === stageId);
+              if (!stage) return;
+              setSelectedStage(stage);
+              setSelectedLesson(null);
+            }}
+          />
           <section className="workspace-method-card" aria-label="Советы по изучению букв">
             <span className="workspace-eyebrow">ПОЛЕЗНОЕ</span>
             <div className="alphabet-tips">
