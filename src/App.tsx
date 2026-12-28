@@ -26,6 +26,8 @@ import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 import { migrateLegacyPair } from "./lib/progress-migration";
 import LoadingExperience from "./LoadingExperience";
+import LanguageSwitcher from "./i18n/LanguageSwitcher";
+import { useLanguage } from "./i18n/LanguageProvider";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1057,9 +1059,19 @@ function WorkspaceNavIcon({ name }: { name: WorkspaceNavIconName }) {
 }
 
 export default function App() {
+  const { language, t } = useLanguage();
   const { user, isLoading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const localizedStages = stages.map((stage): Stage => {
+    switch (stage.id) {
+      case 1: return { ...stage, title: t("stage1Title"), description: t("stage1Description") };
+      case 2: return { ...stage, title: t("stage2Title"), description: t("stage2Description") };
+      case 3: return { ...stage, title: t("stage3Title"), description: t("stage3Description") };
+      case 4: return { ...stage, title: t("stage4Title"), description: t("stage4Description") };
+      default: return stage;
+    }
+  });
   const routeHandled = useRef<string | null>(null);
   const [isTopbarHidden, setIsTopbarHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -1968,6 +1980,11 @@ export default function App() {
       : stageTwoUnlocked
         ? { title: "огласовок", stageTitle: "Огласовки и чтение", lessons: stageTwoLessons }
         : { title: "алфавита", stageTitle: "Арабский алфавит", lessons };
+  const activeRouteStageId = stageFourUnlocked ? 4 : stageThreeUnlocked ? 3 : stageTwoUnlocked ? 2 : 1;
+  const activeRouteDisplayTitle = localizedStages.find((stage) => stage.id === activeRouteStageId)?.title ?? activeRoute.stageTitle;
+  const selectedStageDisplay = selectedStage
+    ? localizedStages.find((stage) => stage.id === selectedStage.id) ?? selectedStage
+    : null;
   const activeRouteCompletedCount = activeRoute.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const activeRoutePercent = Math.round((activeRouteCompletedCount / activeRoute.lessons.length) * 100);
   const lessonsByStage: Record<number, Lesson[]> = {
@@ -1997,33 +2014,33 @@ export default function App() {
   const isLastLessonInStage = currentStageLessonIndex >= 0
     && currentStageLessonIndex === selectedStageLessons.length - 1;
   const continueJourneyLabel = !isLastLessonInStage
-    ? "Следующий урок →"
+    ? t("nextLesson")
     : selectedStage?.id === 1
-      ? "Перейти к итоговой проверке →"
+      ? t("takeExam")
       : selectedStage?.id === 4
-        ? "Завершить обучение"
-        : "Открыть следующий этап →";
+        ? t("finishLearning")
+        : t("openNextStage");
   const learningMapStages: LearningMapStage[] = [
     {
-      ...stages[0],
+      ...localizedStages[0],
       completedLessons: firstStageCompletedCount,
       unlocked: true,
       passed: examPassed,
     },
     {
-      ...stages[1],
+      ...localizedStages[1],
       completedLessons: stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageTwoUnlocked,
       passed: stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
     },
     {
-      ...stages[2],
+      ...localizedStages[2],
       completedLessons: stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageThreeUnlocked,
       passed: stageThreeLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
     },
     {
-      ...stages[3],
+      ...localizedStages[3],
       completedLessons: stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageFourUnlocked,
       passed: stageFourLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
@@ -2034,36 +2051,36 @@ export default function App() {
     {
       id: "first-lesson",
       icon: "✦",
-      title: "Первый шаг",
-      description: "Завершён первый урок",
+      title: t("firstStepTitle"),
+      description: t("firstStepDescription"),
       unlocked: completedLessonIds.length > 0,
     },
     {
       id: "alphabet",
       icon: "ا",
-      title: "Алфавит освоен",
-      description: "Сдан экзамен по буквам",
+      title: t("alphabetTitle"),
+      description: t("alphabetDescription"),
       unlocked: examPassed,
     },
     {
       id: "reading",
       icon: "َ",
-      title: "Первое чтение",
-      description: "Завершён этап чтения",
+      title: t("readingTitle"),
+      description: t("readingDescription"),
       unlocked: learningMapStages[1].passed,
     },
     {
       id: "vocabulary",
       icon: "ك",
-      title: "Первые слова",
-      description: "Завершён этап слов и фраз",
+      title: t("wordsTitle"),
+      description: t("wordsDescription"),
       unlocked: learningMapStages[2].passed,
     },
     {
       id: "dialogues",
       icon: "م",
-      title: "Первый диалог",
-      description: "Завершён этап диалогов",
+      title: t("dialogueTitle"),
+      description: t("dialogueDescription"),
       unlocked: learningMapStages[3].passed,
     },
   ];
@@ -2074,29 +2091,30 @@ export default function App() {
 
   return (
     <main className="app app-workspace">
-      <aside className="app-sidebar" aria-label="Основная навигация">
-        <a className="sidebar-brand" href={import.meta.env.BASE_URL} aria-label="ALIFLY — главная">
+      <aside className="app-sidebar" aria-label={t("mainNavigation")}>
+        <a className="sidebar-brand" href={import.meta.env.BASE_URL} aria-label={`ALIFLY — ${t("home")}`}>
           <span className="sidebar-brand-mark">ا</span>
           <span>ALIFLY</span>
         </a>
-        <span className="sidebar-caption">АРАБСКИЙ С НУЛЯ</span>
+        <span className="sidebar-caption">{t("arabicFromZero")}</span>
         <div className="sidebar-divider" />
-        <nav className="sidebar-nav">
-          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
-          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
-          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
+        <nav className="sidebar-nav" aria-label={t("mainNavigation")}>
+          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
+          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
+          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
         </nav>
         <div className="sidebar-divider sidebar-divider-lower" />
-        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>О проекте</button>
-        <div className="sidebar-project-note"><strong>Открытый проект</strong><span>Бесплатно. Без рекламы.</span></div>
+        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>{t("about")}</button>
+        <div className="sidebar-project-note"><strong>{t("openProject")}</strong><span>{t("freeNoAds")}</span></div>
       </aside>
 
       <div className="app-main">
         <header className={`workspace-topbar${isTopbarHidden ? " is-scroll-hidden" : ""}`}>
-          <span className="workspace-current-title">{{ home: "Главная", learning: "Уроки", practice: "Тренировка", progress: "Мои результаты", about: "О проекте" }[activeView]}</span>
+          <span className="workspace-current-title">{{ home: t("home"), learning: t("lessons"), practice: t("practice"), progress: t("results"), about: t("about") }[activeView]}</span>
           <div className="topbar-right">
-            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>← Все направления</a>
-            <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
+            <LanguageSwitcher />
+            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>{t("allDirections")}</a>
+            <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`${streak} ${t("streak")}`}>
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
@@ -2104,24 +2122,26 @@ export default function App() {
           </div>
         </header>
 
+      {language === "en" && <p className="i18n-content-notice" role="note">{t("contentRussianNotice")}</p>}
+
       {showSettings && (
         <div className="alifly-settings-backdrop" onClick={() => setShowSettings(false)}>
           <section className="alifly-settings-panel" role="dialog" aria-modal="true" aria-labelledby="alifly-settings-title" onClick={(event) => event.stopPropagation()}>
-            <button className="alifly-settings-close" type="button" onClick={() => setShowSettings(false)} aria-label="Закрыть настройки">×</button>
-            <span className="section-label">ПЕРСОНАЛЬНЫЕ ПАРАМЕТРЫ</span>
-            <h2 id="alifly-settings-title">Настройки</h2>
+            <button className="alifly-settings-close" type="button" onClick={() => setShowSettings(false)} aria-label={t("closeSettings")}>×</button>
+            <span className="section-label">{t("personalSettings")}</span>
+            <h2 id="alifly-settings-title">{t("settingsTitle")}</h2>
             <div className="settings-group">
-              <h3>Мой уровень арабского</h3>
-              <p>Выбери этап, с которого тебе удобнее продолжить. Пройденные уроки сохраняются.</p>
-              <div className="settings-level-list" role="group" aria-label="Уровень арабского">
-                <button type="button" className={learningLevel === 1 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 1} onClick={() => updateLearningLevel(1)}><strong>1 · С нуля</strong><span>Начинаю с арабских букв</span></button>
-                <button type="button" className={learningLevel === 2 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 2} onClick={() => updateLearningLevel(2)}><strong>2 · Знаю буквы</strong><span>Хочу изучать огласовки</span></button>
-                <button type="button" className={learningLevel === 3 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 3} onClick={() => updateLearningLevel(3)}><strong>3 · Читаю слова</strong><span>Хочу перейти к простым фразам</span></button>
-                <button type="button" className={learningLevel === 4 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 4} onClick={() => updateLearningLevel(4)}><strong>4 · Уже умею читать</strong><span>Хочу сразу перейти к диалогам</span></button>
-                <button type="button" className="level-diagnostic-button" onClick={() => setShowLevelSettings(true)}>Пройти короткую диагностику уровня</button>
+              <h3>{t("myArabicLevel")}</h3>
+              <p>{t("settingsDescription")}</p>
+              <div className="settings-level-list" role="group" aria-label={t("myArabicLevel")}>
+                <button type="button" className={learningLevel === 1 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 1} onClick={() => updateLearningLevel(1)}><strong>{t("level1Title")}</strong><span>{t("level1Description")}</span></button>
+                <button type="button" className={learningLevel === 2 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 2} onClick={() => updateLearningLevel(2)}><strong>{t("level2Title")}</strong><span>{t("level2Description")}</span></button>
+                <button type="button" className={learningLevel === 3 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 3} onClick={() => updateLearningLevel(3)}><strong>{t("level3Title")}</strong><span>{t("level3Description")}</span></button>
+                <button type="button" className={learningLevel === 4 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 4} onClick={() => updateLearningLevel(4)}><strong>{t("level4Title")}</strong><span>{t("level4Description")}</span></button>
+                <button type="button" className="level-diagnostic-button" onClick={() => setShowLevelSettings(true)}>{t("runDiagnostic")}</button>
               </div>
             </div>
-            <button className="settings-done-button" type="button" onClick={() => setShowSettings(false)}>Готово</button>
+            <button className="settings-done-button" type="button" onClick={() => setShowSettings(false)}>{t("done")}</button>
           </section>
         </div>
       )}
@@ -2137,37 +2157,37 @@ export default function App() {
       {activeView === "home" && (
         <div className="workspace-content home-screen">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">АС-САЛЯМУ АЛЕЙКУМ</span>
-            <h1>Продолжим изучать арабский?</h1>
-            <p>Небольшой шаг сегодня — уверенность завтра.</p>
+            <span className="workspace-eyebrow">{t("homeEyebrow")}</span>
+            <h1>{t("homeTitle")}</h1>
+            <p>{t("homeDescription")}</p>
           </section>
 
           <section className="continue-learning-panel">
-            <span className="panel-kicker">ПРОДОЛЖИТЬ ОБУЧЕНИЕ</span>
+            <span className="panel-kicker">{t("continueLearning")}</span>
             <div className="continue-learning-row">
               <div>
-                <h2>{activeRoute.stageTitle}</h2>
-                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? "Все уроки этого этапа пройдены"} · {activeRouteCompletedCount} из {activeRoute.lessons.length} уроков</p>
+                <h2>{activeRouteDisplayTitle}</h2>
+                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? t("allLessonsDone")} · {activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonUnit")}</p>
               </div>
-              <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>Продолжить</button>
+              <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>{t("continueButton")}</button>
             </div>
-            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего этапа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
-            <button type="button" className="workspace-text-button workspace-results-link" onClick={() => setActiveView("progress")}>Мои результаты <span aria-hidden="true">→</span></button>
+            <div className="workspace-progress-track" role="progressbar" aria-label={t("currentRoute")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+            <button type="button" className="workspace-text-button workspace-results-link" onClick={() => setActiveView("progress")}>{t("resultsLink")} <span aria-hidden="true">→</span></button>
           </section>
 
-          <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
-            <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
-            <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
-            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Игровая практика</strong><span>Шесть упражнений для слов и коротких фраз.</span></button>
+          <section className="workspace-quick-actions" aria-label={t("quickAccess")}>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>{t("flashcards")}</strong><span>{t("flashcardsDescription")}</span></button>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>{t("test")}</strong><span>{t("testDescription")}</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>{t("gamePractice")}</strong><span>{t("gamePracticeDescription")}</span></button>
           </section>
 
           <section className="workspace-route-preview">
             <div className="workspace-section-heading">
-              <div><span className="workspace-eyebrow">ТВОЙ МАРШРУТ</span><h2>Путь к чтению</h2><p>Последовательные этапы обучения.</p></div>
-              <button type="button" className="workspace-text-button" onClick={() => setActiveView("learning")}>Все этапы <span aria-hidden="true">→</span></button>
+              <div><span className="workspace-eyebrow">{t("yourRoute")}</span><h2>{t("readingPath")}</h2><p>{t("sequentialStages")}</p></div>
+              <button type="button" className="workspace-text-button" onClick={() => setActiveView("learning")}>{t("allStages")} <span aria-hidden="true">→</span></button>
             </div>
             <div className="workspace-stage-preview">
-              {stages.slice(0, 3).map((stage) => (
+              {localizedStages.slice(0, 3).map((stage) => (
                 <button key={stage.id} type="button" onClick={() => { setActiveView("learning"); setSelectedStage(stage); setSelectedLesson(null); }}>
                   <strong>0{stage.id} · {stage.title}</strong>
                   <span>{stage.description}</span>
@@ -2175,40 +2195,41 @@ export default function App() {
               ))}
             </div>
           </section>
-          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>О проекте ALIFLY <span aria-hidden="true">→</span></button>
+          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>{t("aboutAlifly")} <span aria-hidden="true">→</span></button>
         </div>
       )}
 
       {activeView === "learning" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
-            <h1>Уроки</h1>
-            <p>Открывай новые этапы по мере того, как закрепляешь знания.</p>
+            <span className="workspace-eyebrow">{t("learningEyebrow")}</span>
+            <h1>{t("learningTitle")}</h1>
+            <p>{t("learningDescription")}</p>
           </section>
           <LearningMap
+            language={language}
             stages={learningMapStages}
             currentStageId={learningMapCurrentStageId}
             achievements={learningAchievements}
             onSelectStage={(stageId) => {
-              const stage = stages.find((item) => item.id === stageId);
+              const stage = localizedStages.find((item) => item.id === stageId);
               if (!stage) return;
               setSelectedStage(stage);
               setSelectedLesson(null);
             }}
           />
-          <section className="workspace-method-card" aria-label="Советы по изучению букв">
-            <span className="workspace-eyebrow">ПОЛЕЗНОЕ</span>
+          <section className="workspace-method-card" aria-label={t("useful")}>
+            <span className="workspace-eyebrow">{t("useful")}</span>
             <div className="alphabet-tips">
               <button className="alphabet-tips-toggle" type="button" aria-expanded={showAlphabetTips} onClick={() => setShowAlphabetTips((value) => !value)}>
-                <span>Как запоминать арабские буквы</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
+                <span>{t("letterTipsTitle")}</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
               </button>
               {showAlphabetTips && (
                 <div className="alphabet-tips-content">
-                  <p><strong>1. Записывай.</strong> Пиши букву крупно, рядом — её название и произношение.</p>
-                  <p><strong>2. Произноси.</strong> Назови букву вслух и повтори несколько раз.</p>
-                  <p><strong>3. Тренируй руку.</strong> Напиши каждую букву пять раз, сверяясь с образцом.</p>
-                  <p><strong>4. Повторяй постепенно.</strong> Изучай по 2–4 буквы, делай перерыв и возвращайся к ним позже.</p>
+                  <p><strong>1. {t("tipWrite")}</strong> {t("tipWriteDescription")}</p>
+                  <p><strong>2. {t("tipPronounce")}</strong> {t("tipPronounceDescription")}</p>
+                  <p><strong>3. {t("tipTrain")}</strong> {t("tipTrainDescription")}</p>
+                  <p><strong>4. {t("tipRepeat")}</strong> {t("tipRepeatDescription")}</p>
                 </div>
               )}
             </div>
@@ -2219,61 +2240,61 @@ export default function App() {
       {activeView === "practice" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</span>
-            <h1>Тренировка</h1>
-            <p>Закрепляй изученное, проверяй себя и возвращайся к сложным вопросам.</p>
+            <span className="workspace-eyebrow">{t("practiceEyebrow")}</span>
+            <h1>{t("practiceTitle")}</h1>
+            <p>{t("practiceDescription")}</p>
           </section>
           <div className="workspace-practice-grid">
-            <button type="button" onClick={openCurrentLearning}><strong>Карточки</strong><span>Повтори буквы и их формы.</span></button>
-            <button type="button" onClick={openCurrentLearning}><strong>Выбор ответа</strong><span>Проверь, что уже запомнил.</span></button>
-            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>{t("repeatLetters")}</strong><span>{t("repeatLettersDescription")}</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>{t("answerChoice")}</strong><span>{t("answerChoiceDescription")}</span></button>
+            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>{t("mistakeReview")}</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} ${t("mistakesAwaiting")}` : t("noExercisesToReview")}</span></button>
           </div>
-          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
-          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть игровую практику" : "Открыть игровую практику · 6 упражнений"}</button>
+          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>{t("repeatDifficult")} · {weakMistakes.length}</button>}
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? t("hideGame") : t("openGame")}</button>
           {showWordGame && (
-            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем упражнения…</div>}>
+            <Suspense fallback={<div className="workspace-practice-game" role="status">{t("loadingExercises")}</div>}>
               <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>
             </Suspense>
           )}
-          <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
+          <div className="workspace-practice-note"><strong>{t("practiceAdviceTitle")}</strong> {t("practiceAdvice")}</div>
         </div>
       )}
 
       {activeView === "progress" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ТВОИ РЕЗУЛЬТАТЫ</span>
-            <h1>Мои результаты</h1>
-            <p>Смотри, что уже освоено и чему стоит уделить внимание.</p>
+            <span className="workspace-eyebrow">{t("progressEyebrow")}</span>
+            <h1>{t("progressTitle")}</h1>
+            <p>{t("progressDescription")}</p>
           </section>
           <section className="workspace-progress-panel">
-            <div className="workspace-progress-title"><div><span className="panel-kicker">ТЕКУЩИЙ МАРШРУТ</span><h2>{activeRoute.stageTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
-            <p>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков пройдено</p>
+            <div className="workspace-progress-title"><div><span className="panel-kicker">ТЕКУЩИЙ МАРШРУТ</span><h2>{activeRouteDisplayTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
+            <p>{activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonsCompleted")}</p>
             <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
           </section>
           <div className="workspace-stat-grid">
-            <div><strong>{completedLessonIds.length}</strong><span>пройдено уроков</span></div>
-            <div><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
-            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
-            <div><strong>{streak}</strong><span>дней серии</span></div>
+            <div><strong>{completedLessonIds.length}</strong><span>{t("lessonsCompleted")}</span></div>
+            <div><strong>{memoryInsights.totalItems}</strong><span>{t("rememberedCards")}</span></div>
+            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>{t("accuracy")}</span></div>
+            <div><strong>{streak}</strong><span>{t("streak")}</span></div>
           </div>
           {user && (
             <p className="memory-next-review" role="status" aria-live="polite">
-              {memoryCloudStatus === "loading" && "Загружаем память с других устройств…"}
-              {memoryCloudStatus === "pending" && "Подготавливаем синхронизацию памяти…"}
-              {memoryCloudStatus === "saving" && "Сохраняем расписание повторения…"}
-              {memoryCloudStatus === "saved" && "Память синхронизирована с аккаунтом."}
+              {memoryCloudStatus === "loading" && t("loadingMemory")}
+              {memoryCloudStatus === "pending" && t("preparingSync")}
+              {memoryCloudStatus === "saving" && t("savingSchedule")}
+              {memoryCloudStatus === "saved" && t("memorySynced")}
               {memoryCloudStatus === "error" && (
-                <>Не удалось синхронизировать память. Локальная копия сохранена.{" "}
-                  <button className="review-button" type="button" onClick={() => setMemorySyncRetry((attempt) => attempt + 1)}>Повторить</button>
+                <>{t("memorySyncFailed")}{" "}
+                  <button className="review-button" type="button" onClick={() => setMemorySyncRetry((attempt) => attempt + 1)}>{t("retry")}</button>
                 </>
               )}
             </p>
           )}
 
           <section className="workspace-attention-panel">
-            <div><span className="panel-kicker">ПОВТОРЕНИЕ</span><h2>Что требует внимания</h2><p>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий пора повторить.` : "Сейчас нет заданий, ожидающих повторения."}</p></div>
-            <button className="workspace-secondary-button" type="button" onClick={startReview} disabled={dueMistakes.length === 0}>Начать повторение</button>
+            <div><span className="panel-kicker">{t("reviewSection")}</span><h2>{t("attention")}</h2><p>{dueMistakes.length > 0 ? `${dueMistakes.length} ${t("dueTasks")}` : t("nothingDue")}</p></div>
+            <button className="workspace-secondary-button" type="button" onClick={startReview} disabled={dueMistakes.length === 0}>{t("startReview")}</button>
           </section>
         </div>
       )}
@@ -2281,36 +2302,36 @@ export default function App() {
       {activeView === "about" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ОТКРЫТЫЙ ОБРАЗОВАТЕЛЬНЫЙ ПРОЕКТ</span>
-            <h1>О проекте ALIFLY</h1>
-            <p>Помогаем русскоязычным начинающим изучать арабский язык с нуля.</p>
+            <span className="workspace-eyebrow">{t("aboutEyebrow")}</span>
+            <h1>{t("aboutTitle")}</h1>
+            <p>{t("aboutDescription")}</p>
           </section>
           <section className="workspace-about-panel">
-            <h2>Знания должны быть доступны каждому.</h2>
-            <p>ALIFLY создаётся как бесплатный образовательный проект — без рекламы и обязательной подписки. Поддержка проекта остаётся добровольной.</p>
-            <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">Поддержать проект <span aria-hidden="true">↗</span></a>
+            <h2>{t("missionTitle")}</h2>
+            <p>{t("missionDescription")}</p>
+            <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">{t("supportProject")} <span aria-hidden="true">↗</span></a>
           </section>
-          <div className="workspace-about-values"><div><strong>Бесплатно</strong><span>Основное обучение доступно без оплаты.</span></div><div><strong>Последовательно</strong><span>Материал разделён на понятные этапы.</span></div><div><strong>Для начинающих</strong><span>Можно начать с первых арабских букв.</span></div></div>
+          <div className="workspace-about-values"><div><strong>{t("freeFeature")}</strong><span>{t("freeFeatureDescription")}</span></div><div><strong>{t("sequentialFeature")}</strong><span>{t("sequentialFeatureDescription")}</span></div><div><strong>{t("beginnersFeature")}</strong><span>{t("beginnersFeatureDescription")}</span></div></div>
         </div>
       )}
 
-      <nav className="mobile-bottom-nav" aria-label="Навигация по разделам">
-        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
-        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
-        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
+      <nav className="mobile-bottom-nav" aria-label={t("mobileNavigation")}>
+        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
+        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
+        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
       </nav>
 
       {selectedStage && (
         <div className="modal-backdrop" onClick={closeStage}>
           <section className={`stage-modal ${selectedLesson ? "lesson-modal" : ""}`} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="stage-modal-title">
-            <button className="modal-close" onClick={closeStage} aria-label="Закрыть">×</button>
+            <button className="modal-close" onClick={closeStage} aria-label={t("close")}>×</button>
 
             {!selectedLesson ? (
               <>
-                <div className="modal-icon">{selectedStage.icon}</div>
-                <span className="section-label">ЭТАП {selectedStage.id}</span>
-                <h2 id="stage-modal-title">{selectedStage.title}</h2>
-                <p>{selectedStage.description}</p>
+                <div className="modal-icon">{selectedStageDisplay?.icon ?? selectedStage.icon}</div>
+                <span className="section-label">{t("stageLabel")} {selectedStage.id}</span>
+                <h2 id="stage-modal-title">{selectedStageDisplay?.title ?? selectedStage.title}</h2>
+                <p>{selectedStageDisplay?.description ?? selectedStage.description}</p>
                 {selectedStageUnlocked && selectedStageLessons.length > 0 && (
                   <div className="learning-stage-summary">
                     <div className="learning-stage-summary-top">
