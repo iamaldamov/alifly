@@ -58,7 +58,8 @@ test("reverse mode recalls Arabic words from Russian meanings", async ({ page })
   await expect(page.locator(".word-game-feedback")).toBeVisible();
 
   await page.getByRole("button", { name: "Следующее слово" }).click();
-  await expect(page.locator(".word-game-progress")).toHaveAttribute("aria-valuenow", "2");
+  await expect(page.locator(".word-game-progress")).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.locator(".word-game-topline")).toContainText("2 ИЗ 10");
 });
 
 test("phrase comprehension checks meaning before moving to the next phrase", async ({ page }) => {
@@ -73,5 +74,6 @@ test("phrase comprehension checks meaning before moving to the next phrase", asy
   await expect(page.locator(".word-game-feedback")).toBeVisible();
 
   await page.getByRole("button", { name: "Следующая фраза" }).click();
-  await expect(page.locator(".word-game-progress")).toHaveAttribute("aria-valuenow", "2");
+  await expect(page.locator(".word-game-progress")).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.locator(".word-game-topline")).toContainText("2 ИЗ 5");
 });
