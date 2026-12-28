@@ -28,6 +28,8 @@ import { migrateLegacyPair } from "./lib/progress-migration";
 import LoadingExperience from "./LoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
+import type { Language } from "./i18n/language";
+import { ENGLISH_LETTERS, localizeLessonContent } from "./i18n/lesson-content";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -51,10 +53,10 @@ type Question = {
   explanation: string;
   mode?: "choice" | "recall";
   stimulus?: string;
-  stimulusLang?: "ar" | "ru";
+  stimulusLang?: "ar" | "ru" | "en";
   stimulusDir?: "rtl" | "ltr";
   acceptedAnswers?: string[];
-  optionsLang?: "ar" | "ru";
+  optionsLang?: "ar" | "ru" | "en";
   optionsDir?: "rtl" | "ltr";
   optionsStyle?: "letter" | "phrase" | "text";
 };
@@ -660,20 +662,25 @@ function isCorrectAnswer(question: Question, answer: string): boolean {
     .some((candidate) => normalizeTypedAnswer(candidate) === normalized);
 }
 
-function buildLetterRecallQuestions(letter: Lesson["letters"][number]): Question[] {
-  const namePool = lessons.flatMap((lesson) => lesson.letters.map((item) => item.name));
+function buildLetterRecallQuestions(letter: Lesson["letters"][number], language: Language = "ru"): Question[] {
+  const namePool = lessons.flatMap((lesson) => lesson.letters.map((item) =>
+    language === "en" ? ENGLISH_LETTERS[item.character]?.name ?? item.name : item.name,
+  ));
+  const english = language === "en";
   return [{
-    prompt: "Выбери правильное название буквы.",
+    prompt: english ? "Choose the correct letter name." : "Выбери правильное название буквы.",
     options: createChoiceOptions(letter.name, namePool),
     correct: letter.name,
     mode: "choice",
     stimulus: letter.character,
     stimulusLang: "ar",
     stimulusDir: "rtl",
-    optionsLang: "ru",
+    optionsLang: english ? "en" : "ru",
     optionsDir: "ltr",
     optionsStyle: "text",
-    explanation: `Это буква ${letter.name} — ${letter.character}.${letter.note ? ` ${letter.note}` : ""}`,
+    explanation: english
+      ? "This is " + letter.name + " — " + letter.character + "." + (letter.note ? " " + letter.note : "")
+      : "Это буква " + letter.name + " — " + letter.character + "." + (letter.note ? " " + letter.note : ""),
   }];
 }
 
@@ -690,7 +697,73 @@ function shuffleQuestions(questions: Question[]): Question[] {
   return shuffleItems(questions);
 }
 
-function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
+function buildVowelPracticeQuestions(lesson: Lesson, language: Language = "ru"): Question[] {
+  if (language === "en") {
+    const letterReadings: Record<string, string> = {
+      "بَ": "ba", "تَ": "ta", "مَ": "ma",
+      "بِ": "bi", "تِ": "ti", "مِ": "mi",
+      "بُ": "bu", "تُ": "tu", "مُ": "mu",
+    };
+    const allVowelSounds = Object.values(letterReadings);
+    const letterQuestions: Question[] = lesson.letters.map((letter) => {
+      const reading = letterReadings[letter.character] ?? letter.name;
+      return {
+        prompt: "How is this combination pronounced?",
+        options: createChoiceOptions(reading, allVowelSounds),
+        correct: reading,
+        mode: "choice",
+        stimulus: letter.character,
+        stimulusLang: "ar",
+        stimulusDir: "rtl",
+        optionsLang: "en",
+        optionsDir: "ltr",
+        optionsStyle: "text",
+        explanation: letter.character + " is pronounced " + reading + ". " + (letter.note ?? ""),
+      };
+    });
+    const syllableSets: Record<number, { text: string; answer: string; explanation: string }[]> = {
+      6: [
+        { text: "بَتَ", answer: "bata", explanation: "Read from right to left: بَ is ba, followed by تَ, ta. This is a practice syllable sequence, not a word." },
+        { text: "مَنَ", answer: "mana", explanation: "Read from right to left: مَ is ma, followed by نَ, na. This is a practice syllable sequence, not a word." },
+      ],
+      7: [
+        { text: "بِتِ", answer: "biti", explanation: "Read from right to left: بِ is bi, followed by تِ, ti. This is a practice syllable sequence, not a word." },
+        { text: "مِتِ", answer: "miti", explanation: "Read from right to left: مِ is mi, followed by تِ, ti. This is a practice syllable sequence, not a word." },
+      ],
+      8: [
+        { text: "بُتُ", answer: "butu", explanation: "Read from right to left: بُ is bu, followed by تُ, tu. This is a practice syllable sequence, not a word." },
+        { text: "مُتُ", answer: "mutu", explanation: "Read from right to left: مُ is mu, followed by تُ, tu. This is a practice syllable sequence, not a word." },
+      ],
+    };
+    const allSequenceAnswers = Object.values(syllableSets).flat().map((item) => item.answer);
+    const sequenceQuestions: Question[] = (syllableSets[lesson.id] ?? []).map((item) => ({
+      prompt: "Choose the correct reading from right to left.",
+      options: createChoiceOptions(item.answer, allSequenceAnswers),
+      correct: item.answer,
+      mode: "choice",
+      stimulus: item.text,
+      stimulusLang: "ar",
+      stimulusDir: "rtl",
+      optionsLang: "en",
+      optionsDir: "ltr",
+      optionsStyle: "text",
+      explanation: item.explanation,
+    }));
+    const foundationOptions: Record<number, string[][]> = {
+      6: [["Fatḥa", "Kasra", "Ḍamma"], ["ba", "bi", "bu"], ["Above the letter", "Below the letter", "Between letters"]],
+      7: [["Kasra", "Fatḥa", "Ḍamma"], ["bi", "ba", "bu"], ["Below the letter", "Above the letter", "Between letters"]],
+      8: [["Ḍamma", "Fatḥa", "Kasra"], ["bu", "ba", "bi"], ["Ḍamma — /u/", "Fatḥa — /a/", "Kasra — /i/"]],
+    };
+    const foundationQuestions: Question[] = lesson.questions.map((question, index) => ({
+      ...question,
+      options: createChoiceOptions(question.correct, foundationOptions[lesson.id]?.[index] ?? [question.correct]),
+      mode: "choice",
+      optionsLang: "en",
+      optionsDir: "ltr",
+      optionsStyle: "text",
+    }));
+    return shuffleQuestions([...foundationQuestions, ...letterQuestions, ...sequenceQuestions]);
+  }
   const allVowelSounds = stageTwoLessons.flatMap((item) => item.letters.map((letter) => letter.name));
   const letterQuestions = lesson.letters.map((letter) => ({
     prompt: "Как читается это сочетание?",
@@ -765,9 +838,9 @@ function buildVowelPracticeQuestions(lesson: Lesson): Question[] {
   return shuffleQuestions([...foundationQuestions, ...letterQuestions, ...sequenceQuestions]);
 }
 
-function buildLessonQuestions(lesson: Lesson): Question[] {
-  if (lesson.id >= 30) return shuffleQuestions(lesson.questions);
-  if (lesson.id >= 6 && lesson.id <= 8) return buildVowelPracticeQuestions(lesson);
+function buildLessonQuestions(lesson: Lesson, language: Language = "ru"): Question[] {
+  if (lesson.id >= 30 || (lesson.id >= 9 && lesson.id <= 13)) return shuffleQuestions(lesson.questions);
+  if (lesson.id >= 6 && lesson.id <= 8) return buildVowelPracticeQuestions(lesson, language);
 
   const allLetters = lessons.flatMap((item) => item.letters);
   const questions = lesson.letters.flatMap((letter) => {
@@ -778,24 +851,29 @@ function buildLessonQuestions(lesson: Lesson): Question[] {
     ).slice(0, 3);
 
     const recognition: Question = {
-      prompt: `Найди букву «${letter.name.split(" (")[0]}».`,
+      prompt: language === "en" ? "Find the letter “" + letter.name.split(" (")[0] + "”." : "Найди букву «" + letter.name.split(" (")[0] + "».",
       options: shuffleItems([letter.character, ...distractors]),
       correct: letter.character,
       mode: "choice",
-      explanation: `Это буква «${letter.name}» — ${letter.character}.${letter.note ? ` ${letter.note}` : ""}`,
+      explanation: language === "en"
+        ? "This is " + letter.name + " — " + letter.character + "." + (letter.note ? " " + letter.note : "")
+        : "Это буква «" + letter.name + "» — " + letter.character + "." + (letter.note ? " " + letter.note : ""),
     };
-    return [recognition, ...buildLetterRecallQuestions(letter)];
+    return [recognition, ...buildLetterRecallQuestions(letter, language)];
   });
 
   return shuffleQuestions(questions);
 }
 
-function buildExamRecallQuestions(): Question[] {
+function buildExamRecallQuestions(language: Language = "ru"): Question[] {
   const allLetters = lessons.flatMap((lesson) => lesson.letters);
-  const sampledQuestions = shuffleQuestions(allLetters.flatMap((letter) => buildLetterRecallQuestions(letter).slice(0, 1))).slice(0, 10);
+  const sampledQuestions = shuffleQuestions(allLetters.flatMap((letter) => buildLetterRecallQuestions(
+    language === "en" ? { ...letter, ...(ENGLISH_LETTERS[letter.character] ?? {}) } : letter,
+    language,
+  ).slice(0, 1))).slice(0, 10);
   return sampledQuestions.map((question) => ({
     ...question,
-    prompt: "Выбери правильное название буквы.",
+    prompt: language === "en" ? "Choose the correct letter name." : "Выбери правильное название буквы.",
   }));
 }
 
@@ -1583,7 +1661,8 @@ export default function App() {
 
   const startLesson = (lesson: Lesson) => {
     savedMemoryAssessmentRef.current = null;
-    setSelectedLesson({ ...lesson, questions: buildLessonQuestions(lesson) });
+    const localizedLesson = localizeLessonContent(lesson, language);
+    setSelectedLesson({ ...localizedLesson, questions: buildLessonQuestions(localizedLesson, language) });
     setLessonPhase("study");
     setShowAlphabetTips(false);
     setActiveLetterIndex(0);
@@ -1760,10 +1839,10 @@ export default function App() {
     setSelectedStage(stages[0]);
     setSelectedLesson({
       id: 99,
-      title: "Итоговый экзамен",
-      goal: "Проверь, насколько хорошо ты запомнил буквы первого этапа.",
+      title: language === "en" ? "Final alphabet exam" : "Итоговый экзамен",
+      goal: language === "en" ? "Check how well you remember the letters from the first stage." : "Проверь, насколько хорошо ты запомнил буквы первого этапа.",
       letters: [],
-      questions: buildExamRecallQuestions(),
+      questions: buildExamRecallQuestions(language),
     });
     setLessonPhase("practice");
     setQuestionIndex(0);
@@ -2167,7 +2246,7 @@ export default function App() {
             <div className="continue-learning-row">
               <div>
                 <h2>{activeRouteDisplayTitle}</h2>
-                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? t("allLessonsDone")} · {activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonUnit")}</p>
+                <p>{localizeLessonContent(activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id)) ?? activeRoute.lessons[0], language).title} · {activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonUnit")}</p>
               </div>
               <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>{t("continueButton")}</button>
             </div>
@@ -2348,12 +2427,13 @@ export default function App() {
                   <div className="lesson-picker">
                     <p className="modal-note">{t("stage2PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageTwoLessons.map((lesson) => {
+                      const displayLesson = localizeLessonContent(lesson, language);
                       const isOpen = lesson.id === 6 || completedLessonIds.includes(lesson.id - 1);
                       const isCompleted = completedLessonIds.includes(lesson.id);
                       return (
                         <button key={lesson.id} className={isCompleted ? "lesson-pick lesson-pick-done" : "lesson-pick"} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lesson.id - 5).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("examplesAndTasks").replace("{examples}", String(lesson.letters.length)).replace("{tasks}", String(lesson.questions.length))}</small></span>
+                          <span className="lesson-pick-text"><strong>{displayLesson.title}</strong><small>{t("examplesAndTasks").replace("{examples}", String(lesson.letters.length)).replace("{tasks}", String(lesson.questions.length))}</small></span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
@@ -2364,6 +2444,7 @@ export default function App() {
                   <div className="lesson-picker">
                     <p className="modal-note">{t("stage3PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageThreeLessons.map((lesson, index) => {
+                      const displayLesson = localizeLessonContent(lesson, language);
                       const previousLesson = index > 0 ? stageThreeLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
                       const isCompleted = completedLessonIds.includes(lesson.id);
@@ -2371,7 +2452,7 @@ export default function App() {
                         <button key={lesson.id} className={"lesson-pick " + (isCompleted ? "lesson-pick-done" : "")} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
-                            <strong>{lesson.title}</strong>
+                            <strong>{displayLesson.title}</strong>
                             <small>{t("cardsAndTasks").replace("{cards}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
@@ -2384,6 +2465,7 @@ export default function App() {
                   <div className="lesson-picker">
                     <p className="modal-note">{t("stage4PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageFourLessons.map((lesson, index) => {
+                      const displayLesson = localizeLessonContent(lesson, language);
                       const previousLesson = index > 0 ? stageFourLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
                       const isCompleted = completedLessonIds.includes(lesson.id);
@@ -2391,7 +2473,7 @@ export default function App() {
                         <button key={lesson.id} className={"lesson-pick " + (isCompleted ? "lesson-pick-done" : "")} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
-                            <strong>{lesson.title}</strong>
+                            <strong>{displayLesson.title}</strong>
                             <small>{t("phrasesAndTasks").replace("{phrases}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
@@ -2404,6 +2486,7 @@ export default function App() {
                   <div className="lesson-picker">
                     <p className="modal-note">{t("stage1PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {lessons.map((lesson) => {
+                      const displayLesson = localizeLessonContent(lesson, language);
                       const lessonPosition = lessons.findIndex((item) => item.id === lesson.id);
                       const previousLesson = lessonPosition > 0 ? lessons[lessonPosition - 1] : undefined;
                       const isOpen = lessonPosition === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2411,7 +2494,7 @@ export default function App() {
                       return (
                         <button key={lesson.id} className={`lesson-pick ${isCompleted ? "lesson-pick-done" : ""}`} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lessonPosition + 1).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("lettersAndTasks").replace("{letters}", String(lesson.letters.length)).replace("{tasks}", String(buildLessonQuestions(lesson).length))}</small></span>
+                          <span className="lesson-pick-text"><strong>{displayLesson.title}</strong><small>{t("lettersAndTasks").replace("{letters}", String(lesson.letters.length)).replace("{tasks}", String(buildLessonQuestions(lesson).length))}</small></span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
@@ -2648,7 +2731,7 @@ export default function App() {
                     <>
                       {currentQuestion.stimulus && (
                         <div
-                          className={`recall-stimulus ${currentQuestion.stimulusLang === "ru" ? "recall-stimulus-text" : ""} ${currentQuestion.stimulus.length > 24 ? "recall-stimulus-long" : ""}`}
+                          className={`recall-stimulus ${currentQuestion.stimulusLang !== "ar" ? "recall-stimulus-text" : ""} ${currentQuestion.stimulus.length > 24 ? "recall-stimulus-long" : ""}`}
                           lang={currentQuestion.stimulusLang ?? "ar"}
                           dir={currentQuestion.stimulusDir ?? "rtl"}
                         >{currentQuestion.stimulus}</div>
@@ -2678,7 +2761,7 @@ export default function App() {
                     <>
                       {currentQuestion.stimulus && (
                         <div
-                          className={`recall-stimulus ${currentQuestion.stimulusLang === "ru" ? "recall-stimulus-text" : ""} ${currentQuestion.stimulus.length > 24 ? "recall-stimulus-long" : ""}`}
+                          className={`recall-stimulus ${currentQuestion.stimulusLang !== "ar" ? "recall-stimulus-text" : ""} ${currentQuestion.stimulus.length > 24 ? "recall-stimulus-long" : ""}`}
                           lang={currentQuestion.stimulusLang ?? "ar"}
                           dir={currentQuestion.stimulusDir ?? "rtl"}
                         >{currentQuestion.stimulus}</div>
