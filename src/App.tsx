@@ -10,7 +10,7 @@ import ArabicLetterNames from "./data/arabic-letter-names.json";
 import { arabicReadingLessons } from "./data/arabic-reading-lessons";
 import { arabicSentenceLessons } from "./data/arabic-sentence-lessons";
 import { normalizeCompletedLessonIds, normalizeDailyLessonIds } from "./lib/lesson-progress";
-import { getRequiredCorrectAnswers, hasPassedLesson } from "./lib/lesson-mastery";
+import { getRequiredCorrectAnswers, hasPassedLesson, LESSON_PASS_PERCENT } from "./lib/lesson-mastery";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createCloudMemoryPayload, mergeMemoryStates, parseCloudMemoryState } from "./memory/cloud";
@@ -2263,12 +2263,12 @@ export default function App() {
                     <div className="learning-stage-summary-track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
                       <span style={{ width: selectedStageProgress + "%" }} />
                     </div>
-                    <p>Чтобы открыть следующий урок, набери не менее 80% правильных ответов.</p>
+                    <p>Чтобы открыть следующий урок, набери не менее {LESSON_PASS_PERCENT}% правильных ответов.</p>
                   </div>
                 )}
                 {selectedStage.id === 2 && stageTwoUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Сначала три краткие огласовки, затем чтение и знаки. Каждый следующий урок открывается после результата не ниже 80%.</p>
+                    <p className="modal-note">Сначала три краткие огласовки, затем чтение и знаки. Каждый следующий урок открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
                     {stageTwoLessons.map((lesson) => {
                       const isOpen = lesson.id === 6 || completedLessonIds.includes(lesson.id - 1);
                       const isCompleted = completedLessonIds.includes(lesson.id);
@@ -2284,7 +2284,7 @@ export default function App() {
                   </div>
                 ) : selectedStage.id === 3 && stageThreeUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи материал, выполни задания и набери минимум 80% для открытия следующего урока.</p>
+                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи материал, выполни задания и набери минимум {LESSON_PASS_PERCENT}% для открытия следующего урока.</p>
                     {stageThreeLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageThreeLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2304,7 +2304,7 @@ export default function App() {
                   </div>
                 ) : selectedStage.id === 4 && stageFourUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие. Двигайся по порядку — каждый урок нужно сдать минимум на 80%.</p>
+                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие. Двигайся по порядку — каждый урок нужно сдать минимум на {LESSON_PASS_PERCENT}%.</p>
                     {stageFourLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageFourLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
