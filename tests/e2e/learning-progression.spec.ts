@@ -11,9 +11,13 @@ test("the learning path shows progress and locks lessons in order", async ({ pag
   await firstStage.click();
 
   await expect(page.getByRole("heading", { name: "Арабский алфавит" })).toBeVisible();
-  await expect(page.locator(".learning-stage-summary")).toBeVisible();
-  await expect(page.locator(".learning-stage-summary-top")).toContainText("0 / 9");
-  await expect(page.locator(".learning-stage-summary")).toContainText("не менее 80%");
+  await expect(page.locator(".learning-map-overview")).toBeVisible();
+  await expect(page.locator(".learning-map-route")).toBeVisible();
+  await expect(page.locator(".learning-map-stage")).toHaveCount(4);
+  await expect(page.locator(".learning-map-overview")).toContainText("0 из 27 уроков пройдено");
+  await expect(page.locator(".learning-map-stage").first()).toContainText("0 / 9 уроков");
+  await expect(page.locator(".learning-map-achievements")).toBeVisible();
+  await expect(page.locator(".learning-map-achievement")).toHaveCount(5);
 
   const lessons = page.locator(".lesson-pick");
   await expect(lessons).toHaveCount(9);
