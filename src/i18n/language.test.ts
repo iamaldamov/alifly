@@ -50,5 +50,8 @@ describe("ALIFLY language preferences", () => {
     expect(translate("en", "placementChooseTitle")).toBe("Where should we start?");
     expect(translate("en", "placementDiagnosticLanguageNote")).toContain("available in Russian only");
     expect(translate("ru", "placementDiagnosticLanguageNote")).toContain("на русском языке");
+    expect(translate("en", "wordGameMiniQuiz")).toBe("Quick quiz");
+    expect(translate("en", "wordGameBuildPhrase")).toBe("Build a phrase");
+    expect(translate("en", "wordGameCheckPair")).toBe("Check pair");
   });
 });
