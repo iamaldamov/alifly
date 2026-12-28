@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { WORDS, type Word } from "./data/arabic-vocabulary";
 import { arabicSentenceLessons } from "./data/arabic-sentence-lessons";
 import { useLanguage } from "./i18n/LanguageProvider";
+import { getEnglishPhraseTranslation, getEnglishWord } from "./i18n/lesson-content";
 
 export type { Word };
 
@@ -52,36 +53,44 @@ function readBestScore(): number {
 }
 
 export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct: boolean) => void }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const localizedWords = useMemo(() => WORDS.map((word) => {
+    const english = language === "en" ? getEnglishWord(word.arabic) : undefined;
+    return english ? { ...word, ...english } : word;
+  }), [language]);
+  const localizedSentencePuzzles = useMemo(() => SENTENCE_PUZZLES.map((phrase) => ({
+    ...phrase,
+    translation: language === "en" ? getEnglishPhraseTranslation(phrase.arabic, phrase.translation) : phrase.translation,
+  })), [language]);
   const [gameMode, setGameMode] = useState<ActivityMode>("quiz");
 
-  const [roundWords, setRoundWords] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
+  const [roundWords, setRoundWords] = useState<Word[]>(() => shuffle(localizedWords).slice(0, ROUND_SIZE));
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(readBestScore);
   const [finished, setFinished] = useState(false);
 
-  const [flashcardDeck, setFlashcardDeck] = useState<Word[]>(() => shuffle(WORDS));
+  const [flashcardDeck, setFlashcardDeck] = useState<Word[]>(() => shuffle(localizedWords));
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [flashcardsFinished, setFlashcardsFinished] = useState(false);
   const [flashcardsRemembered, setFlashcardsRemembered] = useState(0);
   const [reviewWords, setReviewWords] = useState<string[]>([]);
 
-  const [reverseDeck, setReverseDeck] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
+  const [reverseDeck, setReverseDeck] = useState<Word[]>(() => shuffle(localizedWords).slice(0, ROUND_SIZE));
   const [reverseIndex, setReverseIndex] = useState(0);
   const [reverseSelected, setReverseSelected] = useState<string | null>(null);
   const [reverseScore, setReverseScore] = useState(0);
   const [reverseFinished, setReverseFinished] = useState(false);
 
-  const [phraseDeck, setPhraseDeck] = useState<SentencePuzzle[]>(() => shuffle(SENTENCE_PUZZLES).slice(0, PHRASE_ROUND_SIZE));
+  const [phraseDeck, setPhraseDeck] = useState<SentencePuzzle[]>(() => shuffle(localizedSentencePuzzles).slice(0, PHRASE_ROUND_SIZE));
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [phraseSelected, setPhraseSelected] = useState<string | null>(null);
   const [phraseScore, setPhraseScore] = useState(0);
   const [phraseFinished, setPhraseFinished] = useState(false);
 
-  const [matchingWords, setMatchingWords] = useState<Word[]>(() => shuffle(WORDS).slice(0, MATCH_SIZE));
+  const [matchingWords, setMatchingWords] = useState<Word[]>(() => shuffle(localizedWords).slice(0, MATCH_SIZE));
   const [matchingArabicOrder, setMatchingArabicOrder] = useState<string[]>(() => shuffle(matchingWords).map((word) => word.arabic));
   const [matchingTranslationOrder, setMatchingTranslationOrder] = useState<string[]>(() => shuffle(matchingWords).map((word) => word.translation));
   const [selectedArabic, setSelectedArabic] = useState<string | null>(null);
@@ -98,7 +107,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const currentWord = roundWords[currentIndex];
   const options = useMemo(() => {
     if (!currentWord) return [];
-    const distractors = shuffle(WORDS.filter((word) => word.translation !== currentWord.translation)).slice(0, 3);
+    const distractors = shuffle(localizedWords.filter((word) => word.translation !== currentWord.translation)).slice(0, 3);
     return shuffle([currentWord, ...distractors]);
   }, [currentWord]);
 
@@ -106,7 +115,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const currentReverseWord = reverseDeck[reverseIndex];
   const reverseOptions = useMemo(() => {
     if (!currentReverseWord) return [];
-    const distractors = shuffle(WORDS.filter((word) => word.arabic !== currentReverseWord.arabic)).slice(0, 3);
+    const distractors = shuffle(localizedWords.filter((word) => word.arabic !== currentReverseWord.arabic)).slice(0, 3);
     return shuffle([currentReverseWord, ...distractors]);
   }, [currentReverseWord]);
   const currentPhrase = phraseDeck[phraseIndex];
@@ -122,7 +131,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     return shuffle([...new Set([currentPhrase.translation, ...distractors])]);
   }, [currentPhrase]);
   const matchingComplete = matchedWords.length === matchingWords.length;
-  const currentSentence = SENTENCE_PUZZLES[sentenceIndex % SENTENCE_PUZZLES.length];
+  const currentSentence = localizedSentencePuzzles[sentenceIndex % localizedSentencePuzzles.length];
   const sentenceBlocks = useMemo(() => {
     const blocks = currentSentence.tokens.map((text, id) => ({ id, text }));
     const mixed = shuffle(blocks);
@@ -148,7 +157,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const restartReverse = () => {
-    setReverseDeck(shuffle(WORDS).slice(0, ROUND_SIZE));
+    setReverseDeck(shuffle(localizedWords).slice(0, ROUND_SIZE));
     setReverseIndex(0);
     setReverseSelected(null);
     setReverseScore(0);
@@ -171,7 +180,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const restartPhrases = () => {
-    setPhraseDeck(shuffle(SENTENCE_PUZZLES).slice(0, PHRASE_ROUND_SIZE));
+    setPhraseDeck(shuffle(localizedSentencePuzzles).slice(0, PHRASE_ROUND_SIZE));
     setPhraseIndex(0);
     setPhraseSelected(null);
     setPhraseScore(0);
@@ -206,7 +215,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const restartQuiz = () => {
-    setRoundWords(shuffle(WORDS).slice(0, ROUND_SIZE));
+    setRoundWords(shuffle(localizedWords).slice(0, ROUND_SIZE));
     setCurrentIndex(0);
     setSelectedAnswer(null);
     setScore(0);
@@ -214,7 +223,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const beginAllFlashcards = () => {
-    setFlashcardDeck(shuffle(WORDS));
+    setFlashcardDeck(shuffle(localizedWords));
     setFlashcardIndex(0);
     setFlashcardRevealed(false);
     setFlashcardsFinished(false);
@@ -223,7 +232,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const beginDifficultFlashcards = () => {
-    const difficultWords = WORDS.filter((word) => reviewWords.includes(word.arabic));
+    const difficultWords = localizedWords.filter((word) => reviewWords.includes(word.arabic));
     if (difficultWords.length === 0) return;
     setFlashcardDeck(shuffle(difficultWords));
     setFlashcardIndex(0);
@@ -251,7 +260,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const restartMatching = () => {
-    const nextWords = shuffle(WORDS).slice(0, MATCH_SIZE);
+    const nextWords = shuffle(localizedWords).slice(0, MATCH_SIZE);
     setMatchingWords(nextWords);
     setMatchingArabicOrder(shuffle(nextWords).map((word) => word.arabic));
     setMatchingTranslationOrder(shuffle(nextWords).map((word) => word.translation));
@@ -278,7 +287,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   };
 
   const nextSentence = () => {
-    setSentenceIndex((index) => (index + 1) % SENTENCE_PUZZLES.length);
+    setSentenceIndex((index) => (index + 1) % localizedSentencePuzzles.length);
     setSelectedSentenceBlocks([]);
     setSentenceSolved(false);
     setSentenceFeedback("");
@@ -513,10 +522,10 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
           <>
             <div className="word-game-topline">
               <span>{t("wordGameBuildSentence")}</span>
-              <strong>{sentenceIndex + 1} / {SENTENCE_PUZZLES.length}</strong>
+              <strong>{sentenceIndex + 1} / {localizedSentencePuzzles.length}</strong>
             </div>
-            <div className="word-game-progress" role="progressbar" aria-label={t("wordGameSentenceProgress")} aria-valuemin={0} aria-valuemax={SENTENCE_PUZZLES.length} aria-valuenow={sentenceIndex + (sentenceSolved ? 1 : 0)}>
-              <span style={{ width: (((sentenceIndex + (sentenceSolved ? 1 : 0)) / SENTENCE_PUZZLES.length) * 100) + "%" }} />
+            <div className="word-game-progress" role="progressbar" aria-label={t("wordGameSentenceProgress")} aria-valuemin={0} aria-valuemax={localizedSentencePuzzles.length} aria-valuenow={sentenceIndex + (sentenceSolved ? 1 : 0)}>
+              <span style={{ width: (((sentenceIndex + (sentenceSolved ? 1 : 0)) / localizedSentencePuzzles.length) * 100) + "%" }} />
             </div>
             <div className="word-game-builder-prompt">
               <span>{t("wordGameSentenceHint")}</span>
