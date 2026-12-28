@@ -101,8 +101,10 @@ describe("English Arabic-learning content", () => {
 
     const lesson = localizeLessonContent(source, "en");
     expectEnglishLesson(lesson);
-    expect(lesson.questions[0].options).toContain("bread");
-    expect(lesson.questions[1].options).toContain("school");
+    const translatedReadings = new Set(WORDS.map((word) => getEnglishWord(word.arabic)?.transliteration));
+    const translatedMeanings = new Set(WORDS.map((word) => getEnglishWord(word.arabic)?.translation));
+    expect(lesson.questions[0].options.every((option) => translatedReadings.has(option))).toBe(true);
+    expect(lesson.questions[1].options.every((option) => translatedMeanings.has(option))).toBe(true);
     expect(lesson.studyCards?.[0].arabic).toBe(first.arabic);
     expect(lesson.studyCards?.[0].translation).toBe("book");
   });
@@ -152,7 +154,7 @@ describe("English Arabic-learning content", () => {
 
     const lesson = localizeLessonContent(source, "en");
     expectEnglishLesson(lesson);
-    expect(lesson.studyCards?.map((card) => card.arabic)).toEqual(source.studyCards.map((card) => card.arabic));
+    expect(lesson.studyCards?.map((card) => card.arabic)).toEqual(source.studyCards?.map((card) => card.arabic));
     expect(lesson.questions[1].stimulus).toBe("Peace be upon you");
     expect(lesson.questions[1].optionsLang).toBe("ar");
   });
