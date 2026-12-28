@@ -1737,6 +1737,13 @@ export default function App() {
     setTypedAnswer("");
   };
 
+  // Automatically continue after the learner has had a moment to see the answer feedback.
+  useEffect(() => {
+    if (selectedAnswer === null || !selectedLesson || lessonFinished) return;
+    const timeoutId = window.setTimeout(() => nextQuestion(), 900);
+    return () => window.clearTimeout(timeoutId);
+  }, [selectedAnswer, questionIndex, selectedLesson?.id, lessonFinished]);
+
   const startExam = () => {
     if (firstStageCompletedCount < lessons.length) return;
     savedMemoryAssessmentRef.current = null;
