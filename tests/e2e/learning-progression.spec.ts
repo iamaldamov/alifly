@@ -44,6 +44,25 @@ test("English learning map and stage picker use the selected language", async ({
   await expect(page.getByText(/To unlock the next lesson, score at least 80% correct/)).toBeVisible();
 });
 
+test("English word game controls use translated labels", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+  });
+
+  await page.goto("./arabic/");
+  await page.getByRole("button", { name: "Practice" }).first().click();
+  await page.getByRole("button", { name: "Open game practice · 6 activities" }).click();
+  await expect(page.getByRole("heading", { name: "Word by word" })).toBeVisible();
+  const modes = page.getByRole("group", { name: "Exercise format" });
+  await expect(modes.getByRole("button", { name: "Quick quiz" })).toBeVisible();
+  await expect(modes.getByRole("button", { name: "Reverse quiz" })).toBeVisible();
+  await expect(modes.getByRole("button", { name: "Flashcards" })).toBeVisible();
+  await expect(modes.getByRole("button", { name: "Find the pairs" })).toBeVisible();
+  await expect(modes.getByRole("button", { name: "Build a phrase" })).toBeVisible();
+  await expect(modes.getByRole("button", { name: "Understand a phrase" })).toBeVisible();
+});
+
 test("stage two remains locked until the first-stage exam is passed or placement starts later", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("alifly-auth-prompt-dismissed", "1");
