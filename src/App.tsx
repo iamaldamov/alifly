@@ -2623,11 +2623,11 @@ export default function App() {
                           : t("passRequirement").replace("{required}", String(currentLessonRequiredCorrect)).replace("{total}", String(selectedLesson.questions.length))}
                     </p>
                     {reviewMode ? (
-                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }>{t("backToLessonList")}</button>
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>{t("backToLessonList")}</button>
                     ) : currentLessonPassed ? (
                       <button className="primary-button modal-button" onClick={continueLearningJourney}>{continueJourneyLabel}</button>
                     ) : (
-                      <button className="primary-button modal-button" onClick={retryLessonPractice>{t("retryTasks")}</button>
+                      <button className="primary-button modal-button" onClick={retryLessonPractice}>{t("retryTasks")}</button>
                     )}
                   </>
                 )}
