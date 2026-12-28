@@ -919,7 +919,8 @@ body {
   display: grid;
   gap: 13px;
   margin: 0;
-  padding: 0 0 0 27px;
+  padding-inline-start: 27px;
+  padding-inline-end: 0;
   list-style: none;
 }
 .learning-map-route::before {
