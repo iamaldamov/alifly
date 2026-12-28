@@ -5,6 +5,7 @@ import App from "./App";
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
 import { AuthProvider } from "./auth/AuthContext";
+import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./styles.css";
 import "./loading-experience.css";
 import "./forest-glass.css";
@@ -19,28 +20,31 @@ import "./homepage-redesign.css";
 import "./workspace-light-theme.css";
 import "./auth-welcome.css";
 import "./readability-and-practice.css";
+import "./i18n/language-switcher.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AuthProvider>
-        <>
-          <Routes>
-            <Route path="/" element={<PortalHome />} />
-            <Route path="/arabic" element={<App />} />
-            <Route path="/arabic/*" element={<App />} />
-            <Route path="/names" element={<NamesPortal />} />
-            <Route path="/names/*" element={<NamesPortal />} />
-            <Route path="/lessons" element={<App />} />
-            <Route path="/lessons/*" element={<App />} />
-            <Route path="/login" element={<App />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          <MotionEnhancements />
-        </>
-      </AuthProvider>
-    </BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <AuthProvider>
+          <>
+            <Routes>
+              <Route path="/" element={<PortalHome />} />
+              <Route path="/arabic" element={<App />} />
+              <Route path="/arabic/*" element={<App />} />
+              <Route path="/names" element={<NamesPortal />} />
+              <Route path="/names/*" element={<NamesPortal />} />
+              <Route path="/lessons" element={<App />} />
+              <Route path="/lessons/*" element={<App />} />
+              <Route path="/login" element={<App />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <MotionEnhancements />
+          </>
+        </AuthProvider>
+      </BrowserRouter>
+    </LanguageProvider>
   </React.StrictMode>
 );
 
