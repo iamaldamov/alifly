@@ -75,3 +75,120 @@ test("stage two remains locked until the first-stage exam is passed or placement
   await expect(secondStage).toBeDisabled();
   await expect(secondStage).toContainText("Сначала заверши предыдущий этап");
 });
+
+
+test("English short-vowel lesson translates the generated practice questions", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+    localStorage.setItem("alifly-starting-level:guest", "2");
+    localStorage.setItem("alifly-learning-level:guest", "2");
+  });
+
+  await page.goto("./arabic/lessons/");
+  await page.locator(".workspace-learning-stage").nth(1).click();
+  await page.locator(".lesson-pick").first().click();
+
+  await expect(page.getByRole("heading", { name: "Fatḥa: the short /a/ sound" })).toBeVisible();
+  await expect(page.locator(".letter-flashcard-name")).toHaveText("ba");
+  await expect(page.locator(".letter-flashcard-note")).not.toContainText(/[А-Яа-яЁё]/);
+
+  await page.locator(".study-start").click();
+  const question = page.locator(".question-block");
+  await expect(question.locator("h3")).not.toContainText(/[А-Яа-яЁё]/);
+  await expect(question.locator(".answer-option")).toHaveCount(3);
+  await expect(question).not.toContainText(/[А-Яа-яЁё]/);
+});
+
+test("English advanced reading lesson translates letters, questions and answers", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+    localStorage.setItem("alifly-starting-level:guest", "2");
+    localStorage.setItem("alifly-learning-level:guest", "2");
+    localStorage.setItem("alifly-completed-lessons", JSON.stringify([6, 7, 8]));
+  });
+
+  await page.goto("./arabic/lessons/");
+  await page.locator(".workspace-learning-stage").nth(1).click();
+  await page.locator(".lesson-pick").nth(3).click();
+
+  await expect(page.getByRole("heading", { name: "Joining letters: your first word" })).toBeVisible();
+  await expect(page.locator(".letter-flashcard-name")).toContainText("kataba");
+  await expect(page.locator(".letter-flashcard-note")).not.toContainText(/[А-Яа-яЁё]/);
+
+  await page.locator(".study-start").click();
+  const question = page.locator(".question-block");
+  await expect(question.locator("h3")).not.toContainText(/[А-Яа-яЁё]/);
+  await expect(question).not.toContainText(/[А-Яа-яЁё]/);
+});
+
+test("English vocabulary lessons translate cards and generated answer options", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+    localStorage.setItem("alifly-starting-level:guest", "3");
+    localStorage.setItem("alifly-learning-level:guest", "3");
+  });
+
+  await page.goto("./arabic/lessons/");
+  await page.locator(".workspace-learning-stage").nth(2).click();
+  await page.locator(".lesson-pick").first().click();
+
+  await expect(page.getByRole("heading", { name: "Book, pen, water and bread" })).toBeVisible();
+  const flashcard = page.locator(".study-phrase-card-single");
+  await flashcard.getByRole("button", { name: "Show answer" }).click();
+  await expect(flashcard).toContainText("kitāb");
+  await expect(flashcard).toContainText("book");
+  await expect(flashcard).not.toContainText(/[А-Яа-яЁё]/);
+
+  await page.locator(".study-start").click();
+  const question = page.locator(".question-block");
+  await expect(question.locator("h3")).not.toContainText(/[А-Яа-яЁё]/);
+  await expect(question).not.toContainText(/[А-Яа-яЁё]/);
+});
+
+test("English greeting dialogue keeps Arabic and translates the meaning", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+    localStorage.setItem("alifly-starting-level:guest", "4");
+    localStorage.setItem("alifly-learning-level:guest", "4");
+  });
+
+  await page.goto("./arabic/lessons/");
+  await page.locator(".workspace-learning-stage").nth(3).click();
+  await page.locator(".lesson-pick").first().click();
+
+  await expect(page.getByRole("heading", { name: "Greetings and replies" })).toBeVisible();
+  const flashcard = page.locator(".study-phrase-card-single");
+  await expect(flashcard.locator(".study-phrase-arabic")).toContainText("السَّلَامُ عَلَيْكُمْ");
+  await flashcard.getByRole("button", { name: "Show answer" }).click();
+  await expect(flashcard).toContainText("Peace be upon you");
+  await expect(flashcard).not.toContainText(/[А-Яа-яЁё]/);
+
+  await page.locator(".study-start").click();
+  const question = page.locator(".question-block");
+  await expect(question.locator("h3")).not.toContainText(/[А-Яа-яЁё]/);
+  await expect(question).not.toContainText(/[А-Яа-яЁё]/);
+});
+
+test("English alphabet exam uses English questions and letter names", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+    localStorage.setItem("alifly-starting-level:guest", "1");
+    localStorage.setItem("alifly-learning-level:guest", "1");
+    localStorage.setItem("alifly-completed-lessons", JSON.stringify([20, 21, 22, 23, 24, 25, 26, 27, 28]));
+  });
+
+  await page.goto("./arabic/lessons/");
+  await page.locator(".workspace-learning-stage").first().click();
+  await expect(page.getByRole("button", { name: /Alphabet exam/ })).toBeEnabled();
+  await page.getByRole("button", { name: /Alphabet exam/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Final alphabet exam" })).toBeVisible();
+  const question = page.locator(".question-block");
+  await expect(question.locator("h3")).toHaveText("Choose the correct letter name.");
+  await expect(question).not.toContainText(/[А-Яа-яЁё]/);
+});
