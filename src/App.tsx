@@ -2268,7 +2268,7 @@ export default function App() {
             <p>{t("progressDescription")}</p>
           </section>
           <section className="workspace-progress-panel">
-            <div className="workspace-progress-title"><div><span className="panel-kicker">ТЕКУЩИЙ МАРШРУТ</span><h2>{activeRouteDisplayTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
+            <div className="workspace-progress-title"><div><span className="panel-kicker">{t("currentRoute")}</span><h2>{activeRouteDisplayTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
             <p>{activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonsCompleted")}</p>
             <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
           </section>
@@ -2335,18 +2335,18 @@ export default function App() {
                 {selectedStageUnlocked && selectedStageLessons.length > 0 && (
                   <div className="learning-stage-summary">
                     <div className="learning-stage-summary-top">
-                      <span>ПРОГРЕСС ЭТАПА</span>
+                      <span>{t("stageProgressLabel")}</span>
                       <strong>{selectedStageCompletedCount} / {selectedStageLessons.length}</strong>
                     </div>
-                    <div className="learning-stage-summary-track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
+                    <div className="learning-stage-summary-track" role="progressbar" aria-label={t("stageProgressLabel")} aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
                       <span style={{ width: selectedStageProgress + "%" }} />
                     </div>
-                    <p>Чтобы открыть следующий урок, набери не менее {LESSON_PASS_PERCENT}% правильных ответов.</p>
+                    <p>{t("passThresholdHint").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                   </div>
                 )}
                 {selectedStage.id === 2 && stageTwoUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Сначала три краткие огласовки, затем чтение и знаки. Каждый следующий урок открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage2PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageTwoLessons.map((lesson) => {
                       const isOpen = lesson.id === 6 || completedLessonIds.includes(lesson.id - 1);
                       const isCompleted = completedLessonIds.includes(lesson.id);
@@ -2354,15 +2354,15 @@ export default function App() {
                         <button key={lesson.id} className={isCompleted ? "lesson-pick lesson-pick-done" : "lesson-pick"} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lesson.id - 5).padStart(2, "0")}</span>
                           <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} примеров · {lesson.questions.length} заданий</small></span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве, а после входа — в твоём аккаунте.</p>
+                    <p className="local-progress-note">{t("deviceProgressNote")}</p>
                   </div>
                 ) : selectedStage.id === 3 && stageThreeUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи материал, выполни задания и набери минимум {LESSON_PASS_PERCENT}% для открытия следующего урока.</p>
+                    <p className="modal-note">{t("stage3PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageThreeLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageThreeLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2374,15 +2374,15 @@ export default function App() {
                             <strong>{lesson.title}</strong>
                             <small>{lesson.studyCards?.length ?? 0} карточек · {lesson.questions.length} заданий</small>
                           </span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Следующий урок откроется после завершения предыдущего. Прогресс сохраняется на устройстве и в аккаунте.</p>
+                    <p className="local-progress-note">{t("stage3ProgressNote")}</p>
                   </div>
                 ) : selectedStage.id === 4 && stageFourUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие. Двигайся по порядку — каждый урок нужно сдать минимум на {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage4PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageFourLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageFourLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2394,15 +2394,15 @@ export default function App() {
                             <strong>{lesson.title}</strong>
                             <small>{lesson.studyCards?.length ?? 0} фраз · {lesson.questions.length} заданий</small>
                           </span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве и в аккаунте. Расширенная грамматика будет добавлена отдельным блоком.</p>
+                    <p className="local-progress-note">{t("stage4ProgressNote")}</p>
                   </div>
 ) : selectedStage.id === 1 ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Каждый следующий открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage1PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {lessons.map((lesson) => {
                       const lessonPosition = lessons.findIndex((item) => item.id === lesson.id);
                       const previousLesson = lessonPosition > 0 ? lessons[lessonPosition - 1] : undefined;
@@ -2412,19 +2412,19 @@ export default function App() {
                         <button key={lesson.id} className={`lesson-pick ${isCompleted ? "lesson-pick-done" : ""}`} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lessonPosition + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} букв · {buildLessonQuestions(lesson).length} заданий</small></span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
                     <button className={`exam-pick ${examPassed ? "exam-pick-passed" : ""}`} type="button" onClick={startExam} disabled={firstStageCompletedCount < lessons.length}>
                       <span className="exam-pick-mark">{examPassed ? "✓" : "10"}</span>
-                      <span className="lesson-pick-text"><strong>Итоговый экзамен</strong><small>{examPassed ? "Экзамен успешно сдан" : "10 вопросов · нужно 8 правильных"}</small></span>
-                      <span className="lesson-pick-state">{examPassed ? "Пройден" : firstStageCompletedCount === lessons.length ? "Начать →" : `Сначала ${lessons.length} уроков`}</span>
+                      <span className="lesson-pick-text"><strong>{t("examTitle")}</strong><small>{examPassed ? t("examPassedLabel") : t("examRequirement")}</small></span>
+                      <span className="lesson-pick-state">{examPassed ? t("lessonCompletedLabel") : firstStageCompletedCount === lessons.length ? t("lessonStartLabel") : t("lessonLockedLabel").replace("{count}", String(lessons.length))}</span>
                     </button>
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве, а после входа — в твоём аккаунте.</p>
+                    <p className="local-progress-note">{t("deviceProgressNote")}</p>
                   </div>
                 ) : (
-                  <p className="locked-message">🔒 Этот этап пока закрыт. Сначала пройди предыдущие уроки.</p>
+                  <p className="locked-message">{t("stageLockedMessage")}</p>
                 )}
               </>
             ) : lessonPhase === "study" && !examMode && !reviewMode ? (
@@ -2590,14 +2590,14 @@ export default function App() {
                   <>
                     <div className="result-symbol">{correctAnswers >= 8 ? "✓" : "↻"}</div>
                     <span className="section-label">ИТОГОВЫЙ ЭКЗАМЕН</span>
-                    <h2 id="stage-modal-title">{correctAnswers >= 8 ? "Этап пройден!" : "Попробуй ещё раз"}</h2>
-                    <p>Твой результат: {correctAnswers} из 10 правильных ответов.</p>
+                    <h2 id="stage-modal-title">{correctAnswers >= 8 ? t("examPassedTitle") : t("examRetryTitle")}</h2>
+                    <p>{t("examResult").replace("{correct}", String(correctAnswers))}</p>
                     <div className="result-score">{correctAnswers}/10</div>
-                    <p>{correctAnswers >= 8 ? "Ма ша Аллах! Ты открыл следующий этап — «Огласовки и чтение»." : "Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Повтори уроки и возвращайся."}</p>
+                    <p>{correctAnswers >= 8 ? t("examPassedDescription") : t("examRetryDescription")}</p>
                     {correctAnswers >= 8 ? (
-                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setExamMode(false); setSelectedStage(stages[1]); }}>Открыть этап 2 →</button>
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setExamMode(false); setSelectedStage(stages[1]); }}>{t("openStageTwo")}</button>
                     ) : (
-                      <button className="primary-button modal-button" onClick={startExam}>Пересдать экзамен</button>
+                      <button className="primary-button modal-button" onClick={startExam}>{t("retakeExam")}</button>
                     )}
                   </>
                 ) : (
