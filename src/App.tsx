@@ -2324,7 +2324,7 @@ export default function App() {
                   </div>
 ) : selectedStage.id === 1 ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Каждый следующий открывается после результата не ниже 80%.</p>
+                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Каждый следующий открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
                     {lessons.map((lesson) => {
                       const lessonPosition = lessons.findIndex((item) => item.id === lesson.id);
                       const previousLesson = lessonPosition > 0 ? lessons[lessonPosition - 1] : undefined;
