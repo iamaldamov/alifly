@@ -2524,14 +2524,34 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                <div className="result-symbol">✦</div>
-                <span className="section-label">{reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : "УРОК ЗАВЕРШЁН"}</span>
-                <h2 id="stage-modal-title">{reviewMode ? "Повторение завершено!" : "Отличная работа!"}</h2>
-                <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
-                <div className="result-score">{correctAnswers}/{selectedLesson.questions.length}</div>
-                <p>{correctAnswers === selectedLesson.questions.length ? "Прекрасно! Все ответы верные." : reviewMode ? "Правильные ответы вернутся через более длинный интервал, а ошибки появятся раньше." : "Хорошее начало. Возвращайся к материалу по расписанию — так он лучше закрепится."}</p>
-                <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
-                </>
+                    <div className={"result-symbol" + (!reviewMode && !currentLessonPassed ? " result-symbol-retry" : "")}>
+                      {reviewMode ? "↻" : currentLessonPassed ? "✓" : "↻"}
+                    </div>
+                    <span className="section-label">
+                      {reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : currentLessonPassed ? "КОНТРОЛЬНАЯ ПРОЙДЕНА" : "НУЖНО ЕЩЁ НЕМНОГО ПРАКТИКИ"}
+                    </span>
+                    <h2 id="stage-modal-title">
+                      {reviewMode ? "Повторение завершено!" : currentLessonPassed ? "Урок пройден!" : "Пока не хватает баллов"}
+                    </h2>
+                    <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
+                    <div className={"result-score" + (!reviewMode && !currentLessonPassed ? " result-score-retry" : "")}>
+                      {correctAnswers}/{selectedLesson.questions.length}
+                    </div>
+                    <p>
+                      {reviewMode
+                        ? "Ответы сохранены. Сложные вопросы появятся в повторении по расписанию."
+                        : currentLessonPassed
+                          ? "Отличная работа! Следующий урок теперь открыт. Продолжай путь шаг за шагом."
+                          : `Для зачёта нужно не менее ${currentLessonRequiredCorrect} правильных ответов из ${selectedLesson.questions.length}. Попробуй ещё раз — карточки изучать заново не нужно.`}
+                    </p>
+                    {reviewMode ? (
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
+                    ) : currentLessonPassed ? (
+                      <button className="primary-button modal-button" onClick={continueLearningJourney}>{continueJourneyLabel}</button>
+                    ) : (
+                      <button className="primary-button modal-button" onClick={retryLessonPractice}>Повторить задания</button>
+                    )}
+                  </>
                 )}
               </div>
             ) : currentQuestion ? (
