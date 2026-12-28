@@ -2410,6 +2410,7 @@ export default function App() {
         <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
         <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
         <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
+        <a className="mobile-directions-link" href={import.meta.env.BASE_URL}><span><WorkspaceNavIcon name="compass" /></span>{t("allDirections")}</a>
       </nav>
 
       {selectedStage && (
