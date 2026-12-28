@@ -1,3 +1,4 @@
+import { WORDS as SOURCE_WORDS } from "../data/arabic-vocabulary";
 import type { Language } from "./language";
 
 type LessonLetter = { character: string; name: string; note?: string };
@@ -298,14 +299,14 @@ export function getEnglishWord(arabic: string) {
 function localizeVocabularyQuestions(lesson: LocalizableLesson): LessonQuestion[] {
   const cards = lesson.studyCards ?? [];
   const cardByArabic = new Map(cards.map((card) => [card.arabic, card]));
-  const transliterationMap = new Map(cards.map((card) => {
-    const english = ENGLISH_WORDS[card.arabic];
-    return [card.transliteration, english?.transliteration ?? card.transliteration] as const;
-  }));
-  const translationMap = new Map(cards.map((card) => {
-    const english = ENGLISH_WORDS[card.arabic];
-    return [card.translation, english?.translation ?? card.translation] as const;
-  }));
+  const transliterationMap = new Map(SOURCE_WORDS.map((word) => [
+    word.transliteration,
+    ENGLISH_WORDS[word.arabic]?.transliteration ?? word.transliteration,
+  ]));
+  const translationMap = new Map(SOURCE_WORDS.map((word) => [
+    word.translation,
+    ENGLISH_WORDS[word.arabic]?.translation ?? word.translation,
+  ]));
   return lesson.questions.map((question) => {
     const card = question.stimulus ? cardByArabic.get(question.stimulus) : undefined;
     if (question.prompt === "Как читается это слово?") {
@@ -319,6 +320,7 @@ function localizeVocabularyQuestions(lesson: LocalizableLesson): LessonQuestion[
           ? card.arabic + " is pronounced " + englishTransliteration + "."
           : question.explanation,
         optionsLang: "en",
+        optionsDir: "ltr",
       };
     }
     return {
@@ -330,6 +332,7 @@ function localizeVocabularyQuestions(lesson: LocalizableLesson): LessonQuestion[
         ? card.arabic + " means “" + (ENGLISH_WORDS[card.arabic]?.translation ?? card.translation) + "”."
         : question.explanation,
       optionsLang: "en",
+      optionsDir: "ltr",
     };
   });
 }
