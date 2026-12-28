@@ -2558,11 +2558,6 @@ export default function App() {
                     )}
                   </form>
                 )}
-                {selectedAnswer !== null && (
-                  <button className="primary-button modal-button" onClick={nextQuestion}>
-                    {questionIndex === selectedLesson.questions.length - 1 ? "Завершить урок" : "Следующий вопрос →"}
-                  </button>
-                )}
               </>
             ) : null}
           </section>
