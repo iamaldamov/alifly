@@ -120,20 +120,13 @@ export default function LearningMap({
                   </span>
                   <strong>{stage.title}</strong>
                   <span className="learning-map-stage-description">{stage.description}</span>
-                  <span
-                    className="learning-map-stage-track"
-                    role="progressbar"
-                    aria-label={`Прогресс этапа ${stage.id}`}
-                    aria-valuemin={0}
-                    aria-valuemax={stage.lessons}
-                    aria-valuenow={stage.completedLessons}
-                  >
+                  <span className="learning-map-stage-track" aria-hidden="true">
                     <span style={{ width: stagePercent + "%" }} />
                   </span>
                   <em>{stateLabel}</em>
                 </span>
                 <span className="learning-map-stage-symbol" aria-hidden="true">
-                  {stage.passed ? "✓" : stage.unlocked ? stage.icon : "⌑"}
+                  {stage.passed ? "✓" : stage.unlocked ? (stage.id === 2 ? "بَ" : stage.icon) : "⌑"}
                 </span>
               </button>
             </li>
