@@ -56,7 +56,7 @@ test("English first-time sign-in and level selection stay localised", async ({ p
     localStorage.removeItem("alifly-auth-prompt-dismissed");
   });
 
-  await page.goto("./arabic/");
+  await page.goto("./login");
   await expect(page.getByRole("heading", { name: "Discover Arabic." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue without an account" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with email" })).toBeVisible();
