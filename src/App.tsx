@@ -26,6 +26,8 @@ import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 import { migrateLegacyPair } from "./lib/progress-migration";
 import LoadingExperience from "./LoadingExperience";
+import LanguageSwitcher from "./i18n/LanguageSwitcher";
+import { useLanguage } from "./i18n/LanguageProvider";
 
 const WordGame = lazy(() => import("./WordGame"));
 
@@ -1057,9 +1059,19 @@ function WorkspaceNavIcon({ name }: { name: WorkspaceNavIconName }) {
 }
 
 export default function App() {
+  const { language, t } = useLanguage();
   const { user, isLoading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const localizedStages = stages.map((stage): Stage => {
+    switch (stage.id) {
+      case 1: return { ...stage, title: t("stage1Title"), description: t("stage1Description") };
+      case 2: return { ...stage, title: t("stage2Title"), description: t("stage2Description") };
+      case 3: return { ...stage, title: t("stage3Title"), description: t("stage3Description") };
+      case 4: return { ...stage, title: t("stage4Title"), description: t("stage4Description") };
+      default: return stage;
+    }
+  });
   const routeHandled = useRef<string | null>(null);
   const [isTopbarHidden, setIsTopbarHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -1968,6 +1980,11 @@ export default function App() {
       : stageTwoUnlocked
         ? { title: "огласовок", stageTitle: "Огласовки и чтение", lessons: stageTwoLessons }
         : { title: "алфавита", stageTitle: "Арабский алфавит", lessons };
+  const activeRouteStageId = stageFourUnlocked ? 4 : stageThreeUnlocked ? 3 : stageTwoUnlocked ? 2 : 1;
+  const activeRouteDisplayTitle = localizedStages.find((stage) => stage.id === activeRouteStageId)?.title ?? activeRoute.stageTitle;
+  const selectedStageDisplay = selectedStage
+    ? localizedStages.find((stage) => stage.id === selectedStage.id) ?? selectedStage
+    : null;
   const activeRouteCompletedCount = activeRoute.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const activeRoutePercent = Math.round((activeRouteCompletedCount / activeRoute.lessons.length) * 100);
   const lessonsByStage: Record<number, Lesson[]> = {
@@ -1997,33 +2014,33 @@ export default function App() {
   const isLastLessonInStage = currentStageLessonIndex >= 0
     && currentStageLessonIndex === selectedStageLessons.length - 1;
   const continueJourneyLabel = !isLastLessonInStage
-    ? "Следующий урок →"
+    ? t("nextLesson")
     : selectedStage?.id === 1
-      ? "Перейти к итоговой проверке →"
+      ? t("takeExam")
       : selectedStage?.id === 4
-        ? "Завершить обучение"
-        : "Открыть следующий этап →";
+        ? t("finishLearning")
+        : t("openNextStage");
   const learningMapStages: LearningMapStage[] = [
     {
-      ...stages[0],
+      ...localizedStages[0],
       completedLessons: firstStageCompletedCount,
       unlocked: true,
       passed: examPassed,
     },
     {
-      ...stages[1],
+      ...localizedStages[1],
       completedLessons: stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageTwoUnlocked,
       passed: stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
     },
     {
-      ...stages[2],
+      ...localizedStages[2],
       completedLessons: stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageThreeUnlocked,
       passed: stageThreeLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
     },
     {
-      ...stages[3],
+      ...localizedStages[3],
       completedLessons: stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
       unlocked: stageFourUnlocked,
       passed: stageFourLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
@@ -2034,36 +2051,36 @@ export default function App() {
     {
       id: "first-lesson",
       icon: "✦",
-      title: "Первый шаг",
-      description: "Завершён первый урок",
+      title: t("firstStepTitle"),
+      description: t("firstStepDescription"),
       unlocked: completedLessonIds.length > 0,
     },
     {
       id: "alphabet",
       icon: "ا",
-      title: "Алфавит освоен",
-      description: "Сдан экзамен по буквам",
+      title: t("alphabetTitle"),
+      description: t("alphabetDescription"),
       unlocked: examPassed,
     },
     {
       id: "reading",
       icon: "َ",
-      title: "Первое чтение",
-      description: "Завершён этап чтения",
+      title: t("readingTitle"),
+      description: t("readingDescription"),
       unlocked: learningMapStages[1].passed,
     },
     {
       id: "vocabulary",
       icon: "ك",
-      title: "Первые слова",
-      description: "Завершён этап слов и фраз",
+      title: t("wordsTitle"),
+      description: t("wordsDescription"),
       unlocked: learningMapStages[2].passed,
     },
     {
       id: "dialogues",
       icon: "م",
-      title: "Первый диалог",
-      description: "Завершён этап диалогов",
+      title: t("dialogueTitle"),
+      description: t("dialogueDescription"),
       unlocked: learningMapStages[3].passed,
     },
   ];
@@ -2074,29 +2091,30 @@ export default function App() {
 
   return (
     <main className="app app-workspace">
-      <aside className="app-sidebar" aria-label="Основная навигация">
-        <a className="sidebar-brand" href={import.meta.env.BASE_URL} aria-label="ALIFLY — главная">
+      <aside className="app-sidebar" aria-label={t("mainNavigation")}>
+        <a className="sidebar-brand" href={import.meta.env.BASE_URL} aria-label={`ALIFLY — ${t("home")}`}>
           <span className="sidebar-brand-mark">ا</span>
           <span>ALIFLY</span>
         </a>
-        <span className="sidebar-caption">АРАБСКИЙ С НУЛЯ</span>
+        <span className="sidebar-caption">{t("arabicFromZero")}</span>
         <div className="sidebar-divider" />
-        <nav className="sidebar-nav">
-          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
-          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
-          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
+        <nav className="sidebar-nav" aria-label={t("mainNavigation")}>
+          <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
+          <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
+          <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
         </nav>
         <div className="sidebar-divider sidebar-divider-lower" />
-        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>О проекте</button>
-        <div className="sidebar-project-note"><strong>Открытый проект</strong><span>Бесплатно. Без рекламы.</span></div>
+        <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>{t("about")}</button>
+        <div className="sidebar-project-note"><strong>{t("openProject")}</strong><span>{t("freeNoAds")}</span></div>
       </aside>
 
       <div className="app-main">
         <header className={`workspace-topbar${isTopbarHidden ? " is-scroll-hidden" : ""}`}>
-          <span className="workspace-current-title">{{ home: "Главная", learning: "Уроки", practice: "Тренировка", progress: "Мои результаты", about: "О проекте" }[activeView]}</span>
+          <span className="workspace-current-title">{{ home: t("home"), learning: t("lessons"), practice: t("practice"), progress: t("results"), about: t("about") }[activeView]}</span>
           <div className="topbar-right">
-            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>← Все направления</a>
-            <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`Серия занятий: ${streak} дней`}>
+            <LanguageSwitcher />
+            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>{t("allDirections")}</a>
+            <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`${streak} ${t("streak")}`}>
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
             </span>
@@ -2104,24 +2122,26 @@ export default function App() {
           </div>
         </header>
 
+      {language === "en" && <p className="i18n-content-notice" role="note">{t("contentRussianNotice")}</p>}
+
       {showSettings && (
         <div className="alifly-settings-backdrop" onClick={() => setShowSettings(false)}>
           <section className="alifly-settings-panel" role="dialog" aria-modal="true" aria-labelledby="alifly-settings-title" onClick={(event) => event.stopPropagation()}>
-            <button className="alifly-settings-close" type="button" onClick={() => setShowSettings(false)} aria-label="Закрыть настройки">×</button>
-            <span className="section-label">ПЕРСОНАЛЬНЫЕ ПАРАМЕТРЫ</span>
-            <h2 id="alifly-settings-title">Настройки</h2>
+            <button className="alifly-settings-close" type="button" onClick={() => setShowSettings(false)} aria-label={t("closeSettings")}>×</button>
+            <span className="section-label">{t("personalSettings")}</span>
+            <h2 id="alifly-settings-title">{t("settingsTitle")}</h2>
             <div className="settings-group">
-              <h3>Мой уровень арабского</h3>
-              <p>Выбери этап, с которого тебе удобнее продолжить. Пройденные уроки сохраняются.</p>
-              <div className="settings-level-list" role="group" aria-label="Уровень арабского">
-                <button type="button" className={learningLevel === 1 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 1} onClick={() => updateLearningLevel(1)}><strong>1 · С нуля</strong><span>Начинаю с арабских букв</span></button>
-                <button type="button" className={learningLevel === 2 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 2} onClick={() => updateLearningLevel(2)}><strong>2 · Знаю буквы</strong><span>Хочу изучать огласовки</span></button>
-                <button type="button" className={learningLevel === 3 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 3} onClick={() => updateLearningLevel(3)}><strong>3 · Читаю слова</strong><span>Хочу перейти к простым фразам</span></button>
-                <button type="button" className={learningLevel === 4 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 4} onClick={() => updateLearningLevel(4)}><strong>4 · Уже умею читать</strong><span>Хочу сразу перейти к диалогам</span></button>
-                <button type="button" className="level-diagnostic-button" onClick={() => setShowLevelSettings(true)}>Пройти короткую диагностику уровня</button>
+              <h3>{t("myArabicLevel")}</h3>
+              <p>{t("settingsDescription")}</p>
+              <div className="settings-level-list" role="group" aria-label={t("myArabicLevel")}>
+                <button type="button" className={learningLevel === 1 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 1} onClick={() => updateLearningLevel(1)}><strong>{t("level1Title")}</strong><span>{t("level1Description")}</span></button>
+                <button type="button" className={learningLevel === 2 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 2} onClick={() => updateLearningLevel(2)}><strong>{t("level2Title")}</strong><span>{t("level2Description")}</span></button>
+                <button type="button" className={learningLevel === 3 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 3} onClick={() => updateLearningLevel(3)}><strong>{t("level3Title")}</strong><span>{t("level3Description")}</span></button>
+                <button type="button" className={learningLevel === 4 ? "settings-level is-active" : "settings-level"} aria-pressed={learningLevel === 4} onClick={() => updateLearningLevel(4)}><strong>{t("level4Title")}</strong><span>{t("level4Description")}</span></button>
+                <button type="button" className="level-diagnostic-button" onClick={() => setShowLevelSettings(true)}>{t("runDiagnostic")}</button>
               </div>
             </div>
-            <button className="settings-done-button" type="button" onClick={() => setShowSettings(false)}>Готово</button>
+            <button className="settings-done-button" type="button" onClick={() => setShowSettings(false)}>{t("done")}</button>
           </section>
         </div>
       )}
@@ -2137,37 +2157,37 @@ export default function App() {
       {activeView === "home" && (
         <div className="workspace-content home-screen">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">АС-САЛЯМУ АЛЕЙКУМ</span>
-            <h1>Продолжим изучать арабский?</h1>
-            <p>Небольшой шаг сегодня — уверенность завтра.</p>
+            <span className="workspace-eyebrow">{t("homeEyebrow")}</span>
+            <h1>{t("homeTitle")}</h1>
+            <p>{t("homeDescription")}</p>
           </section>
 
           <section className="continue-learning-panel">
-            <span className="panel-kicker">ПРОДОЛЖИТЬ ОБУЧЕНИЕ</span>
+            <span className="panel-kicker">{t("continueLearning")}</span>
             <div className="continue-learning-row">
               <div>
-                <h2>{activeRoute.stageTitle}</h2>
-                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? "Все уроки этого этапа пройдены"} · {activeRouteCompletedCount} из {activeRoute.lessons.length} уроков</p>
+                <h2>{activeRouteDisplayTitle}</h2>
+                <p>{activeRoute.lessons.find((lesson) => !completedLessonIds.includes(lesson.id))?.title ?? t("allLessonsDone")} · {activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonUnit")}</p>
               </div>
-              <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>Продолжить</button>
+              <button className="workspace-primary-button" type="button" onClick={openCurrentLearning}>{t("continueButton")}</button>
             </div>
-            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего этапа" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
-            <button type="button" className="workspace-text-button workspace-results-link" onClick={() => setActiveView("progress")}>Мои результаты <span aria-hidden="true">→</span></button>
+            <div className="workspace-progress-track" role="progressbar" aria-label={t("currentRoute")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+            <button type="button" className="workspace-text-button workspace-results-link" onClick={() => setActiveView("progress")}>{t("resultsLink")} <span aria-hidden="true">→</span></button>
           </section>
 
-          <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
-            <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
-            <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
-            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Игровая практика</strong><span>Шесть упражнений для слов и коротких фраз.</span></button>
+          <section className="workspace-quick-actions" aria-label={t("quickAccess")}>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>{t("flashcards")}</strong><span>{t("flashcardsDescription")}</span></button>
+            <button type="button" onClick={() => setActiveView("practice")}><strong>{t("test")}</strong><span>{t("testDescription")}</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>{t("gamePractice")}</strong><span>{t("gamePracticeDescription")}</span></button>
           </section>
 
           <section className="workspace-route-preview">
             <div className="workspace-section-heading">
-              <div><span className="workspace-eyebrow">ТВОЙ МАРШРУТ</span><h2>Путь к чтению</h2><p>Последовательные этапы обучения.</p></div>
-              <button type="button" className="workspace-text-button" onClick={() => setActiveView("learning")}>Все этапы <span aria-hidden="true">→</span></button>
+              <div><span className="workspace-eyebrow">{t("yourRoute")}</span><h2>{t("readingPath")}</h2><p>{t("sequentialStages")}</p></div>
+              <button type="button" className="workspace-text-button" onClick={() => setActiveView("learning")}>{t("allStages")} <span aria-hidden="true">→</span></button>
             </div>
             <div className="workspace-stage-preview">
-              {stages.slice(0, 3).map((stage) => (
+              {localizedStages.slice(0, 3).map((stage) => (
                 <button key={stage.id} type="button" onClick={() => { setActiveView("learning"); setSelectedStage(stage); setSelectedLesson(null); }}>
                   <strong>0{stage.id} · {stage.title}</strong>
                   <span>{stage.description}</span>
@@ -2175,40 +2195,41 @@ export default function App() {
               ))}
             </div>
           </section>
-          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>О проекте ALIFLY <span aria-hidden="true">→</span></button>
+          <button type="button" className="workspace-about-shortcut" onClick={() => setActiveView("about")}>{t("aboutAlifly")} <span aria-hidden="true">→</span></button>
         </div>
       )}
 
       {activeView === "learning" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
-            <h1>Уроки</h1>
-            <p>Открывай новые этапы по мере того, как закрепляешь знания.</p>
+            <span className="workspace-eyebrow">{t("learningEyebrow")}</span>
+            <h1>{t("learningTitle")}</h1>
+            <p>{t("learningDescription")}</p>
           </section>
           <LearningMap
+            language={language}
             stages={learningMapStages}
             currentStageId={learningMapCurrentStageId}
             achievements={learningAchievements}
             onSelectStage={(stageId) => {
-              const stage = stages.find((item) => item.id === stageId);
+              const stage = localizedStages.find((item) => item.id === stageId);
               if (!stage) return;
               setSelectedStage(stage);
               setSelectedLesson(null);
             }}
           />
-          <section className="workspace-method-card" aria-label="Советы по изучению букв">
-            <span className="workspace-eyebrow">ПОЛЕЗНОЕ</span>
+          <section className="workspace-method-card" aria-label={t("useful")}>
+            <span className="workspace-eyebrow">{t("useful")}</span>
             <div className="alphabet-tips">
               <button className="alphabet-tips-toggle" type="button" aria-expanded={showAlphabetTips} onClick={() => setShowAlphabetTips((value) => !value)}>
-                <span>Как запоминать арабские буквы</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
+                <span>{t("letterTipsTitle")}</span><span aria-hidden="true">{showAlphabetTips ? "−" : "+"}</span>
               </button>
               {showAlphabetTips && (
                 <div className="alphabet-tips-content">
-                  <p><strong>1. Записывай.</strong> Пиши букву крупно, рядом — её название и произношение.</p>
-                  <p><strong>2. Произноси.</strong> Назови букву вслух и повтори несколько раз.</p>
-                  <p><strong>3. Тренируй руку.</strong> Напиши каждую букву пять раз, сверяясь с образцом.</p>
-                  <p><strong>4. Повторяй постепенно.</strong> Изучай по 2–4 буквы, делай перерыв и возвращайся к ним позже.</p>
+                  <p><strong>1. {t("tipWrite")}</strong> {t("tipWriteDescription")}</p>
+                  <p><strong>2. {t("tipPronounce")}</strong> {t("tipPronounceDescription")}</p>
+                  <p><strong>3. {t("tipTrain")}</strong> {t("tipTrainDescription")}</p>
+                  <p><strong>4. {t("tipRepeat")}</strong> {t("tipRepeatDescription")}</p>
                 </div>
               )}
             </div>
@@ -2219,61 +2240,61 @@ export default function App() {
       {activeView === "practice" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ЗАКРЕПЛЕНИЕ ЗНАНИЙ</span>
-            <h1>Тренировка</h1>
-            <p>Закрепляй изученное, проверяй себя и возвращайся к сложным вопросам.</p>
+            <span className="workspace-eyebrow">{t("practiceEyebrow")}</span>
+            <h1>{t("practiceTitle")}</h1>
+            <p>{t("practiceDescription")}</p>
           </section>
           <div className="workspace-practice-grid">
-            <button type="button" onClick={openCurrentLearning}><strong>Карточки</strong><span>Повтори буквы и их формы.</span></button>
-            <button type="button" onClick={openCurrentLearning}><strong>Выбор ответа</strong><span>Проверь, что уже запомнил.</span></button>
-            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>{t("repeatLetters")}</strong><span>{t("repeatLettersDescription")}</span></button>
+            <button type="button" onClick={openCurrentLearning}><strong>{t("answerChoice")}</strong><span>{t("answerChoiceDescription")}</span></button>
+            <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>{t("mistakeReview")}</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} ${t("mistakesAwaiting")}` : t("noExercisesToReview")}</span></button>
           </div>
-          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
-          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть игровую практику" : "Открыть игровую практику · 6 упражнений"}</button>
+          {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>{t("repeatDifficult")} · {weakMistakes.length}</button>}
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? t("hideGame") : t("openGame")}</button>
           {showWordGame && (
-            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем упражнения…</div>}>
+            <Suspense fallback={<div className="workspace-practice-game" role="status">{t("loadingExercises")}</div>}>
               <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>
             </Suspense>
           )}
-          <div className="workspace-practice-note"><strong>Совет:</strong> короткое повторение помогает лучше закрепить материал. Возвращайся к нему регулярно.</div>
+          <div className="workspace-practice-note"><strong>{t("practiceAdviceTitle")}</strong> {t("practiceAdvice")}</div>
         </div>
       )}
 
       {activeView === "progress" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ТВОИ РЕЗУЛЬТАТЫ</span>
-            <h1>Мои результаты</h1>
-            <p>Смотри, что уже освоено и чему стоит уделить внимание.</p>
+            <span className="workspace-eyebrow">{t("progressEyebrow")}</span>
+            <h1>{t("progressTitle")}</h1>
+            <p>{t("progressDescription")}</p>
           </section>
           <section className="workspace-progress-panel">
-            <div className="workspace-progress-title"><div><span className="panel-kicker">ТЕКУЩИЙ МАРШРУТ</span><h2>{activeRoute.stageTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
-            <p>{activeRouteCompletedCount} из {activeRoute.lessons.length} уроков пройдено</p>
-            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+            <div className="workspace-progress-title"><div><span className="panel-kicker">{t("currentRoute")}</span><h2>{activeRouteDisplayTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
+            <p>{activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonsCompleted")}</p>
+            <div className="workspace-progress-track" role="progressbar" aria-label={t("routeProgressLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
           </section>
           <div className="workspace-stat-grid">
-            <div><strong>{completedLessonIds.length}</strong><span>пройдено уроков</span></div>
-            <div><strong>{memoryInsights.totalItems}</strong><span>карточек в памяти</span></div>
-            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>успешных ответов</span></div>
-            <div><strong>{streak}</strong><span>дней серии</span></div>
+            <div><strong>{completedLessonIds.length}</strong><span>{t("lessonsCompleted")}</span></div>
+            <div><strong>{memoryInsights.totalItems}</strong><span>{t("rememberedCards")}</span></div>
+            <div><strong>{memoryInsights.accuracyPercent}%</strong><span>{t("accuracy")}</span></div>
+            <div><strong>{streak}</strong><span>{t("streak")}</span></div>
           </div>
           {user && (
             <p className="memory-next-review" role="status" aria-live="polite">
-              {memoryCloudStatus === "loading" && "Загружаем память с других устройств…"}
-              {memoryCloudStatus === "pending" && "Подготавливаем синхронизацию памяти…"}
-              {memoryCloudStatus === "saving" && "Сохраняем расписание повторения…"}
-              {memoryCloudStatus === "saved" && "Память синхронизирована с аккаунтом."}
+              {memoryCloudStatus === "loading" && t("loadingMemory")}
+              {memoryCloudStatus === "pending" && t("preparingSync")}
+              {memoryCloudStatus === "saving" && t("savingSchedule")}
+              {memoryCloudStatus === "saved" && t("memorySynced")}
               {memoryCloudStatus === "error" && (
-                <>Не удалось синхронизировать память. Локальная копия сохранена.{" "}
-                  <button className="review-button" type="button" onClick={() => setMemorySyncRetry((attempt) => attempt + 1)}>Повторить</button>
+                <>{t("memorySyncFailed")}{" "}
+                  <button className="review-button" type="button" onClick={() => setMemorySyncRetry((attempt) => attempt + 1)}>{t("retry")}</button>
                 </>
               )}
             </p>
           )}
 
           <section className="workspace-attention-panel">
-            <div><span className="panel-kicker">ПОВТОРЕНИЕ</span><h2>Что требует внимания</h2><p>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий пора повторить.` : "Сейчас нет заданий, ожидающих повторения."}</p></div>
-            <button className="workspace-secondary-button" type="button" onClick={startReview} disabled={dueMistakes.length === 0}>Начать повторение</button>
+            <div><span className="panel-kicker">{t("reviewSection")}</span><h2>{t("attention")}</h2><p>{dueMistakes.length > 0 ? `${dueMistakes.length} ${t("dueTasks")}` : t("nothingDue")}</p></div>
+            <button className="workspace-secondary-button" type="button" onClick={startReview} disabled={dueMistakes.length === 0}>{t("startReview")}</button>
           </section>
         </div>
       )}
@@ -2281,67 +2302,67 @@ export default function App() {
       {activeView === "about" && (
         <div className="workspace-content">
           <section className="workspace-heading">
-            <span className="workspace-eyebrow">ОТКРЫТЫЙ ОБРАЗОВАТЕЛЬНЫЙ ПРОЕКТ</span>
-            <h1>О проекте ALIFLY</h1>
-            <p>Помогаем русскоязычным начинающим изучать арабский язык с нуля.</p>
+            <span className="workspace-eyebrow">{t("aboutEyebrow")}</span>
+            <h1>{t("aboutTitle")}</h1>
+            <p>{t("aboutDescription")}</p>
           </section>
           <section className="workspace-about-panel">
-            <h2>Знания должны быть доступны каждому.</h2>
-            <p>ALIFLY создаётся как бесплатный образовательный проект — без рекламы и обязательной подписки. Поддержка проекта остаётся добровольной.</p>
-            <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">Поддержать проект <span aria-hidden="true">↗</span></a>
+            <h2>{t("missionTitle")}</h2>
+            <p>{t("missionDescription")}</p>
+            <a href="https://t.me/tribute/app?startapp=g6Qg" target="_blank" rel="noopener noreferrer">{t("supportProject")} <span aria-hidden="true">↗</span></a>
           </section>
-          <div className="workspace-about-values"><div><strong>Бесплатно</strong><span>Основное обучение доступно без оплаты.</span></div><div><strong>Последовательно</strong><span>Материал разделён на понятные этапы.</span></div><div><strong>Для начинающих</strong><span>Можно начать с первых арабских букв.</span></div></div>
+          <div className="workspace-about-values"><div><strong>{t("freeFeature")}</strong><span>{t("freeFeatureDescription")}</span></div><div><strong>{t("sequentialFeature")}</strong><span>{t("sequentialFeatureDescription")}</span></div><div><strong>{t("beginnersFeature")}</strong><span>{t("beginnersFeatureDescription")}</span></div></div>
         </div>
       )}
 
-      <nav className="mobile-bottom-nav" aria-label="Навигация по разделам">
-        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>Главная</button>
-        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>Уроки</button>
-        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>Тренировка</button>
+      <nav className="mobile-bottom-nav" aria-label={t("mobileNavigation")}>
+        <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
+        <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
+        <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
       </nav>
 
       {selectedStage && (
         <div className="modal-backdrop" onClick={closeStage}>
           <section className={`stage-modal ${selectedLesson ? "lesson-modal" : ""}`} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="stage-modal-title">
-            <button className="modal-close" onClick={closeStage} aria-label="Закрыть">×</button>
+            <button className="modal-close" onClick={closeStage} aria-label={t("close")}>×</button>
 
             {!selectedLesson ? (
               <>
-                <div className="modal-icon">{selectedStage.icon}</div>
-                <span className="section-label">ЭТАП {selectedStage.id}</span>
-                <h2 id="stage-modal-title">{selectedStage.title}</h2>
-                <p>{selectedStage.description}</p>
+                <div className="modal-icon">{selectedStageDisplay?.icon ?? selectedStage.icon}</div>
+                <span className="section-label">{t("stageLabel")} {selectedStage.id}</span>
+                <h2 id="stage-modal-title">{selectedStageDisplay?.title ?? selectedStage.title}</h2>
+                <p>{selectedStageDisplay?.description ?? selectedStage.description}</p>
                 {selectedStageUnlocked && selectedStageLessons.length > 0 && (
                   <div className="learning-stage-summary">
                     <div className="learning-stage-summary-top">
-                      <span>ПРОГРЕСС ЭТАПА</span>
+                      <span>{t("stageProgressLabel")}</span>
                       <strong>{selectedStageCompletedCount} / {selectedStageLessons.length}</strong>
                     </div>
-                    <div className="learning-stage-summary-track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
+                    <div className="learning-stage-summary-track" role="progressbar" aria-label={t("stageProgressLabel")} aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
                       <span style={{ width: selectedStageProgress + "%" }} />
                     </div>
-                    <p>Чтобы открыть следующий урок, набери не менее {LESSON_PASS_PERCENT}% правильных ответов.</p>
+                    <p>{t("passThresholdHint").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                   </div>
                 )}
                 {selectedStage.id === 2 && stageTwoUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Сначала три краткие огласовки, затем чтение и знаки. Каждый следующий урок открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage2PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageTwoLessons.map((lesson) => {
                       const isOpen = lesson.id === 6 || completedLessonIds.includes(lesson.id - 1);
                       const isCompleted = completedLessonIds.includes(lesson.id);
                       return (
                         <button key={lesson.id} className={isCompleted ? "lesson-pick lesson-pick-done" : "lesson-pick"} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lesson.id - 5).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} примеров · {lesson.questions.length} заданий</small></span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("examplesAndTasks").replace("{examples}", String(lesson.letters.length)).replace("{tasks}", String(lesson.questions.length))}</small></span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве, а после входа — в твоём аккаунте.</p>
+                    <p className="local-progress-note">{t("deviceProgressNote")}</p>
                   </div>
                 ) : selectedStage.id === 3 && stageThreeUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи материал, выполни задания и набери минимум {LESSON_PASS_PERCENT}% для открытия следующего урока.</p>
+                    <p className="modal-note">{t("stage3PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageThreeLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageThreeLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2351,17 +2372,17 @@ export default function App() {
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
                             <strong>{lesson.title}</strong>
-                            <small>{lesson.studyCards?.length ?? 0} карточек · {lesson.questions.length} заданий</small>
+                            <small>{t("cardsAndTasks").replace("{cards}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Следующий урок откроется после завершения предыдущего. Прогресс сохраняется на устройстве и в аккаунте.</p>
+                    <p className="local-progress-note">{t("stage3ProgressNote")}</p>
                   </div>
                 ) : selectedStage.id === 4 && stageFourUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие. Двигайся по порядку — каждый урок нужно сдать минимум на {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage4PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {stageFourLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageFourLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2371,17 +2392,17 @@ export default function App() {
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
                             <strong>{lesson.title}</strong>
-                            <small>{lesson.studyCards?.length ?? 0} фраз · {lesson.questions.length} заданий</small>
+                            <small>{t("phrasesAndTasks").replace("{phrases}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве и в аккаунте. Расширенная грамматика будет добавлена отдельным блоком.</p>
+                    <p className="local-progress-note">{t("stage4ProgressNote")}</p>
                   </div>
 ) : selectedStage.id === 1 ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Каждый следующий открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
+                    <p className="modal-note">{t("stage1PickerIntro").replace("{percent}", String(LESSON_PASS_PERCENT))}</p>
                     {lessons.map((lesson) => {
                       const lessonPosition = lessons.findIndex((item) => item.id === lesson.id);
                       const previousLesson = lessonPosition > 0 ? lessons[lessonPosition - 1] : undefined;
@@ -2390,34 +2411,34 @@ export default function App() {
                       return (
                         <button key={lesson.id} className={`lesson-pick ${isCompleted ? "lesson-pick-done" : ""}`} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lessonPosition + 1).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} букв · {buildLessonQuestions(lesson).length} заданий</small></span>
-                          <span className="lesson-pick-state">{isCompleted ? "Пройден" : isOpen ? "Начать →" : "🔒"}</span>
+                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("lettersAndTasks").replace("{letters}", String(lesson.letters.length)).replace("{tasks}", String(buildLessonQuestions(lesson).length))}</small></span>
+                          <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
                     })}
                     <button className={`exam-pick ${examPassed ? "exam-pick-passed" : ""}`} type="button" onClick={startExam} disabled={firstStageCompletedCount < lessons.length}>
                       <span className="exam-pick-mark">{examPassed ? "✓" : "10"}</span>
-                      <span className="lesson-pick-text"><strong>Итоговый экзамен</strong><small>{examPassed ? "Экзамен успешно сдан" : "10 вопросов · нужно 8 правильных"}</small></span>
-                      <span className="lesson-pick-state">{examPassed ? "Пройден" : firstStageCompletedCount === lessons.length ? "Начать →" : `Сначала ${lessons.length} уроков`}</span>
+                      <span className="lesson-pick-text"><strong>{t("examTitle")}</strong><small>{examPassed ? t("examPassedLabel") : t("examRequirement")}</small></span>
+                      <span className="lesson-pick-state">{examPassed ? t("lessonCompletedLabel") : firstStageCompletedCount === lessons.length ? t("lessonStartLabel") : t("lessonLockedLabel").replace("{count}", String(lessons.length))}</span>
                     </button>
-                    <p className="local-progress-note">Прогресс сохраняется на устройстве, а после входа — в твоём аккаунте.</p>
+                    <p className="local-progress-note">{t("deviceProgressNote")}</p>
                   </div>
                 ) : (
-                  <p className="locked-message">🔒 Этот этап пока закрыт. Сначала пройди предыдущие уроки.</p>
+                  <p className="locked-message">{t("stageLockedMessage")}</p>
                 )}
               </>
             ) : lessonPhase === "study" && !examMode && !reviewMode ? (
               <div className="lesson-study">
                 <div className="lesson-topline">
-                  <span className="section-label">СНАЧАЛА ИЗУЧИ</span>
-                  <span className="lesson-step">{selectedLesson.studyCards?.length ?? selectedLesson.letters.length} элементов</span>
+                  <span className="section-label">{t("studyEyebrow")}</span>
+                  <span className="lesson-step">{t("studyItemCount").replace("{count}", String(selectedLesson.studyCards?.length ?? selectedLesson.letters.length))}</span>
                 </div>
                 <h2 id="stage-modal-title">{selectedLesson.title}</h2>
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <p className="study-guidance">
                   {selectedLesson.studyCards
-                    ? "Попробуй прочитать арабскую запись и вспомнить значение. Нажми «Показать ответ», чтобы открыть транскрипцию и перевод."
-                    : "Сначала внимательно изучи карточки всех букв. Когда будешь готов, переходи к простой проверке."}
+                    ? t("studyGuidanceWords")
+                    : t("studyGuidanceLetters")}
                 </p>
                 {selectedLesson.studyCards ? (
                   (() => {
@@ -2427,11 +2448,11 @@ export default function App() {
                     return (
                       <div className="study-phrase-deck">
                         <div className="study-phrase-deck-progress">
-                          <span>КАРТОЧКА {activeStudyCardIndex + 1} ИЗ {cards.length}</span>
+                          <span>{t("studyCardCounter").replace("{current}", String(activeStudyCardIndex + 1)).replace("{total}", String(cards.length))}</span>
                           <div
                             className="study-phrase-deck-track"
                             role="progressbar"
-                            aria-label="Прогресс карточек"
+                            aria-label={t("studyCardProgressLabel")}
                             aria-valuemin={0}
                             aria-valuemax={cards.length}
                             aria-valuenow={activeStudyCardIndex + 1}
@@ -2440,7 +2461,7 @@ export default function App() {
                           </div>
                         </div>
                         <article className={`study-phrase-card study-phrase-card-single ${isStudyCardRevealed ? "is-revealed" : ""}`}>
-                          <span className="study-phrase-card-kicker">АРАБСКОЕ СЛОВО ИЛИ ФРАЗА</span>
+                          <span className="study-phrase-card-kicker">{t("arabicWordPhraseKicker")}</span>
                           <strong className="study-phrase-arabic" lang="ar" dir="rtl">{card.arabic}</strong>
                           {isStudyCardRevealed ? (
                             <>
@@ -2449,14 +2470,14 @@ export default function App() {
                               {card.note && <small>{card.note}</small>}
                             </>
                           ) : (
-                            <p className="study-phrase-hidden-hint">Попробуй прочитать и вспомнить значение до открытия ответа.</p>
+                            <p className="study-phrase-hidden-hint">{t("studyHiddenHint")}</p>
                           )}
                           <button
                             className="study-card-reveal"
                             type="button"
                             onClick={() => setIsStudyCardRevealed((value) => !value)}
                             aria-pressed={isStudyCardRevealed}
-                          >{isStudyCardRevealed ? "Скрыть ответ" : "Показать ответ"}</button>
+                          >{isStudyCardRevealed ? t("hideAnswer") : t("showAnswer")}</button>
                         </article>
                         <div className="study-phrase-navigation">
                           <button
@@ -2467,7 +2488,7 @@ export default function App() {
                               setActiveStudyCardIndex((current) => Math.max(0, current - 1));
                               setIsStudyCardRevealed(false);
                             }}
-                          >← Назад</button>
+                          >{t("previousCard")}</button>
                           <span>{activeStudyCardIndex + 1} / {cards.length}</span>
                           <button
                             className="study-phrase-nav-button"
@@ -2477,7 +2498,7 @@ export default function App() {
                               setActiveStudyCardIndex((current) => Math.min(cards.length - 1, current + 1));
                               setIsStudyCardRevealed(false);
                             }}
-                          >Далее →</button>
+                          >{t("nextCard")}</button>
                         </div>
                       </div>
                     );
@@ -2502,7 +2523,7 @@ export default function App() {
                                 try { localStorage.setItem("alifly-swipe-hint-seen", "1"); } catch { /* The hint remains one-time for this session. */ }
                               }}
                             >
-                              <span>Смахните влево</span>
+                              <span>{t("swipeLeft")}</span>
                               <span className="letter-swipe-hand" aria-hidden="true">👈</span>
                             </div>
                           )}
@@ -2531,22 +2552,22 @@ export default function App() {
                             }}
                           >
                             <div className="letter-flashcard-top">
-                              <span>БУКВА {String(activeLetterIndex + 1).padStart(2, "0")}</span>
+                              <span>{t("letterLabel").replace("{current}", String(activeLetterIndex + 1).padStart(2, "0"))}</span>
                               <span>{activeLetterIndex + 1} / {selectedLesson.letters.length}</span>
                             </div>
                             <strong className="letter-flashcard-character" lang="ar" dir="rtl">{letter.character}</strong>
                             <span className="letter-flashcard-name">{letter.name.split(" (")[0]}</span>
-                            <p className="letter-flashcard-note">{letter.note ?? "Внимательно рассмотри форму этой буквы."}</p>
+                            <p className="letter-flashcard-note">{letter.note ?? t("letterNoteFallback")}</p>
 
                           </div>
-                          <div className="letter-flashcard-progress" aria-label={`Карточка ${activeLetterIndex + 1} из ${selectedLesson.letters.length}`}>
+                          <div className="letter-flashcard-progress" aria-label={t("letterCardLabel").replace("{current}", String(activeLetterIndex + 1)).replace("{total}", String(selectedLesson.letters.length))}>
                             {selectedLesson.letters.map((item, index) => (
                               <button
                                 key={item.character}
                                 type="button"
                                 className={index === activeLetterIndex ? "letter-progress-dot is-active" : "letter-progress-dot"}
-                                data-touch-hint={`Перейти к букве ${index + 1}`}
-                                aria-label={`Перейти к букве ${index + 1}`}
+                                data-touch-hint={t("goToLetter").replace("{number}", String(index + 1))}
+                                aria-label={t("goToLetter").replace("{number}", String(index + 1))}
                                 aria-current={index === activeLetterIndex ? "step" : undefined}
                                 onClick={() => setActiveLetterIndex(index)}
                               />
@@ -2559,7 +2580,7 @@ export default function App() {
                 )}
                 {((selectedLesson.studyCards && activeStudyCardIndex === selectedLesson.studyCards.length - 1) || (!selectedLesson.studyCards && activeLetterIndex === selectedLesson.letters.length - 1)) && (
                   <button className="primary-button modal-button study-start" type="button" onClick={() => { setLessonPhase("practice"); setQuestionIndex(0); setSelectedAnswer(null); setTypedAnswer(""); }}>
-                    Перейти к закреплению →
+                    {t("continueToPractice")}
                   </button>
                 )}
               </div>
@@ -2568,15 +2589,15 @@ export default function App() {
                 {examMode ? (
                   <>
                     <div className="result-symbol">{correctAnswers >= 8 ? "✓" : "↻"}</div>
-                    <span className="section-label">ИТОГОВЫЙ ЭКЗАМЕН</span>
-                    <h2 id="stage-modal-title">{correctAnswers >= 8 ? "Этап пройден!" : "Попробуй ещё раз"}</h2>
-                    <p>Твой результат: {correctAnswers} из 10 правильных ответов.</p>
+                    <span className="section-label">{t("examSectionLabel")}</span>
+                    <h2 id="stage-modal-title">{correctAnswers >= 8 ? t("examPassedTitle") : t("examRetryTitle")}</h2>
+                    <p>{t("examResult").replace("{correct}", String(correctAnswers))}</p>
                     <div className="result-score">{correctAnswers}/10</div>
-                    <p>{correctAnswers >= 8 ? "Ма ша Аллах! Ты открыл следующий этап — «Огласовки и чтение»." : "Для открытия следующего этапа нужно набрать не менее 8 правильных ответов. Повтори уроки и возвращайся."}</p>
+                    <p>{correctAnswers >= 8 ? t("examPassedDescription") : t("examRetryDescription")}</p>
                     {correctAnswers >= 8 ? (
-                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setExamMode(false); setSelectedStage(stages[1]); }}>Открыть этап 2 →</button>
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setExamMode(false); setSelectedStage(stages[1]); }}>{t("openStageTwo")}</button>
                     ) : (
-                      <button className="primary-button modal-button" onClick={startExam}>Пересдать экзамен</button>
+                      <button className="primary-button modal-button" onClick={startExam}>{t("retakeExam")}</button>
                     )}
                   </>
                 ) : (
@@ -2585,28 +2606,28 @@ export default function App() {
                       {reviewMode ? "↻" : currentLessonPassed ? "✓" : "↻"}
                     </div>
                     <span className="section-label">
-                      {reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : currentLessonPassed ? "КОНТРОЛЬНАЯ ПРОЙДЕНА" : "НУЖНО ЕЩЁ НЕМНОГО ПРАКТИКИ"}
+                      {reviewMode ? t("reviewCompletedLabel") : currentLessonPassed ? t("lessonPassedLabel") : t("needsPracticeLabel")}
                     </span>
                     <h2 id="stage-modal-title">
-                      {reviewMode ? "Повторение завершено!" : currentLessonPassed ? "Урок пройден!" : "Пока не хватает баллов"}
+                      {reviewMode ? t("reviewCompletedTitle") : currentLessonPassed ? t("lessonPassedTitle") : t("scoreNotEnoughTitle")}
                     </h2>
-                    <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
+                    <p>{t("correctAnswersSummary").replace("{correct}", String(correctAnswers)).replace("{total}", String(selectedLesson.questions.length))}</p>
                     <div className={"result-score" + (!reviewMode && !currentLessonPassed ? " result-score-retry" : "")}>
                       {correctAnswers}/{selectedLesson.questions.length}
                     </div>
                     <p>
                       {reviewMode
-                        ? "Ответы сохранены. Сложные вопросы появятся в повторении по расписанию."
+                        ? t("reviewAnswersSaved")
                         : currentLessonPassed
-                          ? "Отличная работа! Следующий урок теперь открыт. Продолжай путь шаг за шагом."
-                          : `Для зачёта нужно не менее ${currentLessonRequiredCorrect} правильных ответов из ${selectedLesson.questions.length}. Попробуй ещё раз — карточки изучать заново не нужно.`}
+                          ? t("nextLessonUnlocked")
+                          : t("passRequirement").replace("{required}", String(currentLessonRequiredCorrect)).replace("{total}", String(selectedLesson.questions.length))}
                     </p>
                     {reviewMode ? (
-                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>{t("backToLessonList")}</button>
                     ) : currentLessonPassed ? (
                       <button className="primary-button modal-button" onClick={continueLearningJourney}>{continueJourneyLabel}</button>
                     ) : (
-                      <button className="primary-button modal-button" onClick={retryLessonPractice}>Повторить задания</button>
+                      <button className="primary-button modal-button" onClick={retryLessonPractice}>{t("retryTasks")}</button>
                     )}
                   </>
                 )}
@@ -2614,14 +2635,14 @@ export default function App() {
             ) : currentQuestion ? (
               <>
                 <div className="lesson-topline">
-                  <span className="section-label">{examMode ? "ЭКЗАМЕН · ЭТАП 1" : reviewMode ? "ПОВТОРЕНИЕ · АКТИВНОЕ ВСПОМИНАНИЕ" : `УРОК ${selectedLesson.id} · ПРАКТИКА`}</span>
-                  <span className="lesson-step">{questionIndex + 1} из {selectedLesson.questions.length}</span>
+                  <span className="section-label">{examMode ? t("examPracticeLabel") : reviewMode ? t("reviewPracticeLabel") : t("lessonPracticeLabel").replace("{id}", String(selectedLesson.id))}</span>
+                  <span className="lesson-step">{t("questionProgress").replace("{current}", String(questionIndex + 1)).replace("{total}", String(selectedLesson.questions.length))}</span>
                 </div>
                 <div className="lesson-progress"><span style={{ width: `${((questionIndex + (selectedAnswer ? 1 : 0)) / selectedLesson.questions.length) * 100}%` }} /></div>
                 <h2 id="stage-modal-title">{selectedLesson.title}</h2>
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <div className="question-block">
-                  <span className="question-label">ПРОВЕРЬ СЕБЯ</span>
+                  <span className="question-label">{t("checkYourself")}</span>
                   <h3>{currentQuestion.prompt}</h3>
                   {currentQuestion.mode === "recall" ? (
                     <>
@@ -2633,14 +2654,14 @@ export default function App() {
                         >{currentQuestion.stimulus}</div>
                       )}
                       <form className="recall-form" onSubmit={(event) => { event.preventDefault(); if (typedAnswer.trim()) answerQuestion(typedAnswer.trim()); }}>
-                        <label className="recall-label" htmlFor="recall-answer">Твой ответ по памяти</label>
+                        <label className="recall-label" htmlFor="recall-answer">{t("answerFromMemory")}</label>
                         <input
                           id="recall-answer"
                           className="recall-input"
                           type="text"
                           value={typedAnswer}
                           onChange={(event) => setTypedAnswer(event.target.value)}
-                          placeholder="Введи ответ..."
+                          placeholder={t("answerPlaceholder")}
                           autoComplete="off"
                           autoCapitalize="none"
                           spellCheck={false}
@@ -2648,7 +2669,7 @@ export default function App() {
                         />
                         {selectedAnswer === null && (
                           <button className="primary-button modal-button" type="submit" disabled={!typedAnswer.trim()}>
-                            Проверить ответ
+                            {t("checkAnswer")}
                           </button>
                         )}
                       </form>
@@ -2690,31 +2711,31 @@ export default function App() {
                   )}
                   {selectedAnswer !== null && (
                     <div className={`answer-feedback ${currentQuestionCorrect ? "feedback-correct" : "feedback-wrong"}`} aria-live="polite">
-                      <strong>{currentQuestionCorrect ? "Правильно!" : "Правильный ответ"}</strong>
+                      <strong>{currentQuestionCorrect ? t("correctFeedbackHeading") : t("correctAnswerHeading")}</strong>
                       <span>{currentQuestionCorrect ? currentQuestion.explanation : `${currentQuestion.correct}. ${currentQuestion.explanation}`}</span>
                     </div>
                   )}
                 </div>
-                <button type="button" className="lesson-report-trigger" onClick={() => { setReportOpen((open) => !open); setReportStatus("idle"); }} aria-expanded={reportOpen}>⚑ Сообщить о проблеме</button>
+                <button type="button" className="lesson-report-trigger" onClick={() => { setReportOpen((open) => !open); setReportStatus("idle"); }} aria-expanded={reportOpen}>{t("reportProblem")}</button>
                 {reportOpen && (
                   <form className="lesson-report-panel" onSubmit={submitLessonReport}>
-                    {reportStatus === "sent" ? <p className="lesson-report-success" role="status">Спасибо! Жалоба отправлена на проверку.</p> : (
+                    {reportStatus === "sent" ? <p className="lesson-report-success" role="status">{t("reportSent")}</p> : (
                       <>
-                        <label htmlFor="lesson-report-category">Что не так?</label>
+                        <label htmlFor="lesson-report-category">{t("reportCategoryLabel")}</label>
                         <select id="lesson-report-category" value={reportCategory} onChange={(event) => setReportCategory(event.target.value)}>
-                          <option value="incorrect_translation">Неверный перевод</option>
-                          <option value="arabic_text">Ошибка в арабском тексте</option>
-                          <option value="pronunciation">Неправильное произношение</option>
-                          <option value="incorrect_answer">Неверный правильный ответ</option>
-                          <option value="technical_issue">Техническая проблема</option>
-                          <option value="other">Другое</option>
+                          <option value="incorrect_translation">{t("reportIncorrectTranslation")}</option>
+                          <option value="arabic_text">{t("reportArabicText")}</option>
+                          <option value="pronunciation">{t("reportPronunciation")}</option>
+                          <option value="incorrect_answer">{t("reportIncorrectAnswer")}</option>
+                          <option value="technical_issue">{t("reportTechnicalIssue")}</option>
+                          <option value="other">{t("reportOther")}</option>
                         </select>
-                        <label htmlFor="lesson-report-description">Подробности (необязательно)</label>
-                        <textarea id="lesson-report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value.slice(0, 1000))} placeholder="Опиши проблему..." rows={3} maxLength={1000} />
-                        {reportStatus === "error" && <p className="lesson-report-error" role="alert">Не удалось отправить. Попробуй ещё раз позже.</p>}
+                        <label htmlFor="lesson-report-description">{t("reportDetailsOptional")}</label>
+                        <textarea id="lesson-report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value.slice(0, 1000))} placeholder={t("reportDetailsPlaceholder")} rows={3} maxLength={1000} />
+                        {reportStatus === "error" && <p className="lesson-report-error" role="alert">{t("reportSendError")}</p>}
                         <div className="lesson-report-actions">
-                          <button type="button" className="lesson-report-cancel" onClick={() => setReportOpen(false)}>Отмена</button>
-                          <button type="submit" className="lesson-report-submit" disabled={reportStatus === "sending"}>{reportStatus === "sending" ? "Отправка..." : "Отправить жалобу"}</button>
+                          <button type="button" className="lesson-report-cancel" onClick={() => setReportOpen(false)}>{t("cancel")}</button>
+                          <button type="submit" className="lesson-report-submit" disabled={reportStatus === "sending"}>{reportStatus === "sending" ? t("sending") : t("sendReport")}</button>
                         </div>
                       </>
                     )}
@@ -2722,7 +2743,7 @@ export default function App() {
                 )}
                 {selectedAnswer !== null && (
                   <button className="primary-button modal-button" onClick={nextQuestion}>
-                    {questionIndex === selectedLesson.questions.length - 1 ? "Завершить урок" : "Следующий вопрос →"}
+                    {questionIndex === selectedLesson.questions.length - 1 ? t("finishLesson") : t("nextQuestion")}
                   </button>
                 )}
               </>

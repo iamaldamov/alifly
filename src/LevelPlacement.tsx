@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "./i18n/LanguageProvider";
 import { isLearningLevel, type LearningLevel } from "./learning-level";
 
 export { isLearningLevel };
@@ -28,33 +29,6 @@ type Props = {
   onSelectLevel: (level: LearningLevel) => void;
   onClose?: () => void;
 };
-
-const levelOptions: LevelOption[] = [
-  {
-    level: 1,
-    title: "Начинаю с нуля",
-    summary: "Буквы, точки, названия и первые основы чтения.",
-    route: "Старт: арабский алфавит",
-  },
-  {
-    level: 2,
-    title: "Знаю буквы",
-    summary: "Огласовки, соединение букв и чтение слогов.",
-    route: "Старт: фатха, кясра и основы чтения",
-  },
-  {
-    level: 3,
-    title: "Читаю простые слова",
-    summary: "Повседневные слова и первые короткие предложения.",
-    route: "Старт: слова и предложения",
-  },
-  {
-    level: 4,
-    title: "Уже умею читать",
-    summary: "Сразу к простым диалогам и дальнейшей практике.",
-    route: "Старт: диалоги на MSA",
-  },
-];
 
 const diagnosticQuestions: DiagnosticQuestion[] = [
   {
@@ -95,6 +69,13 @@ const diagnosticQuestions: DiagnosticQuestion[] = [
 ];
 
 export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }: Props) {
+  const { t } = useLanguage();
+  const levelOptions: LevelOption[] = [
+    { level: 1, title: t("placementLevel1Title"), summary: t("placementLevel1Summary"), route: t("placementLevel1Route") },
+    { level: 2, title: t("placementLevel2Title"), summary: t("placementLevel2Summary"), route: t("placementLevel2Route") },
+    { level: 3, title: t("placementLevel3Title"), summary: t("placementLevel3Summary"), route: t("placementLevel3Route") },
+    { level: 4, title: t("placementLevel4Title"), summary: t("placementLevel4Summary"), route: t("placementLevel4Route") },
+  ];
   const [mode, setMode] = useState<"choose" | "diagnostic" | "result">("choose");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [feedback, setFeedback] = useState<{ correct: boolean; recommendation: LearningLevel | null; message: string } | null>(null);
@@ -140,20 +121,20 @@ export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }:
     <section className="level-placement" aria-labelledby="level-placement-title">
       <div className="level-placement-header">
         <div>
-          <span className="section-label">ТВОЙ МАРШРУТ ALIFLY</span>
+          <span className="section-label">{t("placementEyebrow")}</span>
           <h2 id="level-placement-title">
-            {mode === "result" ? "Подходящий старт найден" : mode === "diagnostic" ? "Короткая диагностика" : "С какого уровня начнём?"}
+            {mode === "result" ? t("placementResultTitle") : mode === "diagnostic" ? t("placementDiagnosticTitle") : t("placementChooseTitle")}
           </h2>
           <p>
             {mode === "choose"
-              ? "Если ты уже знаешь часть материала, не нужно проходить всё сначала. Выбери точку старта."
+              ? t("placementChooseIntro")
               : mode === "diagnostic"
-                ? "Ответь на несколько вопросов. Если станет сложно, тест остановится и предложит подходящий старт."
-                : "Это стартовая рекомендация по твоим ответам. Уровень можно изменить позже в профиле."}
+                ? t("placementDiagnosticIntro")
+                : t("placementResultIntro")}
           </p>
         </div>
         {onClose && (
-          <button className="level-placement-close" type="button" onClick={onClose} aria-label="Закрыть выбор уровня">
+          <button className="level-placement-close" type="button" onClick={onClose} aria-label={t("placementClose")}>
             ×
           </button>
         )}
@@ -174,31 +155,32 @@ export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }:
                 <strong>{option.title}</strong>
                 <span className="level-option-summary">{option.summary}</span>
                 <span className="level-option-route">{option.route} →</span>
-                {currentLevel === option.level && <span className="level-current-label">Текущий уровень</span>}
+                {currentLevel === option.level && <span className="level-current-label">{t("placementCurrentLabel")}</span>}
               </button>
             ))}
           </div>
           <div className="level-placement-footer">
-            <p>Предыдущие темы останутся доступны. Выбор уровня не удаляет твой прогресс.</p>
+            <p>{t("placementPreviousTopicsNote")}</p>
             <button className="level-diagnostic-button" type="button" onClick={restartDiagnostic}>
-              Не знаю свой уровень — проверить
+              {t("placementDiagnosticButton")}
             </button>
           </div>
           <p className="level-placement-note">
-            Для уровня 4 сейчас доступен старт с коротких диалогов на современном литературном арабском. Расширенная грамматика и словарь будут добавляться отдельными уроками.
+            {t("placementLevel4Note")}
           </p>
         </>
       )}
 
       {mode === "diagnostic" && currentQuestion && (
-        <div className="level-diagnostic">
+        <div className="level-diagnostic" lang="ru">
           <div className="level-diagnostic-topline">
-            <span>ВОПРОС {questionIndex + 1} ИЗ {diagnosticQuestions.length}</span>
+            <span>{t("placementQuestionLabel").replace("{current}", String(questionIndex + 1)).replace("{total}", String(diagnosticQuestions.length))}</span>
             <span>{Math.round(((questionIndex + 1) / diagnosticQuestions.length) * 100)}%</span>
           </div>
           <div className="level-diagnostic-progress" aria-hidden="true">
             <span style={{ width: ((questionIndex + 1) / diagnosticQuestions.length) * 100 + "%" }} />
           </div>
+          <p className="level-placement-note" role="note">{t("placementDiagnosticLanguageNote")}</p>
           <h3>{currentQuestion.prompt}</h3>
           {currentQuestion.stimulus && (
             <div className="level-diagnostic-stimulus" lang={currentQuestion.stimulusLang ?? "ar"} dir={currentQuestion.stimulusDir ?? "rtl"}>
@@ -228,9 +210,9 @@ export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }:
           </div>
           {feedback && (
             <div className={"level-diagnostic-feedback" + (feedback.correct ? " is-correct" : " is-wrong")} role="status" aria-live="polite">
-              <strong>{feedback.correct ? "Верно" : "Пока не получилось"}</strong>
+              <strong>{feedback.correct ? t("placementCorrect") : t("placementTryAgain")}</strong>
               <span>{feedback.message}</span>
-              <button type="button" onClick={continueDiagnostic}>Продолжить →</button>
+              <button type="button" onClick={continueDiagnostic}>{t("placementContinue")}</button>
             </div>
           )}
         </div>
@@ -245,10 +227,10 @@ export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }:
             <small>{recommendedOption.route}</small>
           </div>
           <button className="primary-button" type="button" onClick={() => onSelectLevel(recommendedLevel)}>
-            Начать обучение →
+            {t("placementStartLearning")}
           </button>
           <button className="level-diagnostic-retry" type="button" onClick={restartDiagnostic}>
-            Пройти диагностику заново
+            {t("placementRestart")}
           </button>
         </div>
       )}

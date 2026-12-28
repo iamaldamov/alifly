@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
+import { useLanguage } from "../i18n/LanguageProvider";
 
 const AuthPanel = lazy(() => import("./AuthPanel"));
 const AUTH_PROMPT_KEY = "alifly-auth-prompt-dismissed";
@@ -30,6 +31,7 @@ export default function AuthLauncher({
   openOnMount = false,
   onClose,
 }: Props) {
+  const { t } = useLanguage();
   const { user, isLoading: authLoading } = useAuth();
   const [panelMounted, setPanelMounted] = useState(openOnMount);
   const [forceOpen, setForceOpen] = useState(false);
@@ -65,9 +67,9 @@ export default function AuthLauncher({
         className="profile-avatar-button"
         type="button"
         onClick={openPanel}
-        aria-label={user ? "Открыть аккаунт" : "Открыть регистрацию"}
+        aria-label={user ? t("openAccount") : t("openRegistration")}
         aria-haspopup="dialog"
-        title="Профиль"
+        title={t("profile")}
       >
         <PersonIcon />
       </button>

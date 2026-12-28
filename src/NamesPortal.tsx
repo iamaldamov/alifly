@@ -1,24 +1,31 @@
 import { useNavigate } from "react-router-dom";
+import LanguageSwitcher from "./i18n/LanguageSwitcher";
+import { useLanguage } from "./i18n/LanguageProvider";
 import "./names-portal.css";
 
 const NAMES_APP_URL = "https://iamaldamov.github.io/99-names-of-allah/";
 
 export default function NamesPortal() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   return (
     <main className="names-portal">
       <header className="names-portal-header">
         <button className="names-portal-back" type="button" onClick={() => navigate("/")}>
-          <span aria-hidden="true">←</span> Все направления
+          {t("allDirections")}
         </button>
         <div className="names-portal-heading">
-          <span className="names-portal-brand">ALIFLY</span><span className="names-portal-divider" aria-hidden="true">/</span><span>99 имён Аллаха</span>
+          <span className="names-portal-brand">ALIFLY</span><span className="names-portal-divider" aria-hidden="true">/</span><span>{t("namesCourse")}</span>
         </div>
-        <a className="names-portal-open" href={NAMES_APP_URL} target="_blank" rel="noopener noreferrer">Открыть отдельно <span aria-hidden="true">↗</span></a>
+        <div className="names-portal-actions">
+          <LanguageSwitcher />
+          <a className="names-portal-open" href={NAMES_APP_URL} target="_blank" rel="noopener noreferrer">{t("openCourseSeparately")} <span aria-hidden="true">↗</span></a>
+        </div>
       </header>
-      <section className="names-portal-frame" aria-label="Курс 99 имён Аллаха">
+      <p className="names-portal-note">{t("namesAppNote")}</p>
+      <section className="names-portal-frame" aria-label={t("namesCourse")}>
         <iframe className="names-portal-iframe" src={NAMES_APP_URL}
-          title="Обучение 99 прекрасным именам Аллаха" loading="eager"
+          title={t("namesCourse")} loading="eager"
           referrerPolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write" />
       </section>
     </main>

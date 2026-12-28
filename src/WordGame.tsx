@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { WORDS, type Word } from "./data/arabic-vocabulary";
 import { arabicSentenceLessons } from "./data/arabic-sentence-lessons";
+import { useLanguage } from "./i18n/LanguageProvider";
 
 export type { Word };
 
@@ -51,6 +52,7 @@ function readBestScore(): number {
 }
 
 export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct: boolean) => void }) {
+  const { t } = useLanguage();
   const [gameMode, setGameMode] = useState<ActivityMode>("quiz");
 
   const [roundWords, setRoundWords] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
@@ -271,7 +273,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
       .map((id) => sentenceBlocks.find((block) => block.id === id)?.text ?? "")
       .join(" ");
     const correct = assembled === currentSentence.tokens.join(" ");
-    setSentenceFeedback(correct ? "Верно! Ты собрал предложение." : "Порядок слов пока неверный. Попробуй ещё раз.");
+    setSentenceFeedback(correct ? t("wordGameSentenceCorrect") : t("wordGameSentenceIncorrect"));
     if (correct) setSentenceSolved(true);
   };
 
@@ -292,11 +294,11 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
 
     if (correct) {
       setMatchedWords((current) => [...current, word.arabic]);
-      setMatchingFeedback("Верно! Пара найдена.");
+      setMatchingFeedback(t("wordGamePairCorrect"));
       setSelectedArabic(null);
       setSelectedTranslation(null);
     } else {
-      setMatchingFeedback("Пока не совпало. Попробуй другую комбинацию.");
+      setMatchingFeedback(t("wordGamePairIncorrect"));
     }
   };
 
@@ -304,50 +306,50 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     <section className="word-game-section" aria-labelledby="word-game-title">
       <div className="word-game-heading">
         <div>
-          <span className="section-label">ТРЕНИРУЙ ПАМЯТЬ</span>
-          <h2 id="word-game-title">Слово за словом</h2>
-          <p>Шесть коротких форматов: узнавай слова, вспоминай перевод и понимай фразы.</p>
+          <span className="section-label">{t("wordGameEyebrow")}</span>
+          <h2 id="word-game-title">{t("wordGameTitle")}</h2>
+          <p>{t("wordGameDescription")}</p>
         </div>
-        <div className="word-game-best-pill">★ Рекорд теста: {bestScore}/{ROUND_SIZE}</div>
+        <div className="word-game-best-pill">{t("wordGameBestScore").replace("{score}", String(bestScore) + "/" + String(ROUND_SIZE))}</div>
       </div>
 
-      <div className="word-game-mode-tabs" role="group" aria-label="Формат упражнения">
-        <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>Мини-тест</button>
-        <button type="button" className={gameMode === "reverse" ? "is-active" : ""} aria-pressed={gameMode === "reverse"} onClick={() => setGameMode("reverse")}>Обратный тест</button>
-        <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>Карточки</button>
-        <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>Найди пары</button>
-        <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>Собери фразу</button>
-        <button type="button" className={gameMode === "phrases" ? "is-active" : ""} aria-pressed={gameMode === "phrases"} onClick={() => setGameMode("phrases")}>Пойми фразу</button>
+      <div className="word-game-mode-tabs" role="group" aria-label={t("wordGameModeLabel")}>
+        <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>{t("wordGameMiniQuiz")}</button>
+        <button type="button" className={gameMode === "reverse" ? "is-active" : ""} aria-pressed={gameMode === "reverse"} onClick={() => setGameMode("reverse")}>{t("wordGameReverseQuiz")}</button>
+        <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>{t("flashcards")}</button>
+        <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>{t("wordGameFindPairs")}</button>
+        <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>{t("wordGameBuildPhrase")}</button>
+        <button type="button" className={gameMode === "phrases" ? "is-active" : ""} aria-pressed={gameMode === "phrases"} onClick={() => setGameMode("phrases")}>{t("wordGameUnderstandPhrase")}</button>
       </div>
 
       <div className="word-game-card">
         {gameMode === "quiz" && (
           finished ? (
             <div className="word-game-result">
-              <div className="word-game-kicker">МИНИ-ТЕСТ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-kicker">{t("wordGameMiniQuizResult")}</div>
               <div className="word-game-result-icon" aria-hidden="true">{score >= 8 ? "🏆" : "🌱"}</div>
-              <h3>Раунд завершён!</h3>
-              <p className="word-game-result-score">{score} из {roundWords.length} правильных ответов</p>
+              <h3>{t("wordGameRoundComplete")}</h3>
+              <p className="word-game-result-score">{t("wordGameCorrectScore").replace("{score}", String(score)).replace("{total}", String(roundWords.length))}</p>
               <p className="word-game-muted">
                 {score === roundWords.length
-                  ? "Прекрасно! Ты запомнил все слова."
+                  ? t("wordGamePerfect")
                   : score >= 8
-                    ? "Отличный результат. Повтори слова, которые вызвали трудности."
-                    : "Хорошее начало. Повтори слова и попробуй ещё раз."}
+                    ? t("wordGameStrongResult")
+                    : t("wordGameGoodStart")}
               </p>
-              <div className="word-game-best">Лучший результат: {Math.max(bestScore, score)} / {ROUND_SIZE}</div>
-              <button className="word-game-primary" type="button" onClick={restartQuiz}>Сыграть ещё раз</button>
+              <div className="word-game-best">{t("wordGameBestResult").replace("{score}", String(Math.max(bestScore, score)) + " / " + String(ROUND_SIZE))}</div>
+              <button className="word-game-primary" type="button" onClick={restartQuiz}>{t("wordGamePlayAgain")}</button>
             </div>
           ) : currentWord ? (
             <>
               <div className="word-game-topline">
-                <span>ВОПРОС {currentIndex + 1} ИЗ {roundWords.length}</span>
-                <strong>{score} очков</strong>
+                <span>{t("wordGameQuestionProgress").replace("{current}", String(currentIndex + 1)).replace("{total}", String(roundWords.length))}</span>
+                <strong>{t("wordGamePoints").replace("{score}", String(score))}</strong>
               </div>
               <div
                 className="word-game-progress"
                 role="progressbar"
-                aria-label="Прогресс игры"
+                aria-label={t("wordGameProgressLabel")}
                 aria-valuemin={0}
                 aria-valuemax={roundWords.length}
                 aria-valuenow={currentIndex + (selectedAnswer !== null ? 1 : 0)}
@@ -356,7 +358,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
               </div>
 
               <div className="word-game-question" aria-live="polite" aria-atomic="true">
-                <div className="word-game-prompt">Что означает это слово?</div>
+                <div className="word-game-prompt">{t("wordGameMeaningPrompt")}</div>
                 <div className="word-game-arabic" lang="ar" dir="rtl">{currentWord.arabic}</div>
                 <div className="word-game-transliteration">{currentWord.transliteration}</div>
               </div>
@@ -390,13 +392,13 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
 
               {selectedAnswer !== null && (
                 <div className={"word-game-feedback " + (selectedAnswer === currentWord.translation ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
-                  <strong>{selectedAnswer === currentWord.translation ? "Верно! Отличная работа." : "Почти! Правильный ответ:"}</strong>
+                  <strong>{selectedAnswer === currentWord.translation ? t("wordGameCorrectFeedback") : t("wordGameIncorrectFeedback")}</strong>
                   <span>{currentWord.arabic} — {currentWord.translation}</span>
                 </div>
               )}
 
               <button className="word-game-primary" type="button" onClick={goNext} disabled={selectedAnswer === null}>
-                {currentIndex === roundWords.length - 1 ? "Завершить игру" : "Следующее слово"}
+                {currentIndex === roundWords.length - 1 ? t("wordGameFinish") : t("wordGameNextWord")}
                 <span aria-hidden="true">→</span>
               </button>
             </>
@@ -406,24 +408,24 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         {gameMode === "reverse" && (
           reverseFinished ? (
             <div className="word-game-result">
-              <div className="word-game-kicker">ОБРАТНЫЙ ТЕСТ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-kicker">{t("wordGameReverseResult")}</div>
               <div className="word-game-result-icon" aria-hidden="true">{reverseScore >= 8 ? "✦" : "↻"}</div>
-              <h3>Тренировка завершена</h3>
-              <p className="word-game-result-score">{reverseScore} из {reverseDeck.length} правильных ответов</p>
-              <p className="word-game-muted">Теперь ты вспоминал не перевод по арабскому слову, а само арабское слово по русскому значению.</p>
-              <button className="word-game-primary" type="button" onClick={restartReverse}>Повторить тренировку</button>
+              <h3>{t("wordGameTrainingFinished")}</h3>
+              <p className="word-game-result-score">{t("wordGameCorrectScore").replace("{score}", String(reverseScore)).replace("{total}", String(reverseDeck.length))}</p>
+              <p className="word-game-muted">{t("wordGameReverseExplanation")}</p>
+              <button className="word-game-primary" type="button" onClick={restartReverse}>{t("wordGameRepeatTraining")}</button>
             </div>
           ) : currentReverseWord ? (
             <>
               <div className="word-game-topline">
-                <span>ОБРАТНОЕ ВСПОМИНАНИЕ · {reverseIndex + 1} ИЗ {reverseDeck.length}</span>
-                <strong>{reverseScore} верно</strong>
+                <span>{t("wordGameReverseProgress").replace("{current}", String(reverseIndex + 1)).replace("{total}", String(reverseDeck.length))}</span>
+                <strong>{t("wordGameCorrectCount").replace("{score}", String(reverseScore))}</strong>
               </div>
-              <div className="word-game-progress" role="progressbar" aria-label="Прогресс обратного теста" aria-valuemin={0} aria-valuemax={reverseDeck.length} aria-valuenow={reverseIndex + (reverseSelected !== null ? 1 : 0)}>
+              <div className="word-game-progress" role="progressbar" aria-label={t("wordGameReverseProgressLabel")} aria-valuemin={0} aria-valuemax={reverseDeck.length} aria-valuenow={reverseIndex + (reverseSelected !== null ? 1 : 0)}>
                 <span style={{ width: (((reverseIndex + (reverseSelected !== null ? 1 : 0)) / reverseDeck.length) * 100) + "%" }} />
               </div>
               <div className="word-game-question" aria-live="polite" aria-atomic="true">
-                <div className="word-game-prompt">Как будет по-арабски?</div>
+                <div className="word-game-prompt">{t("wordGameArabicPrompt")}</div>
                 <div className="word-game-reverse-meaning">«{currentReverseWord.translation}»</div>
               </div>
               <div className="word-game-options">
@@ -449,12 +451,12 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
               </div>
               {reverseSelected !== null && (
                 <div className={"word-game-feedback " + (reverseSelected === currentReverseWord.arabic ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
-                  <strong>{reverseSelected === currentReverseWord.arabic ? "Верно! Ты вспомнил арабское слово." : "Почти! Правильный ответ:"}</strong>
+                  <strong>{reverseSelected === currentReverseWord.arabic ? t("wordGameReverseCorrect") : t("wordGameIncorrectFeedback")}</strong>
                   <span lang="ar" dir="rtl">{currentReverseWord.arabic} · {currentReverseWord.transliteration} — {currentReverseWord.translation}</span>
                 </div>
               )}
               <button className="word-game-primary" type="button" onClick={nextReverse} disabled={reverseSelected === null}>
-                {reverseIndex === reverseDeck.length - 1 ? "Завершить тренировку" : "Следующее слово"}
+                {reverseIndex === reverseDeck.length - 1 ? t("wordGameFinishTraining") : t("wordGameNextWord")}
                 <span aria-hidden="true">→</span>
               </button>
             </>
@@ -464,27 +466,27 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         {gameMode === "flashcards" && (
           flashcardsFinished ? (
             <div className="word-game-result">
-              <div className="word-game-kicker">КАРТОЧКИ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-kicker">{t("wordGameCardsResult")}</div>
               <div className="word-game-result-icon" aria-hidden="true">{reviewWords.length === 0 ? "✦" : "↻"}</div>
-              <h3>Карточки просмотрены!</h3>
-              <p className="word-game-result-score">{flashcardsRemembered} из {flashcardDeck.length} вспомнил самостоятельно</p>
-              <p className="word-game-muted">{reviewWords.length === 0 ? "Отлично! Все слова отмечены как знакомые." : "Слова, которые пока трудно вспомнить, собраны отдельно."}</p>
+              <h3>{t("wordGameCardsViewed")}</h3>
+              <p className="word-game-result-score">{t("wordGameRememberedScore").replace("{remembered}", String(flashcardsRemembered)).replace("{total}", String(flashcardDeck.length))}</p>
+              <p className="word-game-muted">{reviewWords.length === 0 ? t("wordGameAllKnown") : t("wordGameHardWords")}</p>
               {reviewWords.length > 0 && (
-                <button className="word-game-primary" type="button" onClick={beginDifficultFlashcards}>Повторить сложные · {reviewWords.length}</button>
+                <button className="word-game-primary" type="button" onClick={beginDifficultFlashcards}>{t("wordGameReviewHard").replace("{count}", String(reviewWords.length))}</button>
               )}
-              <button className="word-game-secondary" type="button" onClick={beginAllFlashcards}>Начать заново · все слова</button>
+              <button className="word-game-secondary" type="button" onClick={beginAllFlashcards}>{t("wordGameStartAll")}</button>
             </div>
           ) : currentFlashcard ? (
             <>
               <div className="word-game-topline">
-                <span>КАРТОЧКА {flashcardIndex + 1} ИЗ {flashcardDeck.length}</span>
-                <strong>Помню: {flashcardsRemembered}</strong>
+                <span>{t("wordGameCardProgress").replace("{current}", String(flashcardIndex + 1)).replace("{total}", String(flashcardDeck.length))}</span>
+                <strong>{t("wordGameRemember").replace("{count}", String(flashcardsRemembered))}</strong>
               </div>
-              <div className="word-game-progress" role="progressbar" aria-label="Прогресс карточек" aria-valuemin={0} aria-valuemax={flashcardDeck.length} aria-valuenow={flashcardIndex + 1}>
+              <div className="word-game-progress" role="progressbar" aria-label={t("studyCardProgressLabel")} aria-valuemin={0} aria-valuemax={flashcardDeck.length} aria-valuenow={flashcardIndex + 1}>
                 <span style={{ width: (((flashcardIndex + 1) / flashcardDeck.length) * 100) + "%" }} />
               </div>
               <article className={"word-game-flashcard" + (flashcardRevealed ? " is-revealed" : "")}>
-                <span className="word-game-flashcard-kicker">ВСПОМНИ ЗНАЧЕНИЕ</span>
+                <span className="word-game-flashcard-kicker">{t("wordGameRememberMeaning")}</span>
                 <strong className="word-game-arabic" lang="ar" dir="rtl">{currentFlashcard.arabic}</strong>
                 {flashcardRevealed ? (
                   <>
@@ -492,15 +494,15 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                     <strong className="word-game-flashcard-translation">{currentFlashcard.translation}</strong>
                   </>
                 ) : (
-                  <p className="word-game-muted">Прочитай слово и попробуй назвать перевод до открытия ответа.</p>
+                  <p className="word-game-muted">{t("wordGameReadAndRecall")}</p>
                 )}
               </article>
               {!flashcardRevealed ? (
-                <button className="word-game-primary" type="button" onClick={() => setFlashcardRevealed(true)}>Показать ответ</button>
+                <button className="word-game-primary" type="button" onClick={() => setFlashcardRevealed(true)}>{t("showAnswer")}</button>
               ) : (
                 <div className="word-game-self-rating">
-                  <button className="word-game-secondary" type="button" onClick={() => rateFlashcard(false)}>Нужно повторить</button>
-                  <button className="word-game-primary" type="button" onClick={() => rateFlashcard(true)}>Запомнил</button>
+                  <button className="word-game-secondary" type="button" onClick={() => rateFlashcard(false)}>{t("wordGameNeedReview")}</button>
+                  <button className="word-game-primary" type="button" onClick={() => rateFlashcard(true)}>{t("wordGameRemembered")}</button>
                 </div>
               )}
             </>
@@ -510,18 +512,18 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         {gameMode === "builder" && currentSentence && (
           <>
             <div className="word-game-topline">
-              <span>СОБЕРИ ПРЕДЛОЖЕНИЕ</span>
+              <span>{t("wordGameBuildSentence")}</span>
               <strong>{sentenceIndex + 1} / {SENTENCE_PUZZLES.length}</strong>
             </div>
-            <div className="word-game-progress" role="progressbar" aria-label="Прогресс сборки предложений" aria-valuemin={0} aria-valuemax={SENTENCE_PUZZLES.length} aria-valuenow={sentenceIndex + (sentenceSolved ? 1 : 0)}>
+            <div className="word-game-progress" role="progressbar" aria-label={t("wordGameSentenceProgress")} aria-valuemin={0} aria-valuemax={SENTENCE_PUZZLES.length} aria-valuenow={sentenceIndex + (sentenceSolved ? 1 : 0)}>
               <span style={{ width: (((sentenceIndex + (sentenceSolved ? 1 : 0)) / SENTENCE_PUZZLES.length) * 100) + "%" }} />
             </div>
             <div className="word-game-builder-prompt">
-              <span>Собери предложение по переводу</span>
+              <span>{t("wordGameSentenceHint")}</span>
               <strong>«{currentSentence.translation}»</strong>
             </div>
-            <div className="word-game-builder-answer" lang="ar" dir="rtl" aria-label="Собранное предложение">
-              {selectedSentenceBlocks.length === 0 && <span className="word-game-builder-placeholder">Выбери блоки в правильном порядке</span>}
+            <div className="word-game-builder-answer" lang="ar" dir="rtl" aria-label={t("wordGameAssembledSentence")}>
+              {selectedSentenceBlocks.length === 0 && <span className="word-game-builder-placeholder">{t("wordGameChooseBlocks")}</span>}
               {selectedSentenceBlocks.map((id) => {
                 const block = sentenceBlocks.find((item) => item.id === id);
                 return block ? (
@@ -531,7 +533,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                 ) : null;
               })}
             </div>
-            <div className="word-game-builder-bank" aria-label="Доступные блоки">
+            <div className="word-game-builder-bank" aria-label={t("wordGameAvailableBlocks")}>
               {sentenceBlocks.map((block) => (
                 <button
                   key={block.id}
@@ -547,35 +549,35 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
               ))}
             </div>
             <div className="word-game-match-actions">
-              <button className="word-game-secondary" type="button" onClick={resetSentence} disabled={selectedSentenceBlocks.length === 0 || sentenceSolved}>Сбросить</button>
-              <button className="word-game-primary" type="button" onClick={checkSentence} disabled={selectedSentenceBlocks.length !== currentSentence.tokens.length || sentenceSolved}>Проверить</button>
+              <button className="word-game-secondary" type="button" onClick={resetSentence} disabled={selectedSentenceBlocks.length === 0 || sentenceSolved}>{t("wordGameReset")}</button>
+              <button className="word-game-primary" type="button" onClick={checkSentence} disabled={selectedSentenceBlocks.length !== currentSentence.tokens.length || sentenceSolved}>{t("wordGameCheck")}</button>
             </div>
             {sentenceFeedback && <p className={"word-game-match-feedback" + (sentenceSolved ? " is-correct" : " is-wrong")} role="status" aria-live="polite">{sentenceFeedback}</p>}
-            {sentenceSolved && <button className="word-game-primary" type="button" onClick={nextSentence}>Следующее предложение <span aria-hidden="true">→</span></button>}
+            {sentenceSolved && <button className="word-game-primary" type="button" onClick={nextSentence}>{t("wordGameNextSentence")} <span aria-hidden="true">→</span></button>}
           </>
         )}
 
         {gameMode === "phrases" && (
           phraseFinished ? (
             <div className="word-game-result">
-              <div className="word-game-kicker">ПОНИМАНИЕ ФРАЗ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-kicker">{t("wordGamePhraseResult")}</div>
               <div className="word-game-result-icon" aria-hidden="true">{phraseScore === phraseDeck.length ? "✦" : "📖"}</div>
-              <h3>Раунд завершён</h3>
-              <p className="word-game-result-score">{phraseScore} из {phraseDeck.length} правильных ответов</p>
-              <p className="word-game-muted">Ты учился понимать целую арабскую фразу, а не только отдельные слова.</p>
-              <button className="word-game-primary" type="button" onClick={restartPhrases}>Новый раунд</button>
+              <h3>{t("wordGamePhraseRoundComplete")}</h3>
+              <p className="word-game-result-score">{t("wordGameCorrectScore").replace("{score}", String(phraseScore)).replace("{total}", String(phraseDeck.length))}</p>
+              <p className="word-game-muted">{t("wordGamePhraseExplanation")}</p>
+              <button className="word-game-primary" type="button" onClick={restartPhrases}>{t("wordGameNewRound")}</button>
             </div>
           ) : currentPhrase ? (
             <>
               <div className="word-game-topline">
-                <span>ПОНИМАНИЕ ФРАЗ · {phraseIndex + 1} ИЗ {phraseDeck.length}</span>
-                <strong>{phraseScore} верно</strong>
+                <span>{t("wordGamePhraseProgress").replace("{current}", String(phraseIndex + 1)).replace("{total}", String(phraseDeck.length))}</span>
+                <strong>{t("wordGameCorrectCount").replace("{score}", String(phraseScore))}</strong>
               </div>
-              <div className="word-game-progress" role="progressbar" aria-label="Прогресс понимания фраз" aria-valuemin={0} aria-valuemax={phraseDeck.length} aria-valuenow={phraseIndex + (phraseSelected !== null ? 1 : 0)}>
+              <div className="word-game-progress" role="progressbar" aria-label={t("wordGamePhraseProgressLabel")} aria-valuemin={0} aria-valuemax={phraseDeck.length} aria-valuenow={phraseIndex + (phraseSelected !== null ? 1 : 0)}>
                 <span style={{ width: (((phraseIndex + (phraseSelected !== null ? 1 : 0)) / phraseDeck.length) * 100) + "%" }} />
               </div>
               <div className="word-game-question" aria-live="polite" aria-atomic="true">
-                <div className="word-game-prompt">Что означает эта фраза?</div>
+                <div className="word-game-prompt">{t("wordGamePhrasePrompt")}</div>
                 <div className="word-game-arabic word-game-phrase-question" lang="ar" dir="rtl">{currentPhrase.arabic}</div>
               </div>
               <div className="word-game-options">
@@ -601,12 +603,12 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
               </div>
               {phraseSelected !== null && (
                 <div className={"word-game-feedback " + (phraseSelected === currentPhrase.translation ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
-                  <strong>{phraseSelected === currentPhrase.translation ? "Верно! Ты понял смысл фразы." : "Почти! Правильный перевод:"}</strong>
+                  <strong>{phraseSelected === currentPhrase.translation ? t("wordGamePhraseCorrect") : t("wordGamePhraseIncorrect")}</strong>
                   <span>{currentPhrase.translation}</span>
                 </div>
               )}
               <button className="word-game-primary" type="button" onClick={nextPhrase} disabled={phraseSelected === null}>
-                {phraseIndex === phraseDeck.length - 1 ? "Завершить раунд" : "Следующая фраза"}
+                {phraseIndex === phraseDeck.length - 1 ? t("wordGameFinishRound") : t("wordGameNextPhrase")}
                 <span aria-hidden="true">→</span>
               </button>
             </>
@@ -616,24 +618,24 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         {gameMode === "matching" && (
           matchingComplete ? (
             <div className="word-game-result">
-              <div className="word-game-kicker">НАЙДИ ПАРЫ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-kicker">{t("wordGameMatchingResult")}</div>
               <div className="word-game-result-icon" aria-hidden="true">🏆</div>
-              <h3>Все пары найдены!</h3>
-              <p className="word-game-result-score">{matchingWords.length} из {matchingWords.length} пар</p>
-              <p className="word-game-muted">Попыток: {matchingAttempts}. Повтори игру, чтобы закрепить слова ещё раз.</p>
-              <button className="word-game-primary" type="button" onClick={restartMatching}>Новая подборка</button>
+              <h3>{t("wordGameAllPairsFound")}</h3>
+              <p className="word-game-result-score">{t("wordGamePairsScore").replace("{count}", String(matchingWords.length)).replace("{total}", String(matchingWords.length))}</p>
+              <p className="word-game-muted">{t("wordGameAttempts").replace("{count}", String(matchingAttempts))}</p>
+              <button className="word-game-primary" type="button" onClick={restartMatching}>{t("wordGameNewSet")}</button>
             </div>
           ) : (
             <>
               <div className="word-game-topline">
-                <span>СОЕДИНИ АРАБСКОЕ СЛОВО И ПЕРЕВОД</span>
+                <span>{t("wordGameMatchInstruction")}</span>
                 <strong>{matchedWords.length} / {matchingWords.length}</strong>
               </div>
-              <div className="word-game-progress" role="progressbar" aria-label="Найденные пары" aria-valuemin={0} aria-valuemax={matchingWords.length} aria-valuenow={matchedWords.length}>
+              <div className="word-game-progress" role="progressbar" aria-label={t("wordGameMatchedProgress")} aria-valuemin={0} aria-valuemax={matchingWords.length} aria-valuenow={matchedWords.length}>
                 <span style={{ width: ((matchedWords.length / matchingWords.length) * 100) + "%" }} />
               </div>
               <div className="word-game-match-columns">
-                <div className="word-game-match-list" aria-label="Арабские слова">
+                <div className="word-game-match-list" aria-label={t("wordGameArabicWords")}>
                   {matchingArabicOrder.map((arabic) => {
                     const isMatched = matchedWords.includes(arabic);
                     const isSelected = selectedArabic === arabic;
@@ -652,7 +654,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                     );
                   })}
                 </div>
-                <div className="word-game-match-list" aria-label="Переводы">
+                <div className="word-game-match-list" aria-label={t("wordGameTranslations")}>
                   {matchingTranslationOrder.map((translation) => {
                     const word = matchingWords.find((item) => item.translation === translation);
                     const isMatched = Boolean(word && matchedWords.includes(word.arabic));
@@ -672,8 +674,8 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                 </div>
               </div>
               <div className="word-game-match-actions">
-                <button className="word-game-secondary" type="button" onClick={() => { setSelectedArabic(null); setSelectedTranslation(null); setMatchingFeedback(""); }} disabled={!selectedArabic && !selectedTranslation}>Сбросить выбор</button>
-                <button className="word-game-primary" type="button" onClick={checkMatchingPair} disabled={!selectedArabic || !selectedTranslation}>Проверить пару</button>
+                <button className="word-game-secondary" type="button" onClick={() => { setSelectedArabic(null); setSelectedTranslation(null); setMatchingFeedback(""); }} disabled={!selectedArabic && !selectedTranslation}>{t("wordGameClearSelection")}</button>
+                <button className="word-game-primary" type="button" onClick={checkMatchingPair} disabled={!selectedArabic || !selectedTranslation}>{t("wordGameCheckPair")}</button>
               </div>
               {matchingFeedback && <p className="word-game-match-feedback" role="status" aria-live="polite">{matchingFeedback}</p>}
             </>

@@ -1,3 +1,6 @@
+import type { Language } from "./i18n/language";
+import { translate, type TranslationKey } from "./i18n/translations";
+
 export type LearningMapStage = {
   id: number;
   title: string;
@@ -21,6 +24,7 @@ type LearningMapProps = {
   stages: LearningMapStage[];
   currentStageId: number;
   achievements: LearningAchievement[];
+  language: Language;
   onSelectStage: (stageId: number) => void;
 };
 
@@ -28,8 +32,10 @@ export default function LearningMap({
   stages,
   currentStageId,
   achievements,
+  language,
   onSelectStage,
 }: LearningMapProps) {
+  const t = (key: TranslationKey) => translate(language, key);
   const completedLessons = stages.reduce((total, stage) => total + stage.completedLessons, 0);
   const totalLessons = stages.reduce((total, stage) => total + stage.lessons, 0);
   const progressPercent = totalLessons > 0
@@ -40,18 +46,18 @@ export default function LearningMap({
     <section className="learning-map" id="learning-path" aria-labelledby="learning-map-title">
       <div className="learning-map-overview">
         <div className="learning-map-overview-copy">
-          <span className="learning-map-eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</span>
-          <h2 id="learning-map-title">Путь к арабскому</h2>
-          <p>Шаг за шагом: от первых букв до чтения и простых диалогов.</p>
+          <span className="learning-map-eyebrow">{t("mapEyebrow")}</span>
+          <h2 id="learning-map-title">{t("mapTitle")}</h2>
+          <p>{t("mapDescription")}</p>
         </div>
-        <div className="learning-map-overview-score" aria-label={`Пройдено ${completedLessons} из ${totalLessons} уроков`}>
+        <div className="learning-map-overview-score" aria-label={t("overallJourney")}>
           <strong>{progressPercent}%</strong>
-          <span>всего пути</span>
+          <span>{t("overallJourney")}</span>
         </div>
         <div
           className="learning-map-overview-track"
           role="progressbar"
-          aria-label="Общий прогресс обучения"
+          aria-label={t("overallJourney")}
           aria-valuemin={0}
           aria-valuemax={totalLessons}
           aria-valuenow={completedLessons}
@@ -59,17 +65,17 @@ export default function LearningMap({
           <span style={{ width: progressPercent + "%" }} />
         </div>
         <div className="learning-map-overview-foot">
-          <span>{completedLessons} из {totalLessons} уроков пройдено</span>
-          <span>{stages.filter((stage) => stage.passed).length} из {stages.length} этапов завершено</span>
+          <span>{completedLessons} / {totalLessons} {t("totalLessons")}</span>
+          <span>{stages.filter((stage) => stage.passed).length} / {stages.length} {t("totalStages")}</span>
         </div>
       </div>
 
       <div className="learning-map-route-heading">
         <div>
-          <span className="learning-map-eyebrow">КАРТА ОБУЧЕНИЯ</span>
-          <h3>Твой следующий шаг</h3>
+          <span className="learning-map-eyebrow">{t("mapSection")}</span>
+          <h3>{t("nextStep")}</h3>
         </div>
-        <span className="learning-map-route-hint">Открывай этапы по порядку</span>
+        <span className="learning-map-route-hint">{t("orderedStages")}</span>
       </div>
 
       <ol className="learning-map-route">
@@ -82,14 +88,14 @@ export default function LearningMap({
             && stage.completedLessons === stage.lessons
             && !stage.passed;
           const stateLabel = stage.passed
-            ? "Этап завершён"
+            ? t("stageCompleted")
             : !stage.unlocked
-              ? "Сначала заверши предыдущий этап"
+              ? t("completePrevious")
               : examPending
-                ? "Уроки пройдены · пора сдавать экзамен"
+                ? t("lessonsDoneExam")
                 : isCurrent
-                  ? "Твой текущий этап"
-                  : "Этап открыт";
+                  ? t("currentStage")
+                  : t("stageOpen");
 
           return (
             <li
@@ -110,13 +116,13 @@ export default function LearningMap({
                 className="workspace-learning-stage learning-map-stage"
                 data-testid={`learning-map-stage-${stage.id}`}
                 disabled={!stage.unlocked}
-                aria-label={`Этап ${stage.id}: ${stage.title}. ${stateLabel}. ${stage.completedLessons} из ${stage.lessons} уроков.`}
+                aria-label={`${t("stageLabel")} ${stage.id}: ${stage.title}. ${stateLabel}. ${stage.completedLessons} / ${stage.lessons} ${t("lessonCount")}.`}
                 onClick={() => onSelectStage(stage.id)}
               >
                 <span className="learning-map-stage-copy">
                   <span className="learning-map-stage-topline">
-                    <span>ЭТАП {String(stage.id).padStart(2, "0")}</span>
-                    <span>{stage.completedLessons} / {stage.lessons} уроков</span>
+                    <span>{t("stageLabel")} {String(stage.id).padStart(2, "0")}</span>
+                    <span>{stage.completedLessons} / {stage.lessons} {t("lessonCount")}</span>
                   </span>
                   <strong>{stage.title}</strong>
                   <span className="learning-map-stage-description">{stage.description}</span>
@@ -137,8 +143,8 @@ export default function LearningMap({
       <section className="learning-map-achievements" aria-labelledby="learning-map-achievements-title">
         <div className="learning-map-route-heading">
           <div>
-            <span className="learning-map-eyebrow">ЗНАНИЯ, КОТОРЫЕ ОСТАЮТСЯ</span>
-            <h3 id="learning-map-achievements-title">Достижения</h3>
+            <span className="learning-map-eyebrow">{t("achievementsEyebrow")}</span>
+            <h3 id="learning-map-achievements-title">{t("achievements")}</h3>
           </div>
           <span className="learning-map-achievement-count">
             {achievements.filter((item) => item.unlocked).length} / {achievements.length}
@@ -149,7 +155,7 @@ export default function LearningMap({
             <article
               key={achievement.id}
               className={`learning-map-achievement ${achievement.unlocked ? "is-unlocked" : "is-locked"}`}
-              aria-label={`${achievement.title}: ${achievement.unlocked ? "получено" : "ещё не получено"}`}
+              aria-label={`${achievement.title}: ${achievement.unlocked ? t("received") : t("ahead")}`}
             >
               <span className="learning-map-achievement-icon" aria-hidden="true">
                 {achievement.unlocked ? achievement.icon : "· · ·"}
@@ -157,13 +163,13 @@ export default function LearningMap({
               <span className="learning-map-achievement-copy">
                 <strong>{achievement.title}</strong>
                 <span>{achievement.description}</span>
-                <em>{achievement.unlocked ? "Получено" : "Впереди"}</em>
+                <em>{achievement.unlocked ? t("received") : t("ahead")}</em>
               </span>
             </article>
           ))}
         </div>
       </section>
-      <p className="learning-map-footnote">Достижения открываются за пройденные уроки и проверенные знания. Сами знания важнее количества баллов.</p>
+      <p className="learning-map-footnote">{t("achievementFootnote")}</p>
     </section>
   );
 }
