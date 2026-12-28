@@ -21,6 +21,7 @@ import "./workspace-light-theme.css";
 import "./auth-welcome.css";
 import "./readability-and-practice.css";
 import "./i18n/language-switcher.css";
+import "./ui-simplification.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
