@@ -104,12 +104,49 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const [sentenceSolved, setSentenceSolved] = useState(false);
   const [sentenceFeedback, setSentenceFeedback] = useState("");
 
+  useEffect(() => {
+    setRoundWords(shuffle(localizedWords).slice(0, ROUND_SIZE));
+    setCurrentIndex(0);
+    setSelectedAnswer(null);
+    setScore(0);
+    setFinished(false);
+    setFlashcardDeck(shuffle(localizedWords));
+    setFlashcardIndex(0);
+    setFlashcardRevealed(false);
+    setFlashcardsFinished(false);
+    setFlashcardsRemembered(0);
+    setReviewWords([]);
+    setReverseDeck(shuffle(localizedWords).slice(0, ROUND_SIZE));
+    setReverseIndex(0);
+    setReverseSelected(null);
+    setReverseScore(0);
+    setReverseFinished(false);
+    setPhraseDeck(shuffle(localizedSentencePuzzles).slice(0, PHRASE_ROUND_SIZE));
+    setPhraseIndex(0);
+    setPhraseSelected(null);
+    setPhraseScore(0);
+    setPhraseFinished(false);
+    const nextMatchingWords = shuffle(localizedWords).slice(0, MATCH_SIZE);
+    setMatchingWords(nextMatchingWords);
+    setMatchingArabicOrder(shuffle(nextMatchingWords).map((word) => word.arabic));
+    setMatchingTranslationOrder(shuffle(nextMatchingWords).map((word) => word.translation));
+    setSelectedArabic(null);
+    setSelectedTranslation(null);
+    setMatchedWords([]);
+    setMatchingAttempts(0);
+    setMatchingFeedback("");
+    setSentenceIndex(0);
+    setSelectedSentenceBlocks([]);
+    setSentenceSolved(false);
+    setSentenceFeedback("");
+  }, [language, localizedWords, localizedSentencePuzzles]);
+
   const currentWord = roundWords[currentIndex];
   const options = useMemo(() => {
     if (!currentWord) return [];
     const distractors = shuffle(localizedWords.filter((word) => word.translation !== currentWord.translation)).slice(0, 3);
     return shuffle([currentWord, ...distractors]);
-  }, [currentWord]);
+  }, [currentWord, localizedWords]);
 
   const currentFlashcard = flashcardDeck[flashcardIndex];
   const currentReverseWord = reverseDeck[reverseIndex];
@@ -117,19 +154,19 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     if (!currentReverseWord) return [];
     const distractors = shuffle(localizedWords.filter((word) => word.arabic !== currentReverseWord.arabic)).slice(0, 3);
     return shuffle([currentReverseWord, ...distractors]);
-  }, [currentReverseWord]);
+  }, [currentReverseWord, localizedWords]);
   const currentPhrase = phraseDeck[phraseIndex];
   const phraseOptions = useMemo(() => {
     if (!currentPhrase) return [];
     const distractors = shuffle(
       [...new Set(
-        SENTENCE_PUZZLES
+        localizedSentencePuzzles
           .filter((phrase) => phrase.arabic !== currentPhrase.arabic)
           .map((phrase) => phrase.translation),
       )],
     ).slice(0, 3);
     return shuffle([...new Set([currentPhrase.translation, ...distractors])]);
-  }, [currentPhrase]);
+  }, [currentPhrase, localizedSentencePuzzles]);
   const matchingComplete = matchedWords.length === matchingWords.length;
   const currentSentence = localizedSentencePuzzles[sentenceIndex % localizedSentencePuzzles.length];
   const sentenceBlocks = useMemo(() => {
