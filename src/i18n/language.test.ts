@@ -45,5 +45,10 @@ describe("ALIFLY language preferences", () => {
     expect(translate("ru", "portalTitle")).toBe("Что будем изучать?");
     expect(translate("en", "portalTitle")).toBe("What would you like to learn?");
     expect(translate("en", "contentRussianNotice")).toContain("currently in Russian");
+    expect(translate("en", "signInByEmail")).toBe("Sign in with email");
+    expect(translate("en", "emailAlreadyRegistered")).toContain("already registered");
+    expect(translate("en", "placementChooseTitle")).toBe("Where should we start?");
+    expect(translate("en", "placementDiagnosticLanguageNote")).toContain("available in Russian only");
+    expect(translate("ru", "placementDiagnosticLanguageNote")).toContain("на русском языке");
   });
 });
