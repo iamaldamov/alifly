@@ -34,7 +34,7 @@ test("English language selection persists across reloads and course navigation",
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
   await expect(page.getByLabel("Interface language")).toHaveValue("en");
   await page.getByRole("button", { name: "Start learning Arabic" }).click();
-  await expect(page).toHaveURL(/\\/alifly\\/arabic\\/?$/);
+  await expect(page).toHaveURL(/\/alifly\/arabic\/?$/);
   await expect(page.getByRole("button", { name: "Lessons" })).toBeVisible();
   await expect(page.getByLabel("Interface language")).toHaveValue("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -44,7 +44,7 @@ test("the embedded 99 Names portal shell follows the selected interface language
   await page.goto("./");
   await page.getByLabel("Язык интерфейса").selectOption("en");
   await page.getByRole("button", { name: "Start learning the 99 Names of Allah" }).click();
-  await expect(page).toHaveURL(/\\/alifly\\/names\\/?$/);
+  await expect(page).toHaveURL(/\/alifly\/names\/?$/);
   await expect(page.getByRole("button", { name: "← All learning paths" })).toBeVisible();
   await expect(page.getByText("This course has its own language selector", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: /Open separately/ })).toBeVisible();
