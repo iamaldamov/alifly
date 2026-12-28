@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { DailyGoal } from "./DailyQuest";
 import AuthLauncher from "./auth/AuthLauncher";
 import LevelPlacement from "./LevelPlacement";
+import LearningMap, { type LearningAchievement, type LearningMapStage } from "./LearningMap";
 import { isLearningLevel, type LearningLevel } from "./learning-level";
 import { type Word, WORDS as WORD_GAME_WORDS } from "./data/arabic-vocabulary";
 import { useAuth } from "./auth/AuthContext";
@@ -10,6 +11,7 @@ import ArabicLetterNames from "./data/arabic-letter-names.json";
 import { arabicReadingLessons } from "./data/arabic-reading-lessons";
 import { arabicSentenceLessons } from "./data/arabic-sentence-lessons";
 import { normalizeCompletedLessonIds, normalizeDailyLessonIds } from "./lib/lesson-progress";
+import { getRequiredCorrectAnswers, hasPassedLesson, LESSON_PASS_PERCENT } from "./lib/lesson-mastery";
 import { appendReviewResult, createMemoryItem, getDueMemoryItems, reviewMemoryItem } from "./memory/engine";
 import { loadMemoryState, saveMemoryState } from "./memory/storage";
 import { createCloudMemoryPayload, mergeMemoryStates, parseCloudMemoryState } from "./memory/cloud";
@@ -1699,28 +1701,31 @@ export default function App() {
     if (!selectedLesson) return;
     saveCurrentMemoryAssessment();
     if (questionIndex === selectedLesson.questions.length - 1) {
+      const checkpointPassed = examMode
+        ? correctAnswers >= 8
+        : hasPassedLesson(correctAnswers, selectedLesson.questions.length);
+
       if (examMode) {
-        if (correctAnswers >= 8 && !examPassed) {
+        if (checkpointPassed && !examPassed) {
           setExamPassed(true);
         }
-      } else if (!reviewMode) {
+      } else if (!reviewMode && checkpointPassed) {
         setCompletedLessonIds((current) => current.includes(selectedLesson.id) ? current : [...current, selectedLesson.id]);
-        if (!examMode) {
-          const today = localDateKey();
-          const existingIds = dailyActivity.date === today ? dailyActivity.lessonIds : [];
-          const next: DailyActivity = {
-            date: today,
-            lessonIds: [...new Set([...existingIds, selectedLesson.id])],
-          };
-          setDailyActivity(next);
-          try {
-            localStorage.setItem(dailyActivityStorageKey(dailyUserId), JSON.stringify(next));
-          } catch {
-            // Daily progress remains available for this session if storage is blocked.
-          }
+        const today = localDateKey();
+        const existingIds = dailyActivity.date === today ? dailyActivity.lessonIds : [];
+        const next: DailyActivity = {
+          date: today,
+          lessonIds: [...new Set([...existingIds, selectedLesson.id])],
+        };
+        setDailyActivity(next);
+        try {
+          localStorage.setItem(dailyActivityStorageKey(dailyUserId), JSON.stringify(next));
+        } catch {
+          // Daily progress remains available for this session if storage is blocked.
         }
       }
-      if (!reviewMode) {
+
+      if (!reviewMode && checkpointPassed) {
         const today = localDateKey();
         if (lastStudyDate !== today) {
           const yesterday = new Date();
@@ -1757,6 +1762,49 @@ export default function App() {
     setReviewMode(false);
     setReviewMistakeIds([]);
     setExamMode(true);
+  };
+
+  const retryLessonPractice = () => {
+    if (!selectedLesson) return;
+    savedMemoryAssessmentRef.current = null;
+    setQuestionIndex(0);
+    setSelectedAnswer(null);
+    setTypedAnswer("");
+    setCorrectAnswers(0);
+    setLessonFinished(false);
+    setReportOpen(false);
+  };
+
+  const continueLearningJourney = () => {
+    if (!selectedLesson || !selectedStage) return;
+    const lessonsByStage: Record<number, Lesson[]> = {
+      1: lessons,
+      2: stageTwoLessons,
+      3: stageThreeLessons,
+      4: stageFourLessons,
+    };
+    const stageLessons = lessonsByStage[selectedStage.id] ?? [];
+    const currentIndex = stageLessons.findIndex((lesson) => lesson.id === selectedLesson.id);
+    const nextLesson = currentIndex >= 0 ? stageLessons[currentIndex + 1] : undefined;
+
+    if (nextLesson) {
+      startLesson(nextLesson);
+      return;
+    }
+    if (selectedStage.id === 1) {
+      startExam();
+      return;
+    }
+    if (selectedStage.id === 2 || selectedStage.id === 3) {
+      const nextStage = stages.find((stage) => stage.id === selectedStage.id + 1);
+      if (nextStage) {
+        setSelectedLesson(null);
+        setLessonFinished(false);
+        setSelectedStage(nextStage);
+      }
+      return;
+    }
+    closeStage();
   };
 
   const memoryForCurrentUser = memoryOwnerId === dailyUserId ? memoryState : EMPTY_MEMORY_STATE;
@@ -1922,6 +1970,103 @@ export default function App() {
         : { title: "алфавита", stageTitle: "Арабский алфавит", lessons };
   const activeRouteCompletedCount = activeRoute.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const activeRoutePercent = Math.round((activeRouteCompletedCount / activeRoute.lessons.length) * 100);
+  const lessonsByStage: Record<number, Lesson[]> = {
+    1: lessons,
+    2: stageTwoLessons,
+    3: stageThreeLessons,
+    4: stageFourLessons,
+  };
+  const selectedStageLessons = selectedStage ? lessonsByStage[selectedStage.id] ?? [] : [];
+  const selectedStageCompletedCount = selectedStageLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
+  const selectedStageProgress = selectedStageLessons.length > 0
+    ? Math.round((selectedStageCompletedCount / selectedStageLessons.length) * 100)
+    : 0;
+  const selectedStageUnlocked = selectedStage?.id === 1
+    || (selectedStage?.id === 2 && stageTwoUnlocked)
+    || (selectedStage?.id === 3 && stageThreeUnlocked)
+    || (selectedStage?.id === 4 && stageFourUnlocked);
+  const currentStageLessonIndex = selectedLesson && selectedStageLessons.length > 0
+    ? selectedStageLessons.findIndex((lesson) => lesson.id === selectedLesson.id)
+    : -1;
+  const currentLessonPassed = selectedLesson
+    ? hasPassedLesson(correctAnswers, selectedLesson.questions.length)
+    : false;
+  const currentLessonRequiredCorrect = selectedLesson
+    ? getRequiredCorrectAnswers(selectedLesson.questions.length)
+    : 0;
+  const isLastLessonInStage = currentStageLessonIndex >= 0
+    && currentStageLessonIndex === selectedStageLessons.length - 1;
+  const continueJourneyLabel = !isLastLessonInStage
+    ? "Следующий урок →"
+    : selectedStage?.id === 1
+      ? "Перейти к итоговой проверке →"
+      : selectedStage?.id === 4
+        ? "Завершить обучение"
+        : "Открыть следующий этап →";
+  const learningMapStages: LearningMapStage[] = [
+    {
+      ...stages[0],
+      completedLessons: firstStageCompletedCount,
+      unlocked: true,
+      passed: examPassed,
+    },
+    {
+      ...stages[1],
+      completedLessons: stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageTwoUnlocked,
+      passed: stageTwoLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+    {
+      ...stages[2],
+      completedLessons: stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageThreeUnlocked,
+      passed: stageThreeLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+    {
+      ...stages[3],
+      completedLessons: stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length,
+      unlocked: stageFourUnlocked,
+      passed: stageFourLessons.every((lesson) => completedLessonIds.includes(lesson.id)),
+    },
+  ];
+  const learningMapCurrentStageId = stages.find((stage) => stage.title === activeRoute.stageTitle)?.id ?? 1;
+  const learningAchievements: LearningAchievement[] = [
+    {
+      id: "first-lesson",
+      icon: "✦",
+      title: "Первый шаг",
+      description: "Завершён первый урок",
+      unlocked: completedLessonIds.length > 0,
+    },
+    {
+      id: "alphabet",
+      icon: "ا",
+      title: "Алфавит освоен",
+      description: "Сдан экзамен по буквам",
+      unlocked: examPassed,
+    },
+    {
+      id: "reading",
+      icon: "َ",
+      title: "Первое чтение",
+      description: "Завершён этап чтения",
+      unlocked: learningMapStages[1].passed,
+    },
+    {
+      id: "vocabulary",
+      icon: "ك",
+      title: "Первые слова",
+      description: "Завершён этап слов и фраз",
+      unlocked: learningMapStages[2].passed,
+    },
+    {
+      id: "dialogues",
+      icon: "م",
+      title: "Первый диалог",
+      description: "Завершён этап диалогов",
+      unlocked: learningMapStages[3].passed,
+    },
+  ];
 
   if (authLoading || progressOwnerId !== dailyUserId) {
     return <LoadingExperience />;
@@ -2013,7 +2158,7 @@ export default function App() {
           <section className="workspace-quick-actions" aria-label="Быстрый доступ к практике">
             <button type="button" onClick={() => setActiveView("practice")}><strong>Карточки</strong><span>Повтори изученные буквы.</span></button>
             <button type="button" onClick={() => setActiveView("practice")}><strong>Тест</strong><span>Проверь, что запомнил.</span></button>
-            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Мини-игра: слова</strong><span>Тренируй память в игровом формате.</span></button>
+            <button type="button" onClick={() => { setActiveView("practice"); setShowWordGame(true); }}><strong>Игровая практика</strong><span>Шесть упражнений для слов и коротких фраз.</span></button>
           </section>
 
           <section className="workspace-route-preview">
@@ -2039,27 +2184,19 @@ export default function App() {
           <section className="workspace-heading">
             <span className="workspace-eyebrow">УЧЕБНЫЙ МАРШРУТ</span>
             <h1>Уроки</h1>
-            <p>Выбери этап и продолжай с того места, где остановился.</p>
+            <p>Открывай новые этапы по мере того, как закрепляешь знания.</p>
           </section>
-          <div className="workspace-learning-list" id="learning-path">
-            {stages.map((stage) => {
-              const unlocked = stage.id === 1 || (stage.id === 2 && stageTwoUnlocked) || (stage.id === 3 && stageThreeUnlocked) || (stage.id === 4 && stageFourUnlocked);
-              const completed = stage.id === 1
-                ? firstStageCompletedCount
-                : stage.id === 2
-                  ? stageTwoLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
-                  : stage.id === 3
-                    ? stageThreeLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
-                    : stageFourLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
-              return (
-                <button key={stage.id} type="button" className={`workspace-learning-stage ${unlocked ? "" : "is-locked"}`} disabled={!unlocked} onClick={() => { setSelectedStage(stage); setSelectedLesson(null); }}>
-                  <span className="workspace-stage-icon" lang="ar" dir="rtl">{stage.icon}</span>
-                  <span className="workspace-stage-copy"><small>ЭТАП {stage.id} · {stage.lessons} УРОКОВ</small><strong>{stage.title}</strong><span>{stage.description}</span><em>{unlocked ? `${completed} уроков пройдено` : "Сначала заверши предыдущий этап"}</em></span>
-                  <span className="workspace-stage-arrow" aria-hidden="true">{unlocked ? "→" : "🔒"}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LearningMap
+            stages={learningMapStages}
+            currentStageId={learningMapCurrentStageId}
+            achievements={learningAchievements}
+            onSelectStage={(stageId) => {
+              const stage = stages.find((item) => item.id === stageId);
+              if (!stage) return;
+              setSelectedStage(stage);
+              setSelectedLesson(null);
+            }}
+          />
           <section className="workspace-method-card" aria-label="Советы по изучению букв">
             <span className="workspace-eyebrow">ПОЛЕЗНОЕ</span>
             <div className="alphabet-tips">
@@ -2092,9 +2229,9 @@ export default function App() {
             <button type="button" onClick={startReview} disabled={dueMistakes.length === 0}><strong>Работа над ошибками</strong><span>{dueMistakes.length > 0 ? `${dueMistakes.length} заданий ждут повторения` : "Пока нет заданий для повторения"}</span></button>
           </div>
           {weakMistakes.length > 0 && <button type="button" className="workspace-secondary-button workspace-weak-review" onClick={startWeakReview}>Повторить сложные вопросы · {weakMistakes.length}</button>}
-          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть мини-игру" : "Открыть мини-игру со словами"}</button>
+          <button type="button" className="workspace-game-toggle" onClick={() => setShowWordGame((visible) => !visible)}>{showWordGame ? "Скрыть игровую практику" : "Открыть игровую практику · 6 упражнений"}</button>
           {showWordGame && (
-            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем мини-игру…</div>}>
+            <Suspense fallback={<div className="workspace-practice-game" role="status">Загружаем упражнения…</div>}>
               <div className="workspace-practice-game"><WordGame onAnswer={recordWordGameAnswer} /></div>
             </Suspense>
           )}
@@ -2174,9 +2311,21 @@ export default function App() {
                 <span className="section-label">ЭТАП {selectedStage.id}</span>
                 <h2 id="stage-modal-title">{selectedStage.title}</h2>
                 <p>{selectedStage.description}</p>
+                {selectedStageUnlocked && selectedStageLessons.length > 0 && (
+                  <div className="learning-stage-summary">
+                    <div className="learning-stage-summary-top">
+                      <span>ПРОГРЕСС ЭТАПА</span>
+                      <strong>{selectedStageCompletedCount} / {selectedStageLessons.length}</strong>
+                    </div>
+                    <div className="learning-stage-summary-track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin={0} aria-valuemax={selectedStageLessons.length} aria-valuenow={selectedStageCompletedCount}>
+                      <span style={{ width: selectedStageProgress + "%" }} />
+                    </div>
+                    <p>Чтобы открыть следующий урок, набери не менее {LESSON_PASS_PERCENT}% правильных ответов.</p>
+                  </div>
+                )}
                 {selectedStage.id === 2 && stageTwoUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Сначала три краткие огласовки, затем соединение букв, сукун, долгие гласные, танвин и шадда. Уроки открываются по порядку.</p>
+                    <p className="modal-note">Сначала три краткие огласовки, затем чтение и знаки. Каждый следующий урок открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
                     {stageTwoLessons.map((lesson) => {
                       const isOpen = lesson.id === 6 || completedLessonIds.includes(lesson.id - 1);
                       const isCompleted = completedLessonIds.includes(lesson.id);
@@ -2192,7 +2341,7 @@ export default function App() {
                   </div>
                 ) : selectedStage.id === 3 && stageThreeUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи смысл, затем проверь чтение и понимание коротких фраз.</p>
+                    <p className="modal-note">Слова и первые предложения на современном литературном арабском. Изучи материал, выполни задания и набери минимум {LESSON_PASS_PERCENT}% для открытия следующего урока.</p>
                     {stageThreeLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageThreeLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2212,7 +2361,7 @@ export default function App() {
                   </div>
                 ) : selectedStage.id === 4 && stageFourUnlocked ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие.</p>
+                    <p className="modal-note">Пять коротких уроков на современном литературном арабском (MSA): приветствие, знакомство, происхождение и самочувствие. Двигайся по порядку — каждый урок нужно сдать минимум на {LESSON_PASS_PERCENT}%.</p>
                     {stageFourLessons.map((lesson, index) => {
                       const previousLesson = index > 0 ? stageFourLessons[index - 1] : undefined;
                       const isOpen = index === 0 || (previousLesson !== undefined && completedLessonIds.includes(previousLesson.id));
@@ -2232,7 +2381,7 @@ export default function App() {
                   </div>
 ) : selectedStage.id === 1 ? (
                   <div className="lesson-picker">
-                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Проходи их по порядку или повторяй для закрепления.</p>
+                    <p className="modal-note">Девять коротких уроков доступны бесплатно. Каждый следующий открывается после результата не ниже {LESSON_PASS_PERCENT}%.</p>
                     {lessons.map((lesson) => {
                       const lessonPosition = lessons.findIndex((item) => item.id === lesson.id);
                       const previousLesson = lessonPosition > 0 ? lessons[lessonPosition - 1] : undefined;
@@ -2432,14 +2581,34 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                <div className="result-symbol">✦</div>
-                <span className="section-label">{reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : "УРОК ЗАВЕРШЁН"}</span>
-                <h2 id="stage-modal-title">{reviewMode ? "Повторение завершено!" : "Отличная работа!"}</h2>
-                <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
-                <div className="result-score">{correctAnswers}/{selectedLesson.questions.length}</div>
-                <p>{correctAnswers === selectedLesson.questions.length ? "Прекрасно! Все ответы верные." : reviewMode ? "Правильные ответы вернутся через более длинный интервал, а ошибки появятся раньше." : "Хорошее начало. Возвращайся к материалу по расписанию — так он лучше закрепится."}</p>
-                <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
-                </>
+                    <div className={"result-symbol" + (!reviewMode && !currentLessonPassed ? " result-symbol-retry" : "")}>
+                      {reviewMode ? "↻" : currentLessonPassed ? "✓" : "↻"}
+                    </div>
+                    <span className="section-label">
+                      {reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : currentLessonPassed ? "КОНТРОЛЬНАЯ ПРОЙДЕНА" : "НУЖНО ЕЩЁ НЕМНОГО ПРАКТИКИ"}
+                    </span>
+                    <h2 id="stage-modal-title">
+                      {reviewMode ? "Повторение завершено!" : currentLessonPassed ? "Урок пройден!" : "Пока не хватает баллов"}
+                    </h2>
+                    <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
+                    <div className={"result-score" + (!reviewMode && !currentLessonPassed ? " result-score-retry" : "")}>
+                      {correctAnswers}/{selectedLesson.questions.length}
+                    </div>
+                    <p>
+                      {reviewMode
+                        ? "Ответы сохранены. Сложные вопросы появятся в повторении по расписанию."
+                        : currentLessonPassed
+                          ? "Отличная работа! Следующий урок теперь открыт. Продолжай путь шаг за шагом."
+                          : `Для зачёта нужно не менее ${currentLessonRequiredCorrect} правильных ответов из ${selectedLesson.questions.length}. Попробуй ещё раз — карточки изучать заново не нужно.`}
+                    </p>
+                    {reviewMode ? (
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
+                    ) : currentLessonPassed ? (
+                      <button className="primary-button modal-button" onClick={continueLearningJourney}>{continueJourneyLabel}</button>
+                    ) : (
+                      <button className="primary-button modal-button" onClick={retryLessonPractice}>Повторить задания</button>
+                    )}
+                  </>
                 )}
               </div>
             ) : currentQuestion ? (

@@ -6,9 +6,10 @@ export type { Word };
 
 const ROUND_SIZE = 10;
 const MATCH_SIZE = 6;
+const PHRASE_ROUND_SIZE = 5;
 const BEST_SCORE_KEY = "alifly-word-game-best";
 
-type ActivityMode = "quiz" | "flashcards" | "matching" | "builder";
+type ActivityMode = "quiz" | "reverse" | "flashcards" | "matching" | "builder" | "phrases";
 
 type SentencePuzzle = {
   arabic: string;
@@ -66,6 +67,18 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   const [flashcardsRemembered, setFlashcardsRemembered] = useState(0);
   const [reviewWords, setReviewWords] = useState<string[]>([]);
 
+  const [reverseDeck, setReverseDeck] = useState<Word[]>(() => shuffle(WORDS).slice(0, ROUND_SIZE));
+  const [reverseIndex, setReverseIndex] = useState(0);
+  const [reverseSelected, setReverseSelected] = useState<string | null>(null);
+  const [reverseScore, setReverseScore] = useState(0);
+  const [reverseFinished, setReverseFinished] = useState(false);
+
+  const [phraseDeck, setPhraseDeck] = useState<SentencePuzzle[]>(() => shuffle(SENTENCE_PUZZLES).slice(0, PHRASE_ROUND_SIZE));
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [phraseSelected, setPhraseSelected] = useState<string | null>(null);
+  const [phraseScore, setPhraseScore] = useState(0);
+  const [phraseFinished, setPhraseFinished] = useState(false);
+
   const [matchingWords, setMatchingWords] = useState<Word[]>(() => shuffle(WORDS).slice(0, MATCH_SIZE));
   const [matchingArabicOrder, setMatchingArabicOrder] = useState<string[]>(() => shuffle(matchingWords).map((word) => word.arabic));
   const [matchingTranslationOrder, setMatchingTranslationOrder] = useState<string[]>(() => shuffle(matchingWords).map((word) => word.translation));
@@ -88,6 +101,24 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
   }, [currentWord]);
 
   const currentFlashcard = flashcardDeck[flashcardIndex];
+  const currentReverseWord = reverseDeck[reverseIndex];
+  const reverseOptions = useMemo(() => {
+    if (!currentReverseWord) return [];
+    const distractors = shuffle(WORDS.filter((word) => word.arabic !== currentReverseWord.arabic)).slice(0, 3);
+    return shuffle([currentReverseWord, ...distractors]);
+  }, [currentReverseWord]);
+  const currentPhrase = phraseDeck[phraseIndex];
+  const phraseOptions = useMemo(() => {
+    if (!currentPhrase) return [];
+    const distractors = shuffle(
+      [...new Set(
+        SENTENCE_PUZZLES
+          .filter((phrase) => phrase.arabic !== currentPhrase.arabic)
+          .map((phrase) => phrase.translation),
+      )],
+    ).slice(0, 3);
+    return shuffle([...new Set([currentPhrase.translation, ...distractors])]);
+  }, [currentPhrase]);
   const matchingComplete = matchedWords.length === matchingWords.length;
   const currentSentence = SENTENCE_PUZZLES[sentenceIndex % SENTENCE_PUZZLES.length];
   const sentenceBlocks = useMemo(() => {
@@ -104,6 +135,54 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
     const correct = answer === currentWord.translation;
     onAnswer?.(currentWord, correct);
     if (correct) setScore((value) => value + 1);
+  };
+
+  const chooseReverseAnswer = (answer: string) => {
+    if (reverseSelected !== null || !currentReverseWord) return;
+    setReverseSelected(answer);
+    const correct = answer === currentReverseWord.arabic;
+    onAnswer?.(currentReverseWord, correct);
+    if (correct) setReverseScore((value) => value + 1);
+  };
+
+  const restartReverse = () => {
+    setReverseDeck(shuffle(WORDS).slice(0, ROUND_SIZE));
+    setReverseIndex(0);
+    setReverseSelected(null);
+    setReverseScore(0);
+    setReverseFinished(false);
+  };
+
+  const nextReverse = () => {
+    if (reverseIndex === reverseDeck.length - 1) {
+      setReverseFinished(true);
+      return;
+    }
+    setReverseIndex((index) => index + 1);
+    setReverseSelected(null);
+  };
+
+  const choosePhraseAnswer = (answer: string) => {
+    if (phraseSelected !== null || !currentPhrase) return;
+    setPhraseSelected(answer);
+    if (answer === currentPhrase.translation) setPhraseScore((value) => value + 1);
+  };
+
+  const restartPhrases = () => {
+    setPhraseDeck(shuffle(SENTENCE_PUZZLES).slice(0, PHRASE_ROUND_SIZE));
+    setPhraseIndex(0);
+    setPhraseSelected(null);
+    setPhraseScore(0);
+    setPhraseFinished(false);
+  };
+
+  const nextPhrase = () => {
+    if (phraseIndex === phraseDeck.length - 1) {
+      setPhraseFinished(true);
+      return;
+    }
+    setPhraseIndex((index) => index + 1);
+    setPhraseSelected(null);
   };
 
   const goNext = () => {
@@ -227,16 +306,18 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
         <div>
           <span className="section-label">ТРЕНИРУЙ ПАМЯТЬ</span>
           <h2 id="word-game-title">Слово за словом</h2>
-          <p>{WORDS.length} слов и четыре способа запомнить их — выбирай удобный формат.</p>
+          <p>Шесть коротких форматов: узнавай слова, вспоминай перевод и понимай фразы.</p>
         </div>
         <div className="word-game-best-pill">★ Рекорд теста: {bestScore}/{ROUND_SIZE}</div>
       </div>
 
       <div className="word-game-mode-tabs" role="group" aria-label="Формат упражнения">
         <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>Мини-тест</button>
+        <button type="button" className={gameMode === "reverse" ? "is-active" : ""} aria-pressed={gameMode === "reverse"} onClick={() => setGameMode("reverse")}>Обратный тест</button>
         <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>Карточки</button>
         <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>Найди пары</button>
         <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>Собери фразу</button>
+        <button type="button" className={gameMode === "phrases" ? "is-active" : ""} aria-pressed={gameMode === "phrases"} onClick={() => setGameMode("phrases")}>Пойми фразу</button>
       </div>
 
       <div className="word-game-card">
@@ -316,6 +397,64 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
 
               <button className="word-game-primary" type="button" onClick={goNext} disabled={selectedAnswer === null}>
                 {currentIndex === roundWords.length - 1 ? "Завершить игру" : "Следующее слово"}
+                <span aria-hidden="true">→</span>
+              </button>
+            </>
+          ) : null
+        )}
+
+        {gameMode === "reverse" && (
+          reverseFinished ? (
+            <div className="word-game-result">
+              <div className="word-game-kicker">ОБРАТНЫЙ ТЕСТ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-result-icon" aria-hidden="true">{reverseScore >= 8 ? "✦" : "↻"}</div>
+              <h3>Тренировка завершена</h3>
+              <p className="word-game-result-score">{reverseScore} из {reverseDeck.length} правильных ответов</p>
+              <p className="word-game-muted">Теперь ты вспоминал не перевод по арабскому слову, а само арабское слово по русскому значению.</p>
+              <button className="word-game-primary" type="button" onClick={restartReverse}>Повторить тренировку</button>
+            </div>
+          ) : currentReverseWord ? (
+            <>
+              <div className="word-game-topline">
+                <span>ОБРАТНОЕ ВСПОМИНАНИЕ · {reverseIndex + 1} ИЗ {reverseDeck.length}</span>
+                <strong>{reverseScore} верно</strong>
+              </div>
+              <div className="word-game-progress" role="progressbar" aria-label="Прогресс обратного теста" aria-valuemin={0} aria-valuemax={reverseDeck.length} aria-valuenow={reverseIndex + (reverseSelected !== null ? 1 : 0)}>
+                <span style={{ width: (((reverseIndex + (reverseSelected !== null ? 1 : 0)) / reverseDeck.length) * 100) + "%" }} />
+              </div>
+              <div className="word-game-question" aria-live="polite" aria-atomic="true">
+                <div className="word-game-prompt">Как будет по-арабски?</div>
+                <div className="word-game-reverse-meaning">«{currentReverseWord.translation}»</div>
+              </div>
+              <div className="word-game-options">
+                {reverseOptions.map((option) => {
+                  const isCorrect = option.arabic === currentReverseWord.arabic;
+                  const isSelected = reverseSelected === option.arabic;
+                  const stateClass = reverseSelected === null ? "" : isCorrect ? " is-correct" : isSelected ? " is-wrong" : "";
+                  return (
+                    <button
+                      key={option.arabic}
+                      type="button"
+                      className={"word-game-option word-game-option-arabic" + stateClass}
+                      lang="ar"
+                      dir="rtl"
+                      onClick={() => chooseReverseAnswer(option.arabic)}
+                      disabled={reverseSelected !== null}
+                      aria-pressed={isSelected}
+                    >
+                      {option.arabic}
+                    </button>
+                  );
+                })}
+              </div>
+              {reverseSelected !== null && (
+                <div className={"word-game-feedback " + (reverseSelected === currentReverseWord.arabic ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
+                  <strong>{reverseSelected === currentReverseWord.arabic ? "Верно! Ты вспомнил арабское слово." : "Почти! Правильный ответ:"}</strong>
+                  <span lang="ar" dir="rtl">{currentReverseWord.arabic} · {currentReverseWord.transliteration} — {currentReverseWord.translation}</span>
+                </div>
+              )}
+              <button className="word-game-primary" type="button" onClick={nextReverse} disabled={reverseSelected === null}>
+                {reverseIndex === reverseDeck.length - 1 ? "Завершить тренировку" : "Следующее слово"}
                 <span aria-hidden="true">→</span>
               </button>
             </>
@@ -414,6 +553,64 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
             {sentenceFeedback && <p className={"word-game-match-feedback" + (sentenceSolved ? " is-correct" : " is-wrong")} role="status" aria-live="polite">{sentenceFeedback}</p>}
             {sentenceSolved && <button className="word-game-primary" type="button" onClick={nextSentence}>Следующее предложение <span aria-hidden="true">→</span></button>}
           </>
+        )}
+
+        {gameMode === "phrases" && (
+          phraseFinished ? (
+            <div className="word-game-result">
+              <div className="word-game-kicker">ПОНИМАНИЕ ФРАЗ · РЕЗУЛЬТАТ</div>
+              <div className="word-game-result-icon" aria-hidden="true">{phraseScore === phraseDeck.length ? "✦" : "📖"}</div>
+              <h3>Раунд завершён</h3>
+              <p className="word-game-result-score">{phraseScore} из {phraseDeck.length} правильных ответов</p>
+              <p className="word-game-muted">Ты учился понимать целую арабскую фразу, а не только отдельные слова.</p>
+              <button className="word-game-primary" type="button" onClick={restartPhrases}>Новый раунд</button>
+            </div>
+          ) : currentPhrase ? (
+            <>
+              <div className="word-game-topline">
+                <span>ПОНИМАНИЕ ФРАЗ · {phraseIndex + 1} ИЗ {phraseDeck.length}</span>
+                <strong>{phraseScore} верно</strong>
+              </div>
+              <div className="word-game-progress" role="progressbar" aria-label="Прогресс понимания фраз" aria-valuemin={0} aria-valuemax={phraseDeck.length} aria-valuenow={phraseIndex + (phraseSelected !== null ? 1 : 0)}>
+                <span style={{ width: (((phraseIndex + (phraseSelected !== null ? 1 : 0)) / phraseDeck.length) * 100) + "%" }} />
+              </div>
+              <div className="word-game-question" aria-live="polite" aria-atomic="true">
+                <div className="word-game-prompt">Что означает эта фраза?</div>
+                <div className="word-game-arabic word-game-phrase-question" lang="ar" dir="rtl">{currentPhrase.arabic}</div>
+              </div>
+              <div className="word-game-options">
+                {phraseOptions.map((option) => {
+                  const isCorrect = option === currentPhrase.translation;
+                  const isSelected = phraseSelected === option;
+                  const stateClass = phraseSelected === null ? "" : isCorrect ? " is-correct" : isSelected ? " is-wrong" : "";
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      className={"word-game-option" + stateClass}
+                      onClick={() => choosePhraseAnswer(option)}
+                      disabled={phraseSelected !== null}
+                      aria-pressed={isSelected}
+                    >
+                      <span>{option}</span>
+                      {phraseSelected !== null && isCorrect && <span aria-hidden="true">✓</span>}
+                      {phraseSelected !== null && isSelected && !isCorrect && <span aria-hidden="true">×</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {phraseSelected !== null && (
+                <div className={"word-game-feedback " + (phraseSelected === currentPhrase.translation ? "is-correct" : "is-wrong")} role="status" aria-live="polite">
+                  <strong>{phraseSelected === currentPhrase.translation ? "Верно! Ты понял смысл фразы." : "Почти! Правильный перевод:"}</strong>
+                  <span>{currentPhrase.translation}</span>
+                </div>
+              )}
+              <button className="word-game-primary" type="button" onClick={nextPhrase} disabled={phraseSelected === null}>
+                {phraseIndex === phraseDeck.length - 1 ? "Завершить раунд" : "Следующая фраза"}
+                <span aria-hidden="true">→</span>
+              </button>
+            </>
+          ) : null
         )}
 
         {gameMode === "matching" && (

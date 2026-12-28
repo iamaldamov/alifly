@@ -2508,3 +2508,112 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Additional Arabic recall and phrase-comprehension activities */
+.word-game-reverse-meaning {
+  margin: 12px 0 20px;
+  color: var(--text, #234735);
+  font-size: clamp(26px, 5vw, 36px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.word-game-option-arabic {
+  justify-content: center;
+  font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", serif;
+  font-size: clamp(24px, 6vw, 31px);
+  line-height: 1.45;
+  text-align: center;
+}
+.word-game-phrase-question {
+  margin: 14px 0 22px;
+  font-size: clamp(42px, 10vw, 58px);
+}
+:root[data-theme="dark"] .word-game-reverse-meaning {
+  color: var(--text, #edf3e9);
+}
+
+
+/* Mastery checkpoints and guided learning path */
+.learning-stage-summary {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 16px;
+  padding: 14px 15px;
+  border: 1px solid #e1e9dd;
+  border-radius: 16px;
+  background: #f7faf4;
+}
+.learning-stage-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.learning-stage-summary-top span {
+  color: #788779;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.learning-stage-summary-top strong {
+  color: #315d42;
+  font-size: 12px;
+  font-weight: 850;
+}
+.learning-stage-summary-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6ecdf;
+}
+.learning-stage-summary-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5b916a, #a4c87a);
+  transition: width .25s ease;
+}
+.learning-stage-summary > p {
+  margin: 0;
+  color: #788779;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.result-symbol-retry {
+  background: #f8efea;
+  color: #a45b4e;
+}
+.result-score-retry {
+  border-color: #ead2cb;
+  color: #a45b4e;
+}
+:root[data-theme="dark"] .learning-stage-summary {
+  border-color: #344b3d;
+  background: #223329;
+}
+:root[data-theme="dark"] .learning-stage-summary-top span,
+:root[data-theme="dark"] .learning-stage-summary > p {
+  color: #a5b6a5;
+}
+:root[data-theme="dark"] .learning-stage-summary-top strong {
+  color: #c7e9a6;
+}
+:root[data-theme="dark"] .learning-stage-summary-track {
+  background: #34483a;
+}
+:root[data-theme="dark"] .result-symbol-retry {
+  background: #422a29;
+  color: #f2c5bd;
+}
+:root[data-theme="dark"] .result-score-retry {
+  border-color: #89554d;
+  color: #f2c5bd;
+}
+@media (max-width: 480px) {
+  .learning-stage-summary {
+    margin: 10px 0 12px;
+    padding: 12px 13px;
+  }
+}
