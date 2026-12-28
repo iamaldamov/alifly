@@ -65,6 +65,12 @@ test("English first-time sign-in and level selection stay localised", async ({ p
   await expect(page.getByLabel("Email address")).toBeVisible();
 
   await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Continue without an account" }).click();
+  await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
+  await page.getByRole("button", { name: "Start learning Arabic" }).click();
+  await expect(page.getByRole("heading", { name: "Shall we continue learning Arabic?" })).toBeVisible();
+  await page.getByRole("button", { name: "Open registration" }).click();
+  await expect(page.getByRole("heading", { name: "Discover Arabic." })).toBeVisible();
   await page.getByRole("button", { name: "Choose your learning level" }).click();
   await expect(page.getByRole("heading", { name: "Where should we start?" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Starting from zero/ })).toBeVisible();
