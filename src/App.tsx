@@ -2430,15 +2430,15 @@ export default function App() {
             ) : lessonPhase === "study" && !examMode && !reviewMode ? (
               <div className="lesson-study">
                 <div className="lesson-topline">
-                  <span className="section-label">СНАЧАЛА ИЗУЧИ</span>
-                  <span className="lesson-step">{selectedLesson.studyCards?.length ?? selectedLesson.letters.length} элементов</span>
+                  <span className="section-label">{t("studyEyebrow")}</span>
+                  <span className="lesson-step">{t("studyItemCount").replace("{count}", String(selectedLesson.studyCards?.length ?? selectedLesson.letters.length))}</span>
                 </div>
                 <h2 id="stage-modal-title">{selectedLesson.title}</h2>
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <p className="study-guidance">
                   {selectedLesson.studyCards
-                    ? "Попробуй прочитать арабскую запись и вспомнить значение. Нажми «Показать ответ», чтобы открыть транскрипцию и перевод."
-                    : "Сначала внимательно изучи карточки всех букв. Когда будешь готов, переходи к простой проверке."}
+                    ? t("studyGuidanceWords")
+                    : t("studyGuidanceLetters")}
                 </p>
                 {selectedLesson.studyCards ? (
                   (() => {
@@ -2448,11 +2448,11 @@ export default function App() {
                     return (
                       <div className="study-phrase-deck">
                         <div className="study-phrase-deck-progress">
-                          <span>КАРТОЧКА {activeStudyCardIndex + 1} ИЗ {cards.length}</span>
+                          <span>{t("studyCardCounter").replace("{current}", String(activeStudyCardIndex + 1)).replace("{total}", String(cards.length))}</span>
                           <div
                             className="study-phrase-deck-track"
                             role="progressbar"
-                            aria-label="Прогресс карточек"
+                            aria-label={t("studyCardProgressLabel")}
                             aria-valuemin={0}
                             aria-valuemax={cards.length}
                             aria-valuenow={activeStudyCardIndex + 1}
@@ -2461,7 +2461,7 @@ export default function App() {
                           </div>
                         </div>
                         <article className={`study-phrase-card study-phrase-card-single ${isStudyCardRevealed ? "is-revealed" : ""}`}>
-                          <span className="study-phrase-card-kicker">АРАБСКОЕ СЛОВО ИЛИ ФРАЗА</span>
+                          <span className="study-phrase-card-kicker">{t("arabicWordPhraseKicker")}</span>
                           <strong className="study-phrase-arabic" lang="ar" dir="rtl">{card.arabic}</strong>
                           {isStudyCardRevealed ? (
                             <>
@@ -2470,14 +2470,14 @@ export default function App() {
                               {card.note && <small>{card.note}</small>}
                             </>
                           ) : (
-                            <p className="study-phrase-hidden-hint">Попробуй прочитать и вспомнить значение до открытия ответа.</p>
+                            <p className="study-phrase-hidden-hint">{t("studyHiddenHint")}</p>
                           )}
                           <button
                             className="study-card-reveal"
                             type="button"
                             onClick={() => setIsStudyCardRevealed((value) => !value)}
                             aria-pressed={isStudyCardRevealed}
-                          >{isStudyCardRevealed ? "Скрыть ответ" : "Показать ответ"}</button>
+                          >{isStudyCardRevealed ? t("hideAnswer") : t("showAnswer")}</button>
                         </article>
                         <div className="study-phrase-navigation">
                           <button
@@ -2488,7 +2488,7 @@ export default function App() {
                               setActiveStudyCardIndex((current) => Math.max(0, current - 1));
                               setIsStudyCardRevealed(false);
                             }}
-                          >← Назад</button>
+                          >{t("previousCard")}</button>
                           <span>{activeStudyCardIndex + 1} / {cards.length}</span>
                           <button
                             className="study-phrase-nav-button"
@@ -2498,7 +2498,7 @@ export default function App() {
                               setActiveStudyCardIndex((current) => Math.min(cards.length - 1, current + 1));
                               setIsStudyCardRevealed(false);
                             }}
-                          >Далее →</button>
+                          >{t("nextCard")}</button>
                         </div>
                       </div>
                     );
@@ -2523,7 +2523,7 @@ export default function App() {
                                 try { localStorage.setItem("alifly-swipe-hint-seen", "1"); } catch { /* The hint remains one-time for this session. */ }
                               }}
                             >
-                              <span>Смахните влево</span>
+                              <span>{t("swipeLeft")}</span>
                               <span className="letter-swipe-hand" aria-hidden="true">👈</span>
                             </div>
                           )}
@@ -2552,22 +2552,22 @@ export default function App() {
                             }}
                           >
                             <div className="letter-flashcard-top">
-                              <span>БУКВА {String(activeLetterIndex + 1).padStart(2, "0")}</span>
+                              <span>{t("letterLabel").replace("{current}", String(activeLetterIndex + 1).padStart(2, "0"))}</span>
                               <span>{activeLetterIndex + 1} / {selectedLesson.letters.length}</span>
                             </div>
                             <strong className="letter-flashcard-character" lang="ar" dir="rtl">{letter.character}</strong>
                             <span className="letter-flashcard-name">{letter.name.split(" (")[0]}</span>
-                            <p className="letter-flashcard-note">{letter.note ?? "Внимательно рассмотри форму этой буквы."}</p>
+                            <p className="letter-flashcard-note">{letter.note ?? t("letterNoteFallback")}</p>
 
                           </div>
-                          <div className="letter-flashcard-progress" aria-label={`Карточка ${activeLetterIndex + 1} из ${selectedLesson.letters.length}`}>
+                          <div className="letter-flashcard-progress" aria-label={t("letterCardLabel").replace("{current}", String(activeLetterIndex + 1)).replace("{total}", String(selectedLesson.letters.length))}>
                             {selectedLesson.letters.map((item, index) => (
                               <button
                                 key={item.character}
                                 type="button"
                                 className={index === activeLetterIndex ? "letter-progress-dot is-active" : "letter-progress-dot"}
-                                data-touch-hint={`Перейти к букве ${index + 1}`}
-                                aria-label={`Перейти к букве ${index + 1}`}
+                                data-touch-hint={t("goToLetter").replace("{number}", String(index + 1))}
+                                aria-label={t("goToLetter").replace("{number}", String(index + 1))}
                                 aria-current={index === activeLetterIndex ? "step" : undefined}
                                 onClick={() => setActiveLetterIndex(index)}
                               />
@@ -2580,7 +2580,7 @@ export default function App() {
                 )}
                 {((selectedLesson.studyCards && activeStudyCardIndex === selectedLesson.studyCards.length - 1) || (!selectedLesson.studyCards && activeLetterIndex === selectedLesson.letters.length - 1)) && (
                   <button className="primary-button modal-button study-start" type="button" onClick={() => { setLessonPhase("practice"); setQuestionIndex(0); setSelectedAnswer(null); setTypedAnswer(""); }}>
-                    Перейти к закреплению →
+                    {t("continueToPractice")}
                   </button>
                 )}
               </div>
@@ -2589,7 +2589,7 @@ export default function App() {
                 {examMode ? (
                   <>
                     <div className="result-symbol">{correctAnswers >= 8 ? "✓" : "↻"}</div>
-                    <span className="section-label">ИТОГОВЫЙ ЭКЗАМЕН</span>
+                    <span className="section-label">{t("examSectionLabel")}</span>
                     <h2 id="stage-modal-title">{correctAnswers >= 8 ? t("examPassedTitle") : t("examRetryTitle")}</h2>
                     <p>{t("examResult").replace("{correct}", String(correctAnswers))}</p>
                     <div className="result-score">{correctAnswers}/10</div>
@@ -2606,28 +2606,28 @@ export default function App() {
                       {reviewMode ? "↻" : currentLessonPassed ? "✓" : "↻"}
                     </div>
                     <span className="section-label">
-                      {reviewMode ? "ТРЕНИРОВКА ПАМЯТИ ЗАВЕРШЕНА" : currentLessonPassed ? "КОНТРОЛЬНАЯ ПРОЙДЕНА" : "НУЖНО ЕЩЁ НЕМНОГО ПРАКТИКИ"}
+                      {reviewMode ? t("reviewCompletedLabel") : currentLessonPassed ? t("lessonPassedLabel") : t("needsPracticeLabel")}
                     </span>
                     <h2 id="stage-modal-title">
-                      {reviewMode ? "Повторение завершено!" : currentLessonPassed ? "Урок пройден!" : "Пока не хватает баллов"}
+                      {reviewMode ? t("reviewCompletedTitle") : currentLessonPassed ? t("lessonPassedTitle") : t("scoreNotEnoughTitle")}
                     </h2>
-                    <p>Правильных ответов: {correctAnswers} из {selectedLesson.questions.length}.</p>
+                    <p>{t("correctAnswersSummary").replace("{correct}", String(correctAnswers)).replace("{total}", String(selectedLesson.questions.length))}</p>
                     <div className={"result-score" + (!reviewMode && !currentLessonPassed ? " result-score-retry" : "")}>
                       {correctAnswers}/{selectedLesson.questions.length}
                     </div>
                     <p>
                       {reviewMode
-                        ? "Ответы сохранены. Сложные вопросы появятся в повторении по расписанию."
+                        ? t("reviewAnswersSaved")
                         : currentLessonPassed
-                          ? "Отличная работа! Следующий урок теперь открыт. Продолжай путь шаг за шагом."
-                          : `Для зачёта нужно не менее ${currentLessonRequiredCorrect} правильных ответов из ${selectedLesson.questions.length}. Попробуй ещё раз — карточки изучать заново не нужно.`}
+                          ? t("nextLessonUnlocked")
+                          : t("passRequirement").replace("{required}", String(currentLessonRequiredCorrect)).replace("{total}", String(selectedLesson.questions.length))}
                     </p>
                     {reviewMode ? (
-                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }}>К списку уроков</button>
+                      <button className="primary-button modal-button" onClick={() => { setSelectedLesson(null); setLessonFinished(false); setReviewMode(false); setReviewMistakeIds([]); setExamMode(false); }>{t("backToLessonList")}</button>
                     ) : currentLessonPassed ? (
                       <button className="primary-button modal-button" onClick={continueLearningJourney}>{continueJourneyLabel}</button>
                     ) : (
-                      <button className="primary-button modal-button" onClick={retryLessonPractice}>Повторить задания</button>
+                      <button className="primary-button modal-button" onClick={retryLessonPractice>{t("retryTasks")}</button>
                     )}
                   </>
                 )}
@@ -2635,14 +2635,14 @@ export default function App() {
             ) : currentQuestion ? (
               <>
                 <div className="lesson-topline">
-                  <span className="section-label">{examMode ? "ЭКЗАМЕН · ЭТАП 1" : reviewMode ? "ПОВТОРЕНИЕ · АКТИВНОЕ ВСПОМИНАНИЕ" : `УРОК ${selectedLesson.id} · ПРАКТИКА`}</span>
-                  <span className="lesson-step">{questionIndex + 1} из {selectedLesson.questions.length}</span>
+                  <span className="section-label">{examMode ? t("examPracticeLabel") : reviewMode ? t("reviewPracticeLabel") : t("lessonPracticeLabel").replace("{id}", String(selectedLesson.id))}</span>
+                  <span className="lesson-step">{t("questionProgress").replace("{current}", String(questionIndex + 1)).replace("{total}", String(selectedLesson.questions.length))}</span>
                 </div>
                 <div className="lesson-progress"><span style={{ width: `${((questionIndex + (selectedAnswer ? 1 : 0)) / selectedLesson.questions.length) * 100}%` }} /></div>
                 <h2 id="stage-modal-title">{selectedLesson.title}</h2>
                 <p className="lesson-intro">{selectedLesson.goal}</p>
                 <div className="question-block">
-                  <span className="question-label">ПРОВЕРЬ СЕБЯ</span>
+                  <span className="question-label">{t("checkYourself")}</span>
                   <h3>{currentQuestion.prompt}</h3>
                   {currentQuestion.mode === "recall" ? (
                     <>
@@ -2654,14 +2654,14 @@ export default function App() {
                         >{currentQuestion.stimulus}</div>
                       )}
                       <form className="recall-form" onSubmit={(event) => { event.preventDefault(); if (typedAnswer.trim()) answerQuestion(typedAnswer.trim()); }}>
-                        <label className="recall-label" htmlFor="recall-answer">Твой ответ по памяти</label>
+                        <label className="recall-label" htmlFor="recall-answer">{t("answerFromMemory")}</label>
                         <input
                           id="recall-answer"
                           className="recall-input"
                           type="text"
                           value={typedAnswer}
                           onChange={(event) => setTypedAnswer(event.target.value)}
-                          placeholder="Введи ответ..."
+                          placeholder={t("answerPlaceholder")}
                           autoComplete="off"
                           autoCapitalize="none"
                           spellCheck={false}
@@ -2669,7 +2669,7 @@ export default function App() {
                         />
                         {selectedAnswer === null && (
                           <button className="primary-button modal-button" type="submit" disabled={!typedAnswer.trim()}>
-                            Проверить ответ
+                            {t("checkAnswer")}
                           </button>
                         )}
                       </form>
@@ -2711,31 +2711,31 @@ export default function App() {
                   )}
                   {selectedAnswer !== null && (
                     <div className={`answer-feedback ${currentQuestionCorrect ? "feedback-correct" : "feedback-wrong"}`} aria-live="polite">
-                      <strong>{currentQuestionCorrect ? "Правильно!" : "Правильный ответ"}</strong>
+                      <strong>{currentQuestionCorrect ? t("correctFeedbackHeading") : t("correctAnswerHeading")}</strong>
                       <span>{currentQuestionCorrect ? currentQuestion.explanation : `${currentQuestion.correct}. ${currentQuestion.explanation}`}</span>
                     </div>
                   )}
                 </div>
-                <button type="button" className="lesson-report-trigger" onClick={() => { setReportOpen((open) => !open); setReportStatus("idle"); }} aria-expanded={reportOpen}>⚑ Сообщить о проблеме</button>
+                <button type="button" className="lesson-report-trigger" onClick={() => { setReportOpen((open) => !open); setReportStatus("idle"); }} aria-expanded={reportOpen}>{t("reportProblem")}</button>
                 {reportOpen && (
                   <form className="lesson-report-panel" onSubmit={submitLessonReport}>
-                    {reportStatus === "sent" ? <p className="lesson-report-success" role="status">Спасибо! Жалоба отправлена на проверку.</p> : (
+                    {reportStatus === "sent" ? <p className="lesson-report-success" role="status">{t("reportSent")}</p> : (
                       <>
-                        <label htmlFor="lesson-report-category">Что не так?</label>
+                        <label htmlFor="lesson-report-category">{t("reportCategoryLabel")}</label>
                         <select id="lesson-report-category" value={reportCategory} onChange={(event) => setReportCategory(event.target.value)}>
-                          <option value="incorrect_translation">Неверный перевод</option>
-                          <option value="arabic_text">Ошибка в арабском тексте</option>
-                          <option value="pronunciation">Неправильное произношение</option>
-                          <option value="incorrect_answer">Неверный правильный ответ</option>
-                          <option value="technical_issue">Техническая проблема</option>
-                          <option value="other">Другое</option>
+                          <option value="incorrect_translation">{t("reportIncorrectTranslation")}</option>
+                          <option value="arabic_text">{t("reportArabicText")}</option>
+                          <option value="pronunciation">{t("reportPronunciation")}</option>
+                          <option value="incorrect_answer">{t("reportIncorrectAnswer")}</option>
+                          <option value="technical_issue">{t("reportTechnicalIssue")}</option>
+                          <option value="other">{t("reportOther")}</option>
                         </select>
-                        <label htmlFor="lesson-report-description">Подробности (необязательно)</label>
-                        <textarea id="lesson-report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value.slice(0, 1000))} placeholder="Опиши проблему..." rows={3} maxLength={1000} />
-                        {reportStatus === "error" && <p className="lesson-report-error" role="alert">Не удалось отправить. Попробуй ещё раз позже.</p>}
+                        <label htmlFor="lesson-report-description">{t("reportDetailsOptional")}</label>
+                        <textarea id="lesson-report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value.slice(0, 1000))} placeholder={t("reportDetailsPlaceholder")} rows={3} maxLength={1000} />
+                        {reportStatus === "error" && <p className="lesson-report-error" role="alert">{t("reportSendError")}</p>}
                         <div className="lesson-report-actions">
-                          <button type="button" className="lesson-report-cancel" onClick={() => setReportOpen(false)}>Отмена</button>
-                          <button type="submit" className="lesson-report-submit" disabled={reportStatus === "sending"}>{reportStatus === "sending" ? "Отправка..." : "Отправить жалобу"}</button>
+                          <button type="button" className="lesson-report-cancel" onClick={() => setReportOpen(false)}>{t("cancel")}</button>
+                          <button type="submit" className="lesson-report-submit" disabled={reportStatus === "sending"}>{reportStatus === "sending" ? t("sending") : t("sendReport")}</button>
                         </div>
                       </>
                     )}
@@ -2743,7 +2743,7 @@ export default function App() {
                 )}
                 {selectedAnswer !== null && (
                   <button className="primary-button modal-button" onClick={nextQuestion}>
-                    {questionIndex === selectedLesson.questions.length - 1 ? "Завершить урок" : "Следующий вопрос →"}
+                    {questionIndex === selectedLesson.questions.length - 1 ? t("finishLesson") : t("nextQuestion")}
                   </button>
                 )}
               </>
