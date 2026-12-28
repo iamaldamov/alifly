@@ -180,6 +180,7 @@ export default function LevelPlacement({ currentLevel, onSelectLevel, onClose }:
           <div className="level-diagnostic-progress" aria-hidden="true">
             <span style={{ width: ((questionIndex + 1) / diagnosticQuestions.length) * 100 + "%" }} />
           </div>
+          <p className="level-placement-note" role="note">{t("placementDiagnosticLanguageNote")}</p>
           <h3>{currentQuestion.prompt}</h3>
           {currentQuestion.stimulus && (
             <div className="level-diagnostic-stimulus" lang={currentQuestion.stimulusLang ?? "ar"} dir={currentQuestion.stimulusDir ?? "rtl"}>
