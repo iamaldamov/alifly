@@ -50,6 +50,26 @@ test("the embedded 99 Names portal shell follows the selected interface language
   await expect(page.getByRole("link", { name: /Open separately/ })).toBeVisible();
 });
 
+test("English first-time sign-in and level selection stay localised", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-language", "en");
+    localStorage.removeItem("alifly-auth-prompt-dismissed");
+  });
+
+  await page.goto("./arabic/");
+  await expect(page.getByRole("heading", { name: "Discover Arabic." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue without an account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in with email" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign in with email" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in to ALIFLY" })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Choose your learning level" }).click();
+  await expect(page.getByRole("heading", { name: "Where should we start?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Starting from zero/ })).toBeVisible();
+});
+
 test("the first screen fits on a mobile viewport without vertical scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
