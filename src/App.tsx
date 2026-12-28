@@ -2270,7 +2270,7 @@ export default function App() {
           <section className="workspace-progress-panel">
             <div className="workspace-progress-title"><div><span className="panel-kicker">{t("currentRoute")}</span><h2>{activeRouteDisplayTitle}</h2></div><strong>{activeRoutePercent}%</strong></div>
             <p>{activeRouteCompletedCount} / {activeRoute.lessons.length} {t("lessonsCompleted")}</p>
-            <div className="workspace-progress-track" role="progressbar" aria-label="Прогресс текущего маршрута" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
+            <div className="workspace-progress-track" role="progressbar" aria-label={t("routeProgressLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeRoutePercent}><span style={{ width: `${activeRoutePercent}%` }} /></div>
           </section>
           <div className="workspace-stat-grid">
             <div><strong>{completedLessonIds.length}</strong><span>{t("lessonsCompleted")}</span></div>
@@ -2353,7 +2353,7 @@ export default function App() {
                       return (
                         <button key={lesson.id} className={isCompleted ? "lesson-pick lesson-pick-done" : "lesson-pick"} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lesson.id - 5).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} примеров · {lesson.questions.length} заданий</small></span>
+                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("examplesAndTasks").replace("{examples}", String(lesson.letters.length)).replace("{tasks}", String(lesson.questions.length))}</small></span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
@@ -2372,7 +2372,7 @@ export default function App() {
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
                             <strong>{lesson.title}</strong>
-                            <small>{lesson.studyCards?.length ?? 0} карточек · {lesson.questions.length} заданий</small>
+                            <small>{t("cardsAndTasks").replace("{cards}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
@@ -2392,7 +2392,7 @@ export default function App() {
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(index + 1).padStart(2, "0")}</span>
                           <span className="lesson-pick-text">
                             <strong>{lesson.title}</strong>
-                            <small>{lesson.studyCards?.length ?? 0} фраз · {lesson.questions.length} заданий</small>
+                            <small>{t("phrasesAndTasks").replace("{phrases}", String(lesson.studyCards?.length ?? 0)).replace("{tasks}", String(lesson.questions.length))}</small>
                           </span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
@@ -2411,7 +2411,7 @@ export default function App() {
                       return (
                         <button key={lesson.id} className={`lesson-pick ${isCompleted ? "lesson-pick-done" : ""}`} disabled={!isOpen} onClick={() => startLesson(lesson)}>
                           <span className="lesson-pick-number">{isCompleted ? "✓" : String(lessonPosition + 1).padStart(2, "0")}</span>
-                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{lesson.letters.length} букв · {buildLessonQuestions(lesson).length} заданий</small></span>
+                          <span className="lesson-pick-text"><strong>{lesson.title}</strong><small>{t("lettersAndTasks").replace("{letters}", String(lesson.letters.length)).replace("{tasks}", String(buildLessonQuestions(lesson).length))}</small></span>
                           <span className="lesson-pick-state">{isCompleted ? t("lessonCompletedLabel") : isOpen ? t("lessonStartLabel") : "🔒"}</span>
                         </button>
                       );
