@@ -2024,6 +2024,12 @@ export default function App() {
     ? isCorrectAnswer(currentQuestion, selectedAnswer)
     : false;
 
+  useEffect(() => {
+    if (selectedAnswer === null || !selectedLesson || lessonFinished) return;
+    const timeoutId = window.setTimeout(() => nextQuestion(), 900);
+    return () => window.clearTimeout(timeoutId);
+  }, [selectedAnswer, questionIndex, selectedLesson?.id, lessonFinished]);
+
   const submitLessonReport = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedLesson || !currentQuestion || reportStatus === "sending") return;
@@ -2823,11 +2829,6 @@ export default function App() {
                       </>
                     )}
                   </form>
-                )}
-                {selectedAnswer !== null && (
-                  <button className="primary-button modal-button" onClick={nextQuestion}>
-                    {questionIndex === selectedLesson.questions.length - 1 ? t("finishLesson") : t("nextQuestion")}
-                  </button>
                 )}
               </>
             ) : null}
