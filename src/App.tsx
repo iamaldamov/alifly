@@ -1085,7 +1085,7 @@ function withLegacyProgressDefaults(
   };
 }
 
-type WorkspaceNavIconName = "home" | "book" | "repeat" | "info";
+type WorkspaceNavIconName = "home" | "book" | "repeat" | "info" | "compass";
 
 function WorkspaceNavIcon({ name }: { name: WorkspaceNavIconName }) {
   const iconPaths = {
@@ -1115,6 +1115,12 @@ function WorkspaceNavIcon({ name }: { name: WorkspaceNavIconName }) {
         <circle cx="12" cy="12" r="10" />
         <path d="M12 16v-4" />
         <path d="M12 8h.01" />
+      </>
+    ),
+    compass: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z" />
       </>
     ),
   };
@@ -2187,6 +2193,7 @@ export default function App() {
           <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
           <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
           <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
+          <a className="sidebar-directions-link" href={import.meta.env.BASE_URL}><span><WorkspaceNavIcon name="compass" /></span>{t("allDirections")}</a>
         </nav>
         <div className="sidebar-divider sidebar-divider-lower" />
         <button type="button" className={activeView === "about" ? "sidebar-about is-active" : "sidebar-about"} onClick={() => setActiveView("about")} aria-current={activeView === "about" ? "page" : undefined}><span><WorkspaceNavIcon name="info" /></span>{t("about")}</button>
@@ -2198,7 +2205,6 @@ export default function App() {
           <span className="workspace-current-title">{{ home: t("home"), learning: t("lessons"), practice: t("practice"), progress: t("results"), about: t("about") }[activeView]}</span>
           <div className="topbar-right">
             <LanguageSwitcher />
-            <a className="workspace-directions-link" href={import.meta.env.BASE_URL}>{t("allDirections")}</a>
             <span className={streak > 0 ? "streak is-active" : "streak"} aria-label={`${streak} ${t("streak")}`}>
               <span className="streak-icon" aria-hidden="true">🔥</span>
               <span className="streak-count">{streak}</span>
@@ -2404,6 +2410,7 @@ export default function App() {
         <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
         <button type="button" className={activeView === "learning" ? "is-active" : ""} onClick={() => setActiveView("learning")} aria-current={activeView === "learning" ? "page" : undefined}><span><WorkspaceNavIcon name="book" /></span>{t("lessons")}</button>
         <button type="button" className={activeView === "practice" ? "is-active" : ""} onClick={() => setActiveView("practice")} aria-current={activeView === "practice" ? "page" : undefined}><span><WorkspaceNavIcon name="repeat" /></span>{t("practice")}</button>
+        <a className="mobile-directions-link" href={import.meta.env.BASE_URL}><span><WorkspaceNavIcon name="compass" /></span>{t("allDirections")}</a>
       </nav>
 
       {selectedStage && (

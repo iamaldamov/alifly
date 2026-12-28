@@ -31,7 +31,7 @@ test("homepage exposes a usable main landmark", async ({ page }) => {
 test("Arabic course has a visible link back to all learning directions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./arabic/");
-  const directionsLink = page.getByRole("link", { name: "← Все направления" });
+  const directionsLink = page.getByRole("link", { name: "Все направления" });
   await expect(directionsLink).toBeVisible();
   await directionsLink.click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/");
