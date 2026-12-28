@@ -3,6 +3,8 @@ import type { Language } from "./language";
 const messages = {
   ru: {
     language: "Язык интерфейса",
+    mainNavigation: "Основная навигация",
+    mobileNavigation: "Навигация по разделам",
     portalEyebrow: "ALIFLY · ОБУЧЕНИЕ",
     portalTitle: "Что будем изучать?",
     portalDescription: "Выбери одно из двух направлений.",
@@ -160,6 +162,8 @@ const messages = {
   },
   en: {
     language: "Interface language",
+    mainNavigation: "Main navigation",
+    mobileNavigation: "Section navigation",
     portalEyebrow: "ALIFLY · LEARNING",
     portalTitle: "What would you like to learn?",
     portalDescription: "Choose one of the two learning paths.",
