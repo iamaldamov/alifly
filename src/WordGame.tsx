@@ -316,7 +316,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
       <div className="word-game-mode-tabs" role="group" aria-label={t("wordGameModeLabel")}>
         <button type="button" className={gameMode === "quiz" ? "is-active" : ""} aria-pressed={gameMode === "quiz"} onClick={() => setGameMode("quiz")}>{t("wordGameMiniQuiz")}</button>
         <button type="button" className={gameMode === "reverse" ? "is-active" : ""} aria-pressed={gameMode === "reverse"} onClick={() => setGameMode("reverse")}>{t("wordGameReverseQuiz")}</button>
-        <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>Карточки</button>
+        <button type="button" className={gameMode === "flashcards" ? "is-active" : ""} aria-pressed={gameMode === "flashcards"} onClick={() => setGameMode("flashcards")}>{t("flashcards")}</button>
         <button type="button" className={gameMode === "matching" ? "is-active" : ""} aria-pressed={gameMode === "matching"} onClick={() => setGameMode("matching")}>{t("wordGameFindPairs")}</button>
         <button type="button" className={gameMode === "builder" ? "is-active" : ""} aria-pressed={gameMode === "builder"} onClick={() => setGameMode("builder")}>{t("wordGameBuildPhrase")}</button>
         <button type="button" className={gameMode === "phrases" ? "is-active" : ""} aria-pressed={gameMode === "phrases"} onClick={() => setGameMode("phrases")}>{t("wordGameUnderstandPhrase")}</button>
@@ -674,7 +674,7 @@ export default function WordGame({ onAnswer }: { onAnswer?: (word: Word, correct
                 </div>
               </div>
               <div className="word-game-match-actions">
-                <button className="word-game-secondary" type="button" onClick={() => { setSelectedArabic(null); setSelectedTranslation(null); setMatchingFeedback(""); }} disabled={!selectedArabic && !selectedTranslation}>Сбросить выбор</button>
+                <button className="word-game-secondary" type="button" onClick={() => { setSelectedArabic(null); setSelectedTranslation(null); setMatchingFeedback(""); }} disabled={!selectedArabic && !selectedTranslation}>{t("wordGameClearSelection")}</button>
                 <button className="word-game-primary" type="button" onClick={checkMatchingPair} disabled={!selectedArabic || !selectedTranslation}>{t("wordGameCheckPair")}</button>
               </div>
               {matchingFeedback && <p className="word-game-match-feedback" role="status" aria-live="polite">{matchingFeedback}</p>}
