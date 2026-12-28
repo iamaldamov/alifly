@@ -61,6 +61,12 @@ test("English word game controls use translated labels", async ({ page }) => {
   await expect(modes.getByRole("button", { name: "Find the pairs" })).toBeVisible();
   await expect(modes.getByRole("button", { name: "Build a phrase" })).toBeVisible();
   await expect(modes.getByRole("button", { name: "Understand a phrase" })).toBeVisible();
+
+  await modes.getByRole("button", { name: "Build a phrase" }).click();
+  await expect(page.locator(".word-game-builder-prompt")).not.toContainText(/[А-Яа-яЁё]/);
+
+  await modes.getByRole("button", { name: "Understand a phrase" }).click();
+  await expect(page.locator(".word-game-question")).not.toContainText(/[А-Яа-яЁё]/);
 });
 
 test("stage two remains locked until the first-stage exam is passed or placement starts later", async ({ page }) => {
@@ -92,6 +98,7 @@ test("English short-vowel lesson translates the generated practice questions", a
   await expect(page.getByRole("heading", { name: "Fatḥa: the short /a/ sound" })).toBeVisible();
   await expect(page.locator(".letter-flashcard-name")).toHaveText("ba");
   await expect(page.locator(".letter-flashcard-note")).not.toContainText(/[А-Яа-яЁё]/);
+  await page.locator(".letter-progress-dot").last().click();
 
   await page.locator(".study-start").click();
   const question = page.locator(".question-block");
@@ -116,6 +123,7 @@ test("English advanced reading lesson translates letters, questions and answers"
   await expect(page.getByRole("heading", { name: "Joining letters: your first word" })).toBeVisible();
   await expect(page.locator(".letter-flashcard-name")).toContainText("kataba");
   await expect(page.locator(".letter-flashcard-note")).not.toContainText(/[А-Яа-яЁё]/);
+  await page.locator(".letter-progress-dot").last().click();
 
   await page.locator(".study-start").click();
   const question = page.locator(".question-block");
@@ -141,6 +149,9 @@ test("English vocabulary lessons translate cards and generated answer options", 
   await expect(flashcard).toContainText("kitāb");
   await expect(flashcard).toContainText("book");
   await expect(flashcard).not.toContainText(/[А-Яа-яЁё]/);
+  await page.locator(".study-phrase-nav-button").last().click();
+  await page.locator(".study-phrase-nav-button").last().click();
+  await page.locator(".study-phrase-nav-button").last().click();
 
   await page.locator(".study-start").click();
   const question = page.locator(".question-block");
@@ -166,6 +177,9 @@ test("English greeting dialogue keeps Arabic and translates the meaning", async 
   await flashcard.getByRole("button", { name: "Show answer" }).click();
   await expect(flashcard).toContainText("Peace be upon you");
   await expect(flashcard).not.toContainText(/[А-Яа-яЁё]/);
+  await page.locator(".study-phrase-nav-button").last().click();
+  await page.locator(".study-phrase-nav-button").last().click();
+  await page.locator(".study-phrase-nav-button").last().click();
 
   await page.locator(".study-start").click();
   const question = page.locator(".question-block");
@@ -184,8 +198,8 @@ test("English alphabet exam uses English questions and letter names", async ({ p
 
   await page.goto("./arabic/lessons/");
   await page.locator(".workspace-learning-stage").first().click();
-  await expect(page.getByRole("button", { name: /Alphabet exam/ })).toBeEnabled();
-  await page.getByRole("button", { name: /Alphabet exam/ }).click();
+  await expect(page.getByRole("button", { name: /Final exam/ })).toBeEnabled();
+  await page.getByRole("button", { name: /Final exam/ }).click();
 
   await expect(page.getByRole("heading", { name: "Final alphabet exam" })).toBeVisible();
   const question = page.locator(".question-block");
