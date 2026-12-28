@@ -1,0 +1,49 @@
+.alifly-language-switcher {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
+.alifly-language-switcher select {
+  min-height: 38px;
+  max-width: 112px;
+  padding: 0 30px 0 12px;
+  border: 1px solid rgba(112, 132, 117, .25);
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(255, 255, 255, .72);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.alifly-language-switcher select:focus-visible {
+  outline: 2px solid #6f9c79;
+  outline-offset: 3px;
+}
+.workspace-topbar .alifly-language-switcher {
+  margin-inline-end: 4px;
+}
+.i18n-content-notice {
+  width: min(100% - 44px, 1120px);
+  margin: 12px auto 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(126, 145, 130, .2);
+  border-radius: 10px;
+  color: #647267;
+  background: rgba(255, 255, 255, .58);
+  font-size: 11px;
+  line-height: 1.5;
+}
+@media (max-width: 620px) {
+  .alifly-language-switcher select {
+    min-height: 36px;
+    max-width: 96px;
+    padding-inline: 9px 24px;
+    font-size: 11px;
+  }
+  .i18n-content-notice {
+    width: calc(100% - 28px);
+    margin-top: 8px;
+    font-size: 10px;
+  }
+}
