@@ -25,6 +25,25 @@ test("the learning path shows progress and locks lessons in order", async ({ pag
   await expect(lessons.nth(1)).toBeDisabled();
 });
 
+test("English learning map and stage picker use the selected language", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-auth-prompt-dismissed", "1");
+    localStorage.setItem("alifly-language", "en");
+  });
+
+  await page.goto("./arabic/lessons/");
+  await expect(page.getByRole("heading", { name: "Lessons" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your path to Arabic" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
+
+  const firstStage = page.locator(".learning-map-stage").first();
+  await expect(firstStage).toHaveAttribute("aria-label", /STAGE 1: Arabic alphabet/);
+  await firstStage.click();
+  await expect(page.getByRole("heading", { name: "Arabic alphabet" })).toBeVisible();
+  await expect(page.getByText("STAGE PROGRESS", { exact: true })).toBeVisible();
+  await expect(page.getByText(/To unlock the next lesson, score at least 80% correct/)).toBeVisible();
+});
+
 test("stage two remains locked until the first-stage exam is passed or placement starts later", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("alifly-auth-prompt-dismissed", "1");
