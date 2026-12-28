@@ -1167,3 +1167,18 @@ body {
   .learning-map-stage-track > span,
   .learning-map-stage.workspace-learning-stage { transition: none; }
 }
+
+
+/* Keep the expanded practice entry inside narrow mobile viewports. */
+.workspace-game-toggle {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
