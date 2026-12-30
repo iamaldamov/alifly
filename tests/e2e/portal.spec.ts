@@ -27,7 +27,7 @@ test("the 99 Names course is embedded with a direct fallback link", async ({ pag
 
 test("English language selection persists across reloads and course navigation", async ({ page }) => {
   await page.goto("./");
-  await page.getByLabel("Язык интерфейса").click();
+  await page.locator("details.alifly-language-switcher > summary").click();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -46,7 +46,7 @@ test("English language selection persists across reloads and course navigation",
 
 test("the embedded 99 Names portal shell follows the selected interface language", async ({ page }) => {
   await page.goto("./");
-  await page.getByLabel("Язык интерфейса").click();
+  await page.locator("details.alifly-language-switcher > summary").click();
   await page.getByRole("button", { name: "English" }).click();
   await page.getByRole("button", { name: "Start learning the 99 Names of Allah" }).click();
   await expect(page).toHaveURL(/\/alifly\/names\/?$/);
