@@ -17,6 +17,7 @@ import {
 import "./prayer-times.css";
 
 const SAVED_LOCATION_KEY = "alifly-prayer-location-v1";
+const SAVED_SETTINGS_KEY = "alifly-prayer-settings-v1";
 const GEONAMES_USERNAME = import.meta.env.VITE_GEONAMES_USERNAME ?? "";
 
 const FALLBACK_TIME_ZONES = [
@@ -59,6 +60,34 @@ function getAvailableTimeZones(): string[] {
 }
 
 const TIME_ZONE_OPTIONS = getAvailableTimeZones();
+
+interface SavedPrayerSettings {
+  methodId: PrayerCalculationMethodId | "";
+  asrMadhab: AsrMadhab | "";
+  highLatitudeRule: HighLatitudeRuleId | "";
+}
+
+function readRememberedSettings(): SavedPrayerSettings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_SETTINGS_KEY) || "{}") as Record<string, unknown>;
+    return {
+      methodId: METHOD_OPTIONS.some((option) => option.value === raw.methodId)
+        ? raw.methodId as PrayerCalculationMethodId
+        : "",
+      asrMadhab: raw.asrMadhab === "hanafi" || raw.asrMadhab === "shafi"
+        ? raw.asrMadhab
+        : "",
+      highLatitudeRule:
+        raw.highLatitudeRule === "middle-of-the-night" ||
+        raw.highLatitudeRule === "seventh-of-the-night" ||
+        raw.highLatitudeRule === "twilight-angle"
+          ? raw.highLatitudeRule
+          : "",
+    };
+  } catch {
+    return { methodId: "", asrMadhab: "", highLatitudeRule: "" };
+  }
+}
 
 interface LocationDraft {
   label: string;
@@ -159,7 +188,7 @@ export default function PrayerTimesPage() {
         middleNight: "Середина ночи",
         seventhNight: "Одна седьмая ночи",
         twilightAngle: "Угол сумерек",
-        settingsNote: "Разные методы и настройки могут давать разные результаты. Сверяй выбор с расписанием своей местной мечети.",
+        settingsNote: "Разные методы и настройки могут давать разные результаты. Выбор сохраняется только на этом устройстве. Сверяй расписание с местной мечетью.",
         date: "Местная дата",
         timetable: "Пять обязательных намазов",
         fajr: "Фаджр",
@@ -218,7 +247,7 @@ export default function PrayerTimesPage() {
         middleNight: "Middle of the night",
         seventhNight: "One seventh of the night",
         twilightAngle: "Twilight angle",
-        settingsNote: "Different methods and settings can produce different results. Check your choice against your local mosque timetable.",
+        settingsNote: "Different methods and settings can produce different results. Your choices are saved only on this device. Check against your local mosque timetable.",
         date: "Local date",
         timetable: "Five daily prayers",
         fajr: "Fajr",
@@ -244,15 +273,32 @@ export default function PrayerTimesPage() {
   const [resolvingLocation, setResolvingLocation] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
   const [locationError, setLocationError] = useState("");
-  const [methodId, setMethodId] = useState<PrayerCalculationMethodId | "">("");
-  const [asrMadhab, setAsrMadhab] = useState<AsrMadhab | "">("");
-  const [highLatitudeRule, setHighLatitudeRule] = useState<HighLatitudeRuleId | "">("");
+  const [initialSettings] = useState(readRememberedSettings);
+  const [methodId, setMethodId] = useState<PrayerCalculationMethodId | "">(initialSettings.methodId);
+  const [asrMadhab, setAsrMadhab] = useState<AsrMadhab | "">(initialSettings.asrMadhab);
+  const [highLatitudeRule, setHighLatitudeRule] = useState<HighLatitudeRuleId | "">(initialSettings.highLatitudeRule);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    try {
+      if (methodId && asrMadhab && highLatitudeRule) {
+        localStorage.setItem(SAVED_SETTINGS_KEY, JSON.stringify({
+          methodId,
+          asrMadhab,
+          highLatitudeRule,
+        }));
+      } else {
+        localStorage.removeItem(SAVED_SETTINGS_KEY);
+      }
+    } catch {
+      // Calculation settings remain usable for the current page when storage is unavailable.
+    }
+  }, [methodId, asrMadhab, highLatitudeRule]);
 
   const result = useMemo(() => {
     if (!location || !methodId || !asrMadhab || !highLatitudeRule) return null;
