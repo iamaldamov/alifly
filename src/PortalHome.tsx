@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
+import { platformModules } from "./platform/modules";
 import "./portal-home.css";
 
 export default function PortalHome() {
@@ -26,25 +27,24 @@ export default function PortalHome() {
           </div>
 
           <section className="portal-course-grid" aria-label={t("portalTitle")}>
-            <button className="portal-course-card portal-course-card--arabic" type="button"
-              onClick={() => navigate("/arabic/")} aria-label={t("startArabic")}>
-              <span className="portal-course-symbol" lang="ar" dir="rtl" aria-hidden="true">ا</span>
-              <span className="portal-course-copy">
-                <span className="portal-course-title">{t("arabicCourse")}</span>
-                <span className="portal-course-description">{t("arabicCourseDescription")}</span>
-              </span>
-              <span className="portal-course-arrow" aria-hidden="true">→</span>
-            </button>
-
-            <button className="portal-course-card portal-course-card--names" type="button"
-              onClick={() => navigate("/names/")} aria-label={t("startNames")}>
-              <span className="portal-course-symbol portal-course-symbol--names" lang="ar" dir="rtl" aria-hidden="true">ﷲ</span>
-              <span className="portal-course-copy">
-                <span className="portal-course-title">{t("namesCourse")}</span>
-                <span className="portal-course-description">{t("namesCourseDescription")}</span>
-              </span>
-              <span className="portal-course-arrow" aria-hidden="true">→</span>
-            </button>
+            {platformModules.map((module) => (
+              <button
+                key={module.id}
+                className={`portal-course-card portal-course-card--${module.id}`}
+                type="button"
+                onClick={() => navigate(module.route)}
+                aria-label={t(module.titleKey)}
+              >
+                <span className="portal-course-symbol" lang="ar" dir="rtl" aria-hidden="true">
+                  {module.symbol}
+                </span>
+                <span className="portal-course-copy">
+                  <span className="portal-course-title">{t(module.titleKey)}</span>
+                  <span className="portal-course-description">{t(module.descriptionKey)}</span>
+                </span>
+                <span className="portal-course-arrow" aria-hidden="true">→</span>
+              </button>
+            ))}
           </section>
         </section>
 
