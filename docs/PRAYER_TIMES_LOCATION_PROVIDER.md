@@ -1,6 +1,6 @@
 # Prayer times: location search and privacy
 
-Status: implementation note for the first browser-based release.
+Status: implementation and privacy note for the first browser prototype. City search is not enabled in the public deployment.
 
 ## How a location is selected
 
@@ -16,7 +16,7 @@ The app never silently uses the device time zone as the selected place's time zo
 
 The optional city-search adapter uses the official GeoNames JSON web services:
 
-- City search: `https://secure.geonames.org/searchJSON`
+- City search: `https://secure.geonames.org/searchJSON` (`style=FULL`, name-matched results)
 - Time-zone lookup: `https://secure.geonames.org/timezoneJSON`
 
 GeoNames requires users to register their own username and enable web services. The `demo` account must not be used by applications or tests.
@@ -27,7 +27,7 @@ The service terms currently state:
 - The free web-service quota is 10,000 credits per day and 1,000 per hour per application username.
 - The data is supplied as-is, without a warranty of accuracy or completeness.
 
-The UI includes an attribution link. The app uses GeoNames only after an explicit user search or selection. It does not send browser GPS coordinates to the provider when the user chooses the device-location path.
+The UI links to GeoNames and the CC BY 4.0 license. Search is explicit (submit button, not autocomplete) and only the selected city's coordinates are sent to GeoNames to resolve its time-zone name. Browser GPS coordinates are not sent to GeoNames.
 
 ## Configuration
 
@@ -37,9 +37,11 @@ Set the optional Vite variable locally:
 VITE_GEONAMES_USERNAME=your_geonames_username
 ```
 
-For GitHub Pages, add a repository Actions **variable** named `VITE_GEONAMES_USERNAME`. It is a public service identifier, not a password or API secret: Vite embeds it in the static client bundle. Do not put an account password or private API token in this variable.
+The username is not a secret: Vite embeds it in the static client bundle and every visitor can read it. All visitors would share the same GeoNames quota, so a public application could be rate-limited by accidental or automated traffic. The variable is therefore **not passed to the public GitHub Pages build**. Do not add it to the production Actions variables.
 
-Until configured, city search stays disabled. Manual coordinates and user-approved device geolocation remain available.
+A developer can use their own account in a local `.env.local` for controlled testing. Public city search needs a server-side proxy with per-client rate limits, caching, abuse controls, and quota monitoring before it is enabled in production. Do not expose an account password or private token in the frontend.
+
+Until that proxy exists, city search stays disabled in the public deployment. Manual coordinates and user-approved device geolocation remain available.
 
 ## Privacy and storage
 
@@ -52,7 +54,13 @@ Until configured, city search stays disabled. Manual coordinates and user-approv
 
 ## Provider limits and future scale
 
-GeoNames' free quota is a service limit, not a guaranteed uptime commitment. Monitor its use and failures before promoting global city search at scale. Keep provider code isolated so a paid or self-hosted geocoding service can replace it without changing the calculation engine or UI contract.
+The GeoNames free quota is 10,000 credits per day and 1,000 per hour per username; these are service limits, not uptime commitments. Each public browser request consumes shared quota, and client-side rate-limiting can be bypassed. A public proxy must therefore cache normalized searches and time-zone lookups, enforce per-client and total rate limits, and monitor provider failures. Keep provider code isolated so a paid or self-hosted geocoding service can replace it without changing the calculation engine or UI contract.
+
+Official references:
+- https://www.geonames.org/export/geonames-search.html
+- https://www.geonames.org/export/web-services.html
+- https://www.geonames.org/export/
+- https://creativecommons.org/licenses/by/4.0/
 
 Do not switch to the public OpenStreetMap Nominatim endpoint for client-side autocomplete; its current public-service policy forbids that pattern and imposes a strict shared request limit. The current implementation deliberately uses manual submit and a provider with commercial-use terms.
 
