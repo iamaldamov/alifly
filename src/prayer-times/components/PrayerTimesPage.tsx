@@ -42,7 +42,7 @@ const METHOD_OPTIONS: Array<{ value: PrayerCalculationMethodId; labelRu: string;
   { value: "qatar", labelRu: "Катар", labelEn: "Qatar" },
   { value: "singapore", labelRu: "Сингапур", labelEn: "Singapore" },
   { value: "tehran", labelRu: "Тегеран", labelEn: "Tehran" },
-  { value: "turkey", labelRu: "Турция (Diyanet)", labelEn: "Turkey (Diyanet)" },
+  { value: "turkey", labelRu: "Турецкий расчётный пресет", labelEn: "Turkey calculation preset" },
 ];
 
 function getAvailableTimeZones(): string[] {
@@ -624,7 +624,11 @@ export default function PrayerTimesPage() {
         </section>
 
         <footer className="prayer-footer">
-          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">{copy.source}</a>
+          <span>
+            <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">{copy.source}</a>
+            {" · "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          </span>
           <span>ALIFLY · {isRussian ? "Бесплатно · Без рекламы" : "Free · No ads"}</span>
         </footer>
       </div>
