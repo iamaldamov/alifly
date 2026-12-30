@@ -17,7 +17,7 @@ The module registry lives in `src/platform/modules.ts`. Only working modules bel
 
 Prioritize research and staged delivery in this order:
 
-1. Prayer times and prayer reminders, with reliable location and calculation-method settings.
+1. Prayer times with reliable location and calculation-method settings; a personal qada-prayer planner is a separate follow-up feature after the timetable foundation is stable and its religious wording is reviewed.
 2. Quran reading, translation, audio, and bookmarks.
 3. Daily adhkar and dua with verified sources.
 4. Islamic learning, including the existing Arabic and 99 Names modules.
