@@ -17,11 +17,12 @@ The current draft PR #184 adds an isolated prayer-times route and a first browse
 
 Prioritize research and staged delivery in this order:
 
-1. Prayer times first: reliable local calculation, selected location and calculation settings. Notifications/adhan reminders and the separate qada planner come only after the timetable is verified.
-2. Quran reading, translation, audio, and bookmarks.
-3. Daily adhkar and dua with verified sources.
-4. Islamic learning, including the existing Arabic and 99 Names modules.
-5. A focused personal-finance tool: income, expenses, categories, budget overview, and zakat calculation only after its methodology is reviewed by qualified scholars.
+1. **Prayer times:** reliable local calculation, selected location and explicit calculation settings. Verify it against independent timetables before launch. Notifications/adhan reminders and the separate qada planner come only after the core timetable is trusted.
+2. **Qada planner:** a private local-first tracker based only on the user's own estimate, with per-prayer counts, calendar/list history, and a flexible personal pace. No automatic religious conclusions or fixed quota. See `docs/QADA_PRAYER_PLANNER_SPEC.md`.
+3. **Quran:** reading, translations of meanings, audio, and bookmarks with sourced content.
+4. **Daily adhkar and dua:** verified text, references, and audio where appropriate.
+5. **Islamic learning:** the existing Arabic and 99 Names modules.
+6. **Personal finance:** a local-first ledger, spending categories, circular chart, budgets, and savings goals. Zakat is a separate, scholar-reviewed methodology—not an inference from expense labels. See `docs/FINANCE_MODULE_SPEC.md`.
 
 This is a candidate roadmap, not a claim that these features are already implemented or that demand has been validated in every country.
 
