@@ -33,7 +33,7 @@ export default function PortalHome() {
                 className={`portal-course-card portal-course-card--${module.id}`}
                 type="button"
                 onClick={() => navigate(module.route)}
-                aria-label={t(module.titleKey)}
+                aria-label={t(module.actionLabelKey)}
               >
                 <span className="portal-course-symbol" lang="ar" dir="rtl" aria-hidden="true">
                   {module.symbol}
