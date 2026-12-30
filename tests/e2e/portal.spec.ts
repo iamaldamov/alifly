@@ -33,13 +33,13 @@ test("English language selection persists across reloads and course navigation",
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.reload();
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
-  await page.getByLabel("Interface language").click();
+  await page.locator("details.alifly-language-switcher > summary").click();
   await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Interface language").click();
+  await page.locator("details.alifly-language-switcher > summary").click();
   await page.getByRole("button", { name: "Start learning Arabic" }).click();
   await expect(page).toHaveURL(/\/alifly\/arabic\/?$/);
   await expect(page.getByRole("button", { name: "Lessons" })).toBeVisible();
-  await page.getByLabel("Interface language").click();
+  await page.locator("details.alifly-language-switcher > summary").click();
   await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
