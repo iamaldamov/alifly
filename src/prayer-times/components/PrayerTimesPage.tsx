@@ -143,6 +143,12 @@ export default function PrayerTimesPage() {
   const { language } = useLanguage();
   const isRussian = language === "ru";
   const locale = isRussian ? "ru-RU" : "en-GB";
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = isRussian ? "Время намазов | ALIFLY" : "Prayer times | ALIFLY";
+    return () => { document.title = previousTitle; };
+  }, [isRussian]);
   const copy = isRussian
     ? {
         back: "Все направления",
