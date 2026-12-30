@@ -518,25 +518,28 @@ export default function PrayerTimesPage() {
           </button>
           <p className="prayer-help">{copy.deviceLocationNote}</p>
 
-          <form className="prayer-city-search" onSubmit={handleCitySearch}>
-            <label htmlFor="prayer-city-query">{copy.citySearch}</label>
-            <div className="prayer-inline-form">
-              <input
-                id="prayer-city-query"
-                type="search"
-                maxLength={80}
-                minLength={2}
-                value={cityQuery}
-                onChange={(event) => setCityQuery(event.target.value)}
-                placeholder={copy.cityPlaceholder}
-              />
-              <button type="submit" disabled={!GEONAMES_USERNAME || searching || cityQuery.trim().length < 2}>
-                {searching ? "…" : copy.search}
-              </button>
-            </div>
-            <p className="prayer-help">{!GEONAMES_USERNAME ? copy.searchUnavailable : copy.citySearchPrivacy}</p>
-          </form>
-
+          {GEONAMES_USERNAME && (
+            <form className="prayer-city-search" onSubmit={handleCitySearch}>
+              <label htmlFor="prayer-city-query">{copy.citySearch}</label>
+              <div className="prayer-inline-form">
+                <input
+                  id="prayer-city-query"
+                  type="search"
+                  maxLength={80}
+                  minLength={2}
+                  value={cityQuery}
+                  onChange={(event) => setCityQuery(event.target.value)}
+                  placeholder={copy.cityPlaceholder}
+                />
+                <button type="submit" disabled={!GEONAMES_USERNAME || searching || cityQuery.trim().length < 2}>
+                  {searching ? "…" : copy.search}
+                </button>
+              </div>
+              <p className="prayer-help">{!GEONAMES_USERNAME ? copy.searchUnavailable : copy.citySearchPrivacy}</p>
+            </form>
+  
+  
+          )}
           {cityResults.length > 0 && (
             <div className="prayer-city-results" aria-label={copy.citySearch}>
               {cityResults.map((place) => (
