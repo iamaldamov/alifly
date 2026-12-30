@@ -103,7 +103,7 @@ test("English short-vowel lesson translates the generated practice questions", a
   await page.locator(".study-start").click();
   const question = page.locator(".question-block");
   await expect(question.locator("h3")).not.toContainText(/[А-Яа-яЁё]/);
-  await expect(question.locator(".answer-option")).toHaveCount(3);
+  await expect(question.locator(".answer-option")).toHaveCount(4);
   await expect(question).not.toContainText(/[А-Яа-яЁё]/);
 });
 
