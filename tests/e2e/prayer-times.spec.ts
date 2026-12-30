@@ -25,6 +25,9 @@ test("a user can calculate the five daily prayer times without creating an accou
   await page.reload();
   await expect(page.locator(".prayer-selected-location")).toContainText("Мекка");
   await expect(page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" })).toBeChecked();
+  await expect(page.getByLabel("Метод расчёта")).toHaveValue("umm-al-qura");
+  await expect(page.getByLabel("Расчёт Асра")).toHaveValue("shafi");
+  await expect(page.getByLabel("Правило для высоких широт")).toHaveValue("middle-of-the-night");
   await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).uncheck();
   expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
 });
