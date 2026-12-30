@@ -69,6 +69,16 @@ describe("prayer location validation", () => {
       timeZone: "Europe/Vienna",
     })).toBeNull();
   });
+
+  it("rejects malformed runtime location values without throwing", () => {
+    expect(validatePrayerLocation({
+      label: 7 as unknown as string,
+      latitude: 48.2082,
+      longitude: 16.3738,
+      timeZone: "Europe/Vienna",
+    })).toBe("empty-label");
+    expect(isValidIanaTimeZone(7 as unknown as string)).toBe(false);
+  });
 });
 
 describe("Gregorian local dates", () => {
