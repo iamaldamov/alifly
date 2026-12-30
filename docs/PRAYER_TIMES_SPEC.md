@@ -17,7 +17,7 @@ Provide dependable daily times for Fajr, Dhuhr, Asr, Maghrib, and Isha for users
 - Handle polar-region cases explicitly; the first adapter disables substitute latitude/date behavior and shows an unavailable state if a valid timetable cannot be calculated.
 - Show the selected place, coordinates, IANA time zone, calculation method, Asr setting, high-latitude rule, local date, and five prayer times.
 - Precise coordinates are not saved by default. Local storage is used only after the user checks the remember-location option. No account or cloud sync is required.
-- The city-search provider is optional; without a configured GeoNames username, city search is disabled while manual and browser-location flows remain available.
+- The GeoNames adapter exists for controlled development testing, but city search is disabled in the public build. Its username is public in a browser bundle and all users would share its quota. Production city search requires a server-side proxy with caching, abuse controls, and rate limits. Manual coordinates and browser geolocation remain available.
 
 ## Calculation engine assessment
 
@@ -82,10 +82,10 @@ This engine selection does not settle local religious authority questions. In pa
 
 - Manual location selection must remain available if GPS is denied or unavailable.
 - Request browser geolocation only after a clear user action and explain why it is needed.
-- Do not send coordinates to analytics, advertising, or an external prayer-time API.
+- Do not send coordinates to analytics, advertising, or an external prayer-time API. If an external geocoding/time-zone provider is used, disclose exactly what is sent and only call it after the user's explicit action.
 - Do not persist precise coordinates by default. If remembering a location is offered, explain it and allow clearing it.
 - Handle denied permission, timeout, unavailable position, inaccurate position, and malformed coordinates.
-- City search/geocoding provider must be evaluated separately for coverage, licensing, availability, rate limits, privacy, and attribution before selection.
+- City search/geocoding provider must be evaluated separately for coverage, licensing, availability, rate limits, privacy, and attribution. A public browser bundle must not expose a shared provider account in a way that allows unauthenticated quota exhaustion.
 
 ## Not in the first release
 
