@@ -6,18 +6,18 @@ Build a small, dependable set of tools that solve recurring needs. Do not add a 
 
 ## Current foundation
 
-The existing ALIFLY repository is the portal host for the first stage. The portal currently exposes two working learning modules:
+The existing ALIFLY repository is the portal host for the first stage. On `main`, the portal currently exposes two working learning modules:
 
 - Arabic learning (ALIFLY), served by the existing application routes.
 - 99 Names of Allah, opened through the existing names portal integration.
 
-The module registry lives in `src/platform/modules.ts`. Only working modules belong in this registry. Planned or unavailable features must not be presented as working navigation items.
+The current draft PR #184 adds an isolated prayer-times route and a first browser timetable screen to the branch registry. It is not in the published site until its tests, source/reference checks, and release review pass. The registry in `src/platform/modules.ts` must only expose modules included in the deployed build. Planned or unavailable features must not be presented as working navigation items.
 
 ## Product scope to validate
 
 Prioritize research and staged delivery in this order:
 
-1. Prayer times and prayer reminders, with reliable location and calculation-method settings.
+1. Prayer times first: reliable local calculation, selected location and calculation settings. Notifications/adhan reminders and the separate qada planner come only after the timetable is verified.
 2. Quran reading, translation, audio, and bookmarks.
 3. Daily adhkar and dua with verified sources.
 4. Islamic learning, including the existing Arabic and 99 Names modules.
