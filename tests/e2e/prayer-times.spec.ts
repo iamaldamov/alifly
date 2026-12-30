@@ -18,6 +18,15 @@ test("a user can calculate the five daily prayer times without creating an accou
   for (const prayer of ["Фаджр", "Зухр", "Аср", "Магриб", "Иша"]) {
     await expect(page.locator(".prayer-time-row").filter({ hasText: prayer })).toBeVisible();
   }
+
+  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
+  await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).check();
+  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toContain("Mекка");
+  await page.reload();
+  await expect(page.locator(".prayer-selected-location")).toContainText("Мекка");
+  await expect(page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).uncheck();
+  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
 });
 
 test("invalid coordinates are rejected before a location is selected", async ({ page }) => {
@@ -36,5 +45,5 @@ test("location search is not silently sent to a provider without configuration",
   await page.goto("./prayer-times/");
   const search = page.getByRole("button", { name: "Найти" });
   await expect(search).toBeDisabled();
-  await expect(page.getByText(/Поиск городов ещё не настроен/)).toBeVisible();
+  await expect(page.getByText(/Поиск городов пока отключён/)).toBeVisible();
 });
