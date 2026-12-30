@@ -1,6 +1,6 @@
 # Prayer Times — First Release Specification
 
-Status: product specification plus an in-progress calculation-core implementation on `feature/prayer-times-domain-core`; not yet released and not a religious ruling.
+Status: implementation in progress on `feature/prayer-times-domain-core`; code and browser tests are not yet CI-verified or released. This is not a religious ruling.
 
 ## Goal
 
@@ -9,13 +9,15 @@ Provide dependable daily times for Fajr, Dhuhr, Asr, Maghrib, and Isha for users
 ## First release scope
 
 - Calculate the five prayer times locally in the browser; no prayer-time API is required for routine calculations.
-- Let the user choose a location. The initial UX should support manual city/location selection and an optional browser location permission. Permission must be requested only after the user taps an explicit action.
-- Resolve and store an IANA time-zone identifier for the selected location. Never assume the device time zone is the location time zone.
+- Let the user choose a location through manual coordinates and an IANA time zone, a browser geolocation prompt after an explicit button press, or optional user-triggered city search through GeoNames.
+- Resolve the selected place's time-zone identifier and never assume the device time zone is the place's time zone. The device zone is only a visible suggestion after GPS selection and must be confirmed or edited.
 - Offer an explicit calculation-method selector, with a short explanation that methods use different astronomical parameters and may produce different results.
 - Offer Asr madhhab setting: Hanafi or Shafi'i/standard.
-- Handle high-latitude and polar-region cases explicitly; never display invalid or silently guessed times.
-- Show the selected method, Asr setting, and location near the timetable or in clearly accessible settings.
-- Cache only the minimum non-sensitive settings needed for convenience. Location remains on-device unless the user explicitly chooses otherwise.
+- Require an explicit high-latitude rule in the current screen; do not silently select one.
+- Handle polar-region cases explicitly; the first adapter disables substitute latitude/date behavior and shows an unavailable state if a valid timetable cannot be calculated.
+- Show the selected place, coordinates, IANA time zone, calculation method, Asr setting, high-latitude rule, local date, and five prayer times.
+- Precise coordinates are not saved by default. Local storage is used only after the user checks the remember-location option. No account or cloud sync is required.
+- The city-search provider is optional; without a configured GeoNames username, city search is disabled while manual and browser-location flows remain available.
 
 ## Calculation engine assessment
 
@@ -105,9 +107,13 @@ Current implementation boundaries:
 - `src/prayer-times/domain/validation.ts`: coordinates, Gregorian dates, IANA time zones, local-noon offsets, and explicit-zone formatting.
 - `src/prayer-times/domain/methods.ts`: supported named calculation presets.
 - `src/prayer-times/domain/calculate.ts`: isolated Adhan JS adapter.
-- `src/prayer-times/domain/*.test.ts`: validation and calculation-engine tests.
+- `src/prayer-times/location/geonames.ts`: user-triggered city search and IANA time-zone lookup adapter.
+- `src/prayer-times/components/PrayerTimesPage.tsx` and `prayer-times.css`: Russian/English location, settings, and five-time schedule screen.
+- `src/main.tsx`: isolated `/prayer-times/` route; portal module registry exposes the screen.
+- `src/prayer-times/**/*.test.ts`: unit tests; `tests/e2e/prayer-times.spec.ts` covers the first browser flow.
+- `.env.example`, deployment workflow, and `docs/PRAYER_TIMES_LOCATION_PROVIDER.md`: optional GeoNames configuration and privacy notes.
 
-Not implemented yet: location search, manual city picker, GPS permission flow, settings UI, timetable UI, notifications, and navigation integration.
+Not implemented yet: qada planner, notifications/adhan alarms, Qibla UI, multi-day/month calendar, cloud sync, and independently sourced reference-timetable verification.
 
 Do not introduce a second router or modify ALIFLY learning/authentication state to host this feature. Add a dedicated route only after the module contract and navigation integration are reviewed.
 
@@ -119,10 +125,11 @@ Do not introduce a second router or modify ALIFLY learning/authentication state 
 4. Tests for Hanafi vs Shafi'i Asr difference.
 5. High-latitude tests for each supported strategy and unresolved states.
 6. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
-6. UI tests for manual location, GPS denied/granted/unavailable, loading, empty, and error states.
+6. UI tests for manual location, GPS denied/granted/unavailable, search, loading, empty, and error states.
 7. Accessibility checks for keyboard, screen reader labels, contrast, and readable time formatting.
 8. Build, TypeScript, unit, and browser tests must pass.
-9. Manual checks on a real iPhone and Android device before public release.
-10. A clear note that calculated times may differ from a local mosque timetable due to method and local adjustments.
+9. Independent, dated reference timetable comparisons are required before public launch; source and calculation parameters must be recorded for every fixture.
+10. Manual checks on a real iPhone and Android device before public release.
+11. A clear note that calculated times may differ from a local mosque timetable due to method and local adjustments.
 
 No release until the tests above relevant to the delivered scope pass and the implementation has been reviewed. Do not alter religious content or claim a timetable is a fatwa or universally authoritative.
