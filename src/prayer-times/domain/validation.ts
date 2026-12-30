@@ -35,7 +35,7 @@ export function isValidPrayerCoordinates(latitude: number, longitude: number): b
 }
 
 export function isValidIanaTimeZone(timeZone: string): boolean {
-  if (!timeZone.trim()) return false;
+  if (typeof timeZone !== "string" || !timeZone.trim()) return false;
 
   try {
     new Intl.DateTimeFormat("en", { timeZone }).format(0);
@@ -48,7 +48,7 @@ export function isValidIanaTimeZone(timeZone: string): boolean {
 export function validatePrayerLocation(
   location: PrayerLocation,
 ): PrayerLocationValidationError | null {
-  if (!location.label.trim()) return "empty-label";
+  if (typeof location.label !== "string" || !location.label.trim()) return "empty-label";
   if (!Number.isFinite(location.latitude) || location.latitude < -90 || location.latitude > 90) {
     return "invalid-latitude";
   }
