@@ -113,3 +113,41 @@ Do not introduce a second router or modify ALIFLY learning/authentication state 
 10. A clear note that calculated times may differ from a local mosque timetable due to method and local adjustments.
 
 No release until the tests above relevant to the delivered scope pass and the implementation has been reviewed. Do not alter religious content or claim a timetable is a fatwa or universally authoritative.
+
+## Future adjacent feature: Qada prayer planner (separate scope)
+
+A personal qada tracker is accepted for the platform roadmap, but it is not part of the first prayer-times release. It must be designed and reviewed as a separate feature after the prayer-time foundation is stable.
+
+### User value
+
+Help a user privately record an estimated number of missed obligatory prayers, plan a manageable pace for making them up, and track completed entries without shame, pressure, or public comparison.
+
+### Candidate first release
+
+- User-entered starting counts for Fajr, Dhuhr, Asr, Maghrib, and Isha; do not infer missed prayers from account age, calendar history, or app usage.
+- A simple daily/weekly planner where the user chooses their own pace.
+- A calendar/history view showing user-recorded completions and allowing corrections.
+- Separate totals by prayer and a clear overall remaining estimate.
+- Optional reminder settings only after the user explicitly enables them.
+- Private, local-first storage initially; no public sharing, rankings, or social comparison.
+- Clear export/reset controls and an explanation of where data is stored.
+
+### Religious and product safeguards
+
+- Do not automatically decide which prayers are owed or calculate a user's religious obligation from age, puberty, past practice, or other personal details.
+- Do not prescribe a universal make-up order, daily quota, or completion deadline.
+- Do not present the planner's estimated completion date as a religious requirement.
+- Provide neutral configurable settings only after review by qualified scholars representing the relevant fiqh differences. In particular, do not assume one universal ruling for Witr or other disputed details.
+- Clearly distinguish a personal record-keeping aid from a fatwa or religious ruling.
+- Avoid guilt-inducing streaks, red overdue warnings, public progress, and competitive gamification.
+- Keep this data especially private. Do not send it to analytics or third parties; assess encryption, device backup, and account-sync implications before adding cloud storage.
+
+### Validation and release gates
+
+1. Interview/test with Muslims from more than one country and fiqh background to understand terminology and expected workflows.
+2. Obtain qualified review of all religious wording and any optional fiqh-specific settings.
+3. Test manual count entry, corrections, missed-day behavior, calendar navigation, time-zone changes, backup/reset, and accessibility.
+4. Ensure totals remain consistent after reload and do not silently change when planner settings change.
+5. Ship only after privacy review and automated/manual tests pass.
+
+The Qada planner is a planned feature, not currently implemented.
