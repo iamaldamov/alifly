@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test("a user can calculate the five daily prayer times without creating an account", async ({ page }) => {
+  await page.goto("./prayer-times/");
+  await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
+
+  await page.getByLabel("Название места").fill("Мекка");
+  await page.getByLabel("Широта").fill("21.3891");
+  await page.getByLabel("Долгота").fill("39.8579");
+  await page.getByLabel("Часовой пояс места").fill("Asia/Riyadh");
+  await page.getByRole("button", { name: "Использовать это место" }).click();
+
+  await page.getByLabel("Метод расчёта").selectOption("umm-al-qura");
+  await page.getByLabel("Расчёт Асра").selectOption("shafi");
+  await page.getByLabel("Правило для высоких широт").selectOption("middle-of-the-night");
+
+  await expect(page.locator(".prayer-time-row")).toHaveCount(5);
+  for (const prayer of ["Фаджр", "Зухр", "Аср", "Магриб", "Иша"]) {
+    await expect(page.locator(".prayer-time-row").filter({ hasText: prayer })).toBeVisible();
+  }
+});
+
+test("invalid coordinates are rejected before a location is selected", async ({ page }) => {
+  await page.goto("./prayer-times/");
+  await page.getByLabel("Название места").fill("Invalid place");
+  await page.getByLabel("Широта").fill("91");
+  await page.getByLabel("Долгота").fill("0");
+  await page.getByLabel("Часовой пояс места").fill("UTC");
+  await page.getByRole("button", { name: "Использовать это место" }).click();
+
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator(".prayer-selected-location")).toHaveCount(0);
+});
+
+test("location search is not silently sent to a provider without configuration", async ({ page }) => {
+  await page.goto("./prayer-times/");
+  const search = page.getByRole("button", { name: "Найти" });
+  await expect(search).toBeDisabled();
+  await expect(page.getByText(/Поиск городов ещё не настроен/)).toBeVisible();
+});
