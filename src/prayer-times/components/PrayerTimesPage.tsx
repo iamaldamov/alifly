@@ -127,9 +127,10 @@ export default function PrayerTimesPage() {
         citySearch: "Найти город",
         cityPlaceholder: "Например, Алматы или Rotterdam",
         search: "Найти",
-        searchUnavailable: "Поиск городов ещё не настроен. Можно указать координаты вручную или подключить GeoNames.",
+        searchUnavailable: "Поиск городов пока отключён. Укажи координаты вручную или разреши браузеру определить местоположение.",
         searchError: "Не удалось найти город. Проверь запрос или попробуй позже.",
         noResults: "Города не найдены. Уточни название или страну.",
+        citySearchPrivacy: "При включённом поиске название города отправляется GeoNames только после нажатия кнопки поиска.",
         choosePlace: "Выбрать это место",
         resolving: "Определяем часовой пояс…",
         locationError: "Не удалось определить местоположение. Проверь разрешение браузера и попробуй ещё раз.",
@@ -184,9 +185,10 @@ export default function PrayerTimesPage() {
         citySearch: "Find a city",
         cityPlaceholder: "For example, Almaty or Rotterdam",
         search: "Search",
-        searchUnavailable: "City search is not configured yet. Enter coordinates manually or connect GeoNames.",
+        searchUnavailable: "City search is not available yet. Enter coordinates manually or use browser location.",
         searchError: "Could not find the city. Check the query or try again later.",
         noResults: "No cities found. Try a more specific name or country.",
+        citySearchPrivacy: "When city search is enabled, the city name is sent to GeoNames only after you submit the search.",
         choosePlace: "Use this place",
         resolving: "Resolving time zone…",
         locationError: "Could not determine your location. Check browser permission and try again.",
@@ -475,7 +477,7 @@ export default function PrayerTimesPage() {
                 {searching ? "…" : copy.search}
               </button>
             </div>
-            {!GEONAMES_USERNAME && <p className="prayer-help">{copy.searchUnavailable}</p>}
+            <p className="prayer-help">{!GEONAMES_USERNAME ? copy.searchUnavailable : copy.citySearchPrivacy}</p>
           </form>
 
           {cityResults.length > 0 && (
