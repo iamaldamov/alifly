@@ -44,6 +44,8 @@ describe("GeoNames location search", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toContain("q=Vienna");
     expect(String(fetchMock.mock.calls[0][0])).toContain("username=test-user");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("style=FULL");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("isNameRequired=true");
   });
 
   it("does not make a network request for invalid queries or missing configuration", async () => {
