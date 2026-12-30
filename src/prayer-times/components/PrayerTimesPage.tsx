@@ -130,7 +130,7 @@ export default function PrayerTimesPage() {
         searchUnavailable: "Поиск городов пока отключён. Укажи координаты вручную или разреши браузеру определить местоположение.",
         searchError: "Не удалось найти город. Проверь запрос или попробуй позже.",
         noResults: "Города не найдены. Уточни название или страну.",
-        citySearchPrivacy: "При включённом поиске название города отправляется GeoNames только после нажатия кнопки поиска.",
+        citySearchPrivacy: "После нажатия поиска название города отправляется GeoNames. Координаты выбранного результата передаются туда только для определения часового пояса.",
         choosePlace: "Выбрать это место",
         resolving: "Определяем часовой пояс…",
         locationError: "Не удалось определить местоположение. Проверь разрешение браузера и попробуй ещё раз.",
@@ -172,6 +172,7 @@ export default function PrayerTimesPage() {
         source: "Данные о городах и часовых поясах: GeoNames",
         emptySettings: "Выбери метод расчёта, вариант Асра и правило высоких широт, чтобы увидеть расписание.",
         timeZoneDevice: "Предложен часовой пояс устройства. Проверь, что он соответствует выбранному месту.",
+        gpsAccuracy: "Точность определения местоположения примерно ±{meters} м. Проверь координаты перед расчётом.",
       }
     : {
         back: "All directions",
@@ -188,7 +189,7 @@ export default function PrayerTimesPage() {
         searchUnavailable: "City search is not available yet. Enter coordinates manually or use browser location.",
         searchError: "Could not find the city. Check the query or try again later.",
         noResults: "No cities found. Try a more specific name or country.",
-        citySearchPrivacy: "When city search is enabled, the city name is sent to GeoNames only after you submit the search.",
+        citySearchPrivacy: "After you submit a search, the city name is sent to GeoNames. Coordinates are sent only to resolve the selected place's time zone.",
         choosePlace: "Use this place",
         resolving: "Resolving time zone…",
         locationError: "Could not determine your location. Check browser permission and try again.",
@@ -230,6 +231,7 @@ export default function PrayerTimesPage() {
         source: "City and time-zone data: GeoNames",
         emptySettings: "Choose a calculation method, Asr option, and high-latitude rule to view the schedule.",
         timeZoneDevice: "The device time zone is suggested. Confirm that it matches the selected place.",
+        gpsAccuracy: "Location accuracy is approximately ±{meters} m. Check the coordinates before calculating.",
       };
 
   const [location, setLocation] = useState<PrayerLocation | null>(() => readRememberedLocation());
@@ -304,7 +306,10 @@ export default function PrayerTimesPage() {
           timeZone: deviceTimeZone,
         });
         setManualOpen(true);
-        setLocationMessage(copy.timeZoneDevice);
+        const accuracy = Math.round(position.coords.accuracy);
+        setLocationMessage(
+          `${copy.timeZoneDevice} ${copy.gpsAccuracy.replace("{meters}", String(accuracy))}`,
+        );
       },
       () => setLocationError(copy.locationError),
       { enableHighAccuracy: false, timeout: 12_000, maximumAge: 60_000 },
