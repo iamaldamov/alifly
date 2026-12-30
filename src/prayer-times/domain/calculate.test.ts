@@ -72,6 +72,13 @@ describe("calculatePrayerTimes", () => {
     expect(result).toEqual({ status: "unavailable", reason: "unsupported-method" });
   });
 
+  it("rejects inherited object-property names as unsupported method IDs", () => {
+    const result = calculatePrayerTimes(request({
+      settings: { ...baseSettings, methodId: "toString" as PrayerCalculationSettings["methodId"] },
+    }));
+    expect(result).toEqual({ status: "unavailable", reason: "unsupported-method" });
+  });
+
   it("rejects malformed locations and calendar dates", () => {
     const invalidLocation = calculatePrayerTimes(request({
       location: { ...makkah, latitude: 91 },
