@@ -1,11 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-test("the ALIFLY portal offers both learning directions", async ({ page }) => {
+test("the ALIFLY portal offers all currently available sections", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+});
+
+
+test("prayer times opens from the unified portal", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Открыть время намазов" }).click();
+  await expect(page).toHaveURL(/\\/alifly\\/prayer-times\\/?$/);
+  await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
 });
 
 test("the Arabic course opens from the unified portal", async ({ page }) => {
@@ -87,6 +96,7 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     clientHeight: document.documentElement.clientHeight
