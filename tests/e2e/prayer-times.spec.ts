@@ -21,7 +21,7 @@ test("a user can calculate the five daily prayer times without creating an accou
 
   expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
   await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).check();
-  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toContain("Mекка");
+  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toContain("Мекка");
   await page.reload();
   await expect(page.locator(".prayer-selected-location")).toContainText("Мекка");
   await expect(page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" })).toBeChecked();
@@ -46,4 +46,42 @@ test("location search is not silently sent to a provider without configuration",
   const search = page.getByRole("button", { name: "Найти" });
   await expect(search).toBeDisabled();
   await expect(page.getByText(/Поиск городов пока отключён/)).toBeVisible();
+});
+
+
+test("browser geolocation is requested only after the user taps the location button", async ({ page }) => {
+  await page.addInitScript(() => {
+    const mockPosition = {
+      coords: {
+        latitude: 21.3891,
+        longitude: 39.8579,
+        accuracy: 35,
+        altitude: null,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null,
+      },
+      timestamp: Date.now(),
+    } as GeolocationPosition;
+
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: {
+        getCurrentPosition: (success: PositionCallback) => {
+          document.documentElement.dataset.geolocationRequested = "true";
+          success(mockPosition);
+        },
+        watchPosition: () => 1,
+        clearWatch: () => undefined,
+      },
+    });
+  });
+
+  await page.goto("./prayer-times/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-geolocation-requested", "true");
+  await page.getByRole("button", { name: "Определить моё местоположение" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-geolocation-requested", "true");
+  await expect(page.getByLabel("Широта")).toHaveValue("21.38910");
+  await expect(page.getByLabel("Долгота")).toHaveValue("39.85790");
+  await expect(page.getByText("Предложен часовой пояс устройства.", { exact: false })).toBeVisible();
 });
