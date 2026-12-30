@@ -13,7 +13,7 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
 test("prayer times opens from the unified portal", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Открыть время намазов" }).click();
-  await expect(page).toHaveURL(/\\/alifly\\/prayer-times\\/?$/);
+  await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
   await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
 });
 
