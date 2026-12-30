@@ -44,11 +44,11 @@ test("invalid coordinates are rejected before a location is selected", async ({ 
   await expect(page.locator(".prayer-selected-location")).toHaveCount(0);
 });
 
-test("location search is not silently sent to a provider without configuration", async ({ page }) => {
+test("public timetable does not expose a shared third-party geocoding account", async ({ page }) => {
   await page.goto("./prayer-times/");
-  const search = page.getByRole("button", { name: "Найти" });
-  await expect(search).toBeDisabled();
-  await expect(page.getByText(/Поиск городов пока отключён/)).toBeVisible();
+  await expect(page.locator(".prayer-city-search")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Определить моё местоположение" })).toBeVisible();
+  await expect(page.getByText("Указать место вручную")).toBeVisible();
 });
 
 
