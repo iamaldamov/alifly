@@ -21,7 +21,12 @@ import {
   parseGregorianDate,
 } from "./validation";
 
-const HIGH_LATITUDE_RULES: Record<HighLatitudeRuleId, string> = {
+type AdhanHighLatitudeRule =
+  | typeof HighLatitudeRule.MiddleOfTheNight
+  | typeof HighLatitudeRule.SeventhOfTheNight
+  | typeof HighLatitudeRule.TwilightAngle;
+
+const HIGH_LATITUDE_RULES: Record<HighLatitudeRuleId, AdhanHighLatitudeRule> = {
   "middle-of-the-night": HighLatitudeRule.MiddleOfTheNight,
   "seventh-of-the-night": HighLatitudeRule.SeventhOfTheNight,
   "twilight-angle": HighLatitudeRule.TwilightAngle,
@@ -91,6 +96,10 @@ export function calculatePrayerTimes(
   const dateForLibrary = createLibraryCalendarDate(parsedDate);
   if (!dateForLibrary) {
     return { status: "unavailable", reason: "invalid-date" };
+  }
+
+  if (settings.asrMadhab !== "hanafi" && settings.asrMadhab !== "shafi") {
+    return { status: "unavailable", reason: "unsupported-asr-madhab" };
   }
 
   const parameters = methodFactory();
