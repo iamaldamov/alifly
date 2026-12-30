@@ -50,8 +50,9 @@ export async function searchGeoNamesPlaces(
     q: cleanQuery,
     maxRows: "8",
     featureClass: "P",
-    style: "SHORT",
+    style: "FULL",
     lang: language,
+    isNameRequired: "true",
     username: username.trim(),
   });
 
