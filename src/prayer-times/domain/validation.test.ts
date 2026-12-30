@@ -119,6 +119,11 @@ describe("time-zone offsets and local noon", () => {
     expect(getLocalNoonInstant({ year: 2011, month: 12, day: 30 }, "Pacific/Apia")).toBeNull();
   });
 
+  it("does not reinterpret Gregorian years below 100 as 1900-based years", () => {
+    expect(getLocalNoonInstant({ year: 99, month: 1, day: 2 }, "UTC")?.toISOString())
+      .toBe("0099-01-02T12:00:00.000Z");
+  });
+
   it("formats a prayer time in the selected location's time zone", () => {
     const instant = new Date("2026-07-15T10:00:00.000Z");
     expect(formatPrayerTime(instant, "Europe/Vienna", "en-GB")).toBe("12:00");
