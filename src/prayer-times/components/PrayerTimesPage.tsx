@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageProvider";
+import LanguageSwitcher from "../../i18n/LanguageSwitcher";
 import { formatPrayerTime, getGregorianDateAtLocation, validatePrayerLocation } from "../domain/validation";
 import { calculatePrayerTimes } from "../domain/calculate";
 import type {
@@ -467,6 +468,7 @@ export default function PrayerTimesPage() {
             <span aria-hidden="true">←</span> {copy.back}
           </button>
           <a className="prayer-brand" href={import.meta.env.BASE_URL} aria-label="ALIFLY — home">ALIFLY</a>
+          <LanguageSwitcher />
         </header>
 
         <section className="prayer-intro">
