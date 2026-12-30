@@ -61,6 +61,7 @@ export type PrayerCalculationFailure =
   | "invalid-time-zone-offset"
   | "unsupported-method"
   | "unsupported-high-latitude-rule"
+  | "unsupported-asr-madhab"
   | "unavailable-for-date";
 
 export type PrayerCalculationResult =
