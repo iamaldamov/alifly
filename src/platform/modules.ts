@@ -4,6 +4,7 @@ export type PlatformModule = {
   id: PlatformModuleId;
   titleKey: "arabicCourse" | "namesCourse";
   descriptionKey: "arabicCourseDescription" | "namesCourseDescription";
+  actionLabelKey: "startArabic" | "startNames";
   route: "/arabic/" | "/names/";
   symbol: string;
   status: "available";
@@ -19,6 +20,7 @@ export const platformModules: readonly PlatformModule[] = [
     id: "arabic",
     titleKey: "arabicCourse",
     descriptionKey: "arabicCourseDescription",
+    actionLabelKey: "startArabic",
     route: "/arabic/",
     symbol: "ا",
     status: "available",
@@ -27,6 +29,7 @@ export const platformModules: readonly PlatformModule[] = [
     id: "names",
     titleKey: "namesCourse",
     descriptionKey: "namesCourseDescription",
+    actionLabelKey: "startNames",
     route: "/names/",
     symbol: "ﷲ",
     status: "available",
