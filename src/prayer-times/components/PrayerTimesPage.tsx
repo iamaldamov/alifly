@@ -267,6 +267,7 @@ export default function PrayerTimesPage() {
 
   const saveLocation = (nextLocation: PrayerLocation) => {
     setLocation(nextLocation);
+    setCityResults([]);
     setLocationError("");
     setLocationMessage("");
     setManualOpen(false);
@@ -344,6 +345,21 @@ export default function PrayerTimesPage() {
     }
   };
 
+  const handleRememberLocationChange = (checked: boolean) => {
+    setRememberLocation(checked);
+    try {
+      if (checked && location) {
+        localStorage.setItem(SAVED_LOCATION_KEY, JSON.stringify(location));
+      } else if (!checked) {
+        localStorage.removeItem(SAVED_LOCATION_KEY);
+      }
+    } catch {
+      setLocationMessage(isRussian
+        ? "Браузер не разрешил изменить сохранённое место."
+        : "The browser could not update the saved place.");
+    }
+  };
+
   const handleManualLocation = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextLocation: PrayerLocation = {
@@ -385,7 +401,7 @@ export default function PrayerTimesPage() {
     : null;
 
   return (
-    <main className="prayer-page" lang={language} dir={isRussian ? "ltr" : "ltr"}>
+    <main className="prayer-page" lang={language} dir="ltr">
       <div className="prayer-container">
         <header className="prayer-header">
           <button type="button" className="prayer-back" onClick={() => navigate("/")}>
@@ -410,9 +426,29 @@ export default function PrayerTimesPage() {
             <div className="prayer-selected-location">
               <strong>{location.label}</strong>
               <span>{location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} · {location.timeZone}</span>
-              <button type="button" className="prayer-text-button" onClick={() => setManualOpen(true)}>
+              <button
+                type="button"
+                className="prayer-text-button"
+                onClick={() => {
+                  setDraft({
+                    label: location.label,
+                    latitude: String(location.latitude),
+                    longitude: String(location.longitude),
+                    timeZone: location.timeZone,
+                  });
+                  setManualOpen(true);
+                }}
+              >
                 {copy.changePlace}
               </button>
+              <label className="prayer-checkbox">
+                <input
+                  type="checkbox"
+                  checked={rememberLocation}
+                  onChange={(event) => handleRememberLocationChange(event.target.checked)}
+                />
+                <span>{copy.rememberLocation}</span>
+              </label>
             </div>
           ) : (
             <p className="prayer-subtle">{copy.locationMissing}</p>
@@ -508,14 +544,6 @@ export default function PrayerTimesPage() {
                 </datalist>
               </label>
               <p className="prayer-help">{copy.timeZoneHint}</p>
-              <label className="prayer-checkbox">
-                <input
-                  type="checkbox"
-                  checked={rememberLocation}
-                  onChange={(event) => setRememberLocation(event.target.checked)}
-                />
-                <span>{copy.rememberLocation}</span>
-              </label>
               <button className="prayer-primary-button" type="submit">{copy.saveLocation}</button>
             </form>
           </details>
