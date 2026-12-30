@@ -60,6 +60,7 @@ export function calculatePrayerTimes(
 
   if (
     !isValidPrayerCoordinates(location.latitude, location.longitude) ||
+    typeof location.label !== "string" ||
     !location.label.trim() ||
     !isValidIanaTimeZone(location.timeZone)
   ) {
