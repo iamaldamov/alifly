@@ -3,6 +3,20 @@ import type { GregorianDate, PrayerLocation } from "./types";
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 
+function utcTimestamp(
+  year: number,
+  month: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+  second = 0,
+): number {
+  const value = new Date(0);
+  value.setUTCFullYear(year, month - 1, day);
+  value.setUTCHours(hour, minute, second, 0);
+  return value.getTime();
+}
+
 export type PrayerLocationValidationError =
   | "empty-label"
   | "invalid-latitude"
@@ -131,9 +145,9 @@ export function getTimeZoneOffsetHours(timeZone: string, instant: Date): number 
     return null;
   }
 
-  const localClockAsUtc = Date.UTC(
+  const localClockAsUtc = utcTimestamp(
     parts.year,
-    parts.month - 1,
+    parts.month,
     parts.day,
     parts.hour,
     parts.minute,
@@ -156,9 +170,9 @@ export function getLocalNoonInstant(
   );
   if (!normalizedDate || !isValidIanaTimeZone(timeZone)) return null;
 
-  const localNoonAsUtc = Date.UTC(
+  const localNoonAsUtc = utcTimestamp(
     normalizedDate.year,
-    normalizedDate.month - 1,
+    normalizedDate.month,
     normalizedDate.day,
     12,
   );
