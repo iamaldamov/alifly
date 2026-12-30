@@ -32,6 +32,7 @@ jobs:
       - name: Build ALIFLY
         env:
           VITE_ENABLE_CLOUD_MEMORY_SYNC: ${{ vars.VITE_ENABLE_CLOUD_MEMORY_SYNC }}
+          VITE_GEONAMES_USERNAME: ${{ vars.VITE_GEONAMES_USERNAME }}
         run: npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
