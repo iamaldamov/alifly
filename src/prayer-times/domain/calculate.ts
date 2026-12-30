@@ -73,15 +73,15 @@ export function calculatePrayerTimes(
     return { status: "unavailable", reason: "invalid-date" };
   }
 
-  const methodFactory = PRAYER_METHOD_FACTORIES[settings.methodId];
-  if (!methodFactory) {
+  if (!Object.prototype.hasOwnProperty.call(PRAYER_METHOD_FACTORIES, settings.methodId)) {
     return { status: "unavailable", reason: "unsupported-method" };
   }
+  const methodFactory = PRAYER_METHOD_FACTORIES[settings.methodId];
 
-  const highLatitudeRule = HIGH_LATITUDE_RULES[settings.highLatitudeRule];
-  if (!highLatitudeRule) {
+  if (!Object.prototype.hasOwnProperty.call(HIGH_LATITUDE_RULES, settings.highLatitudeRule)) {
     return { status: "unavailable", reason: "unsupported-high-latitude-rule" };
   }
+  const highLatitudeRule = HIGH_LATITUDE_RULES[settings.highLatitudeRule];
 
   const localNoon = getLocalNoonInstant(parsedDate, location.timeZone);
   if (!localNoon) {
