@@ -1,6 +1,6 @@
 # Prayer Times — First Release Specification
 
-Status: proposed technical specification; not an implementation or religious ruling.
+Status: product specification plus an in-progress calculation-core implementation on `feature/prayer-times-domain-core`; not yet released and not a religious ruling.
 
 ## Goal
 
@@ -19,21 +19,28 @@ Provide dependable daily times for Fajr, Dhuhr, Asr, Maghrib, and Isha for users
 
 ## Calculation engine assessment
 
-Preferred candidate: `adhan` (Adhan JS), subject to dependency review and tests before installation.
+Selected engine for the first implementation: `adhan@4.4.6` (Adhan JS), pinned in the feature branch.
 
-Reasons:
-- Runs in browsers and Node.js and provides TypeScript declarations.
-- Calculates locally from coordinates, date, and calculation parameters.
-- Exposes calculation methods, Asr madhhab, high-latitude rules, validity checks, and Qibla direction.
-- Published under the MIT license.
-- Current package documentation warns that results are UTC instants and must be formatted using the location's explicit IANA time zone, including daylight-saving changes.
+Verified characteristics:
+- Runs in browsers and Node.js and ships TypeScript declarations.
+- Published under the MIT license; the npm package currently lists zero runtime dependencies.
+- Calculates locally from coordinates, a Gregorian calendar date, and explicit parameters.
+- Exposes named calculation methods, Asr madhhab, high-latitude rules, polar-resolution settings, and a validity check.
+- Returns absolute `Date` instants; callers must format them with the selected location's IANA time zone, not the device's implicit time zone.
+
+Current branch integration:
+- The dependency and lockfile entry are added only in `feature/prayer-times-domain-core`; production/main is unchanged.
+- The adapter exposes the supported named presets as explicit choices. They are library presets, not claims that a method is the official timetable authority for a particular country or mosque.
+- The adapter requires an explicit Asr madhhab and high-latitude rule; it has no hidden method default.
+- Polar-circle resolution is currently set to `Unresolved`: the engine must not silently substitute another latitude or calendar day. When the library cannot calculate a valid timetable, the adapter returns an unavailable result.
+- The adapter rejects invalid coordinates, dates, time-zone offsets, and unknown settings before presenting any time.
 
 References:
 - https://github.com/batoulapps/adhan-js
 - https://www.npmjs.com/package/adhan
 - https://github.com/batoulapps/adhan-js/blob/develop/METHODS.md
 
-This is a candidate, not an unconditional dependency decision. Before installation, inspect the current package version, lockfile impact, license, release activity, transitive dependencies, and polar-location behavior.
+This engine selection does not settle local religious authority questions. In particular, do not claim a national method unless its exact parameters and provenance are verified. No Russian religious-administration preset is represented as built in.
 
 ## Calculation settings
 
@@ -50,11 +57,14 @@ This is a candidate, not an unconditional dependency decision. Before installati
 
 - Offer Hanafi and Shafi'i/standard calculation options.
 - Explain neutrally that the setting changes the calculated Asr time; do not imply one option is universally applicable to every user.
+- The calculation adapter requires this setting explicitly and rejects an unknown value rather than falling back to one silently.
 
 ### High latitudes
 
 - Treat high-latitude behavior as a first-class setting/edge case.
-- Use and document the library's supported high-latitude strategy; do not hide that the result may be an approximation.
+- The adapter currently requires one explicit library rule: middle of the night, seventh of the night, or twilight angle.
+- Polar-circle date/latitude substitution is disabled in this first core implementation; unresolved dates return unavailable rather than a silently substituted timetable.
+- Any future approximate/polar-resolution option must be described clearly and reviewed before it is exposed to users.
 - Check the calculation result validity before rendering.
 - If the library cannot produce a valid result, show a clear unavailable/needs-setting state rather than a fabricated time.
 - Test summer and winter dates at high latitudes and locations near the polar circles.
@@ -90,22 +100,25 @@ These can be considered only after the timetable calculation and location/time-z
 
 Keep the feature isolated from the large existing `src/App.tsx` learning component.
 
-Proposed boundaries (names may change after code review):
-- `src/prayer-times/domain/`: typed settings and prayer-time result contracts.
-- `src/prayer-times/calculation/`: adapter around the chosen calculation library.
-- `src/prayer-times/location/`: manual and permission-based location resolution.
-- `src/prayer-times/components/`: timetable and settings UI.
-- `src/prayer-times/__tests__/`: deterministic calculation and formatting tests.
+Current implementation boundaries:
+- `src/prayer-times/domain/types.ts`: typed settings, request, result, and failure contracts.
+- `src/prayer-times/domain/validation.ts`: coordinates, Gregorian dates, IANA time zones, local-noon offsets, and explicit-zone formatting.
+- `src/prayer-times/domain/methods.ts`: supported named calculation presets.
+- `src/prayer-times/domain/calculate.ts`: isolated Adhan JS adapter.
+- `src/prayer-times/domain/*.test.ts`: validation and calculation-engine tests.
+
+Not implemented yet: location search, manual city picker, GPS permission flow, settings UI, timetable UI, notifications, and navigation integration.
 
 Do not introduce a second router or modify ALIFLY learning/authentication state to host this feature. Add a dedicated route only after the module contract and navigation integration are reviewed.
 
 ## Test plan and release gates
 
-1. Unit tests for valid/invalid coordinates and dates.
-2. Reference timetable tests for multiple regions and methods, with documented source and date for every expected value.
-3. Tests for Hanafi vs Shafi'i Asr difference.
-4. High-latitude tests including valid fallback and unresolved states.
-5. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
+1. Unit tests for valid/invalid coordinates, dates, and IANA time zones.
+2. Calculation-engine tests for valid timetables, explicit method and madhhab selection, unsupported settings, date-line offsets, and unresolved polar dates.
+3. Reference timetable tests for multiple regions and methods, with documented source and date for every expected value; this remains a release gate.
+4. Tests for Hanafi vs Shafi'i Asr difference.
+5. High-latitude tests for each supported strategy and unresolved states.
+6. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
 6. UI tests for manual location, GPS denied/granted/unavailable, loading, empty, and error states.
 7. Accessibility checks for keyboard, screen reader labels, contrast, and readable time formatting.
 8. Build, TypeScript, unit, and browser tests must pass.
