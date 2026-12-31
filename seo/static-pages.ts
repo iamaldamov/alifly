@@ -211,7 +211,7 @@ export function staticSeoPages(routes: SeoRoute[]): Plugin {
             breadcrumbHtml + directory +
             '</section><noscript><main class="seo-static-main">' + breadcrumbHtml +
             "<h1>" + heading + "</h1>" + arabic + "<p>" + summary +
-            "</p></main></noscript><script type="module" crossorigin src="/alifly/" + entryChunk.fileName + '"></script>'
+            '</p></main></noscript><script type="module" crossorigin src="/alifly/' + entryChunk.fileName + '"></script>'
           : '<main class="seo-static-main">' + breadcrumbHtml +
             "<h1>" + heading + "</h1>" + arabic + "<p>" + summary + "</p>" +
             relatedNavigation + '<p><a href="/alifly/">Вернуться на главную ALIFLY</a></p></main>';
