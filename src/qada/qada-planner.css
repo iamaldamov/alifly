@@ -1,0 +1,582 @@
+.qada-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  overflow-x: hidden;
+  color: #203328;
+  background: #f6f8f5;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.qada-container {
+  width: min(100% - 28px, 820px);
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+.qada-header {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #e3e9e2;
+}
+.qada-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  color: #587062;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.qada-brand {
+  color: #1d4935;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: .13em;
+  text-decoration: none;
+}
+.qada-intro {
+  padding: 30px 0 22px;
+  text-align: center;
+}
+.qada-eyebrow {
+  margin: 0 0 9px;
+  color: #78917e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.qada-intro h1 {
+  margin: 0;
+  color: #1d3127;
+  font-size: clamp(29px, 5vw, 39px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 720;
+}
+.qada-intro > p:last-child {
+  max-width: 640px;
+  margin: 11px auto 0;
+  color: #738178;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.qada-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.qada-notes p {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e2e9e1;
+  border-radius: 13px;
+  color: #65756a;
+  background: #fbfdfb;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.qada-card {
+  margin: 0 0 13px;
+  padding: 19px;
+  border: 1px solid #e1e9e1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(31, 66, 45, .035);
+}
+.qada-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.qada-section-heading h2 {
+  margin: 0;
+  color: #233b2e;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.qada-muted {
+  margin: 6px 0 13px;
+  color: #7a887e;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.qada-estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 17px 0;
+}
+.qada-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #4c6154;
+  font-size: 11px;
+  font-weight: 700;
+}
+.qada-field input,
+.qada-field select,
+.qada-period-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid #dfe7df;
+  border-radius: 10px;
+  color: #273e30;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.qada-field input:focus-visible,
+.qada-field select:focus-visible,
+.qada-period-select select:focus-visible,
+.qada-calendar button:focus-visible,
+.qada-view-switch button:focus-visible {
+  outline: 3px solid #9dbba2;
+  outline-offset: 2px;
+}
+.qada-primary-button,
+.qada-secondary-button,
+.qada-danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.qada-primary-button {
+  width: 100%;
+  border: 1px solid #285b45;
+  color: #fff;
+  background: #285b45;
+}
+.qada-primary-button:hover { background: #1d4635; }
+.qada-button-small { width: auto; }
+.qada-secondary-button {
+  border: 1px solid #ccddcf;
+  color: #315d3f;
+  background: #f3f8f2;
+}
+.qada-secondary-button:hover { background: #eaf3e9; }
+.qada-danger-button {
+  border: 1px solid #a34a42;
+  color: #fff;
+  background: #a34a42;
+}
+.qada-text-button,
+.qada-danger-text {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.qada-text-button { color: #477352; }
+.qada-danger-text { color: #9c5149; }
+.qada-error,
+.qada-alert {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #93483e;
+  background: #fff1ef;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.qada-status {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #456b50;
+  background: #f0f6ed;
+  font-size: 11px;
+}
+.qada-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: #d7e4d7;
+  background: linear-gradient(120deg, #f8fbf7, #fff);
+}
+.qada-summary-label,
+.qada-summary-secondary span {
+  display: block;
+  margin: 0;
+  color: #748278;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.qada-total {
+  margin: 3px 0 0;
+  color: #24543a;
+  font-size: clamp(32px, 7vw, 46px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.qada-summary-secondary { text-align: right; }
+.qada-summary-secondary strong {
+  display: block;
+  margin-top: 5px;
+  color: #355d43;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.qada-prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.qada-prayer-card {
+  min-width: 0;
+  padding: 12px 11px;
+  border: 1px solid #e5ece4;
+  border-radius: 13px;
+  background: #fbfdfb;
+}
+.qada-prayer-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.qada-prayer-card h3 {
+  margin: 0;
+  color: #2f4d39;
+  font-size: 13px;
+}
+.qada-prayer-card-heading span,
+.qada-prayer-card p {
+  color: #7b887e;
+  font-size: 10px;
+}
+.qada-prayer-remaining {
+  display: block;
+  margin: 11px 0 5px;
+  color: #284f37;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.qada-prayer-card p {
+  min-height: 28px;
+  margin: 0;
+  line-height: 1.4;
+}
+.qada-prayer-card .qada-text-button { margin-top: 4px; }
+.qada-inline-editor {
+  display: grid;
+  grid-template-columns: minmax(120px, 210px) minmax(0, 1fr);
+  align-items: end;
+  gap: 8px 14px;
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7faf6;
+}
+.qada-inline-editor > .qada-muted,
+.qada-inline-editor > .qada-error,
+.qada-inline-editor > .qada-actions { grid-column: 1 / -1; margin: 0; }
+.qada-plan-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 13px;
+}
+.qada-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4b6252;
+  font-size: 12px;
+  cursor: pointer;
+}
+.qada-switch input { width: 17px; height: 17px; accent-color: #285b45; }
+.qada-plan-result {
+  margin-top: 15px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: #f2f7f1;
+}
+.qada-plan-result p {
+  margin: 0 0 6px;
+  color: #52695a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.qada-plan-result strong { color: #284e36; }
+.qada-plan-result small {
+  display: block;
+  margin-top: 7px;
+  color: #7b887e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.qada-plan-disabled { margin: 12px 0 0; }
+.qada-entry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, .7fr) minmax(150px, 1fr);
+  gap: 12px;
+}
+.qada-form-wide { grid-column: 1 / -1; }
+.qada-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.qada-history-heading { align-items: flex-end; }
+.qada-period-select {
+  width: min(100%, 220px);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #78867c;
+  font-size: 10px;
+}
+.qada-period-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: #78867c;
+  font-size: 11px;
+}
+.qada-period-summary strong {
+  color: #315d3f;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.qada-view-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid #e5ece4;
+  border-radius: 10px;
+  background: #f7faf6;
+}
+.qada-view-switch button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  color: #718075;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qada-view-switch button[aria-pressed="true"] {
+  color: #28533a;
+  background: #e8f1e7;
+}
+.qada-calendar {
+  border-top: 1px solid #edf1ec;
+  padding-top: 13px;
+}
+.qada-calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+.qada-calendar-heading h3,
+.qada-selected-date h3 {
+  margin: 0;
+  color: #334c3a;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.qada-calendar-heading button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #dfe8df;
+  border-radius: 9px;
+  color: #416449;
+  background: #f8fbf7;
+  font-size: 18px;
+  cursor: pointer;
+}
+.qada-calendar-heading button:disabled,
+.qada-calendar-day:disabled { opacity: .35; cursor: not-allowed; }
+.qada-calendar-weekdays,
+.qada-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.qada-calendar-weekdays { margin-bottom: 5px; }
+.qada-calendar-weekdays span {
+  padding: 5px 0;
+  color: #879288;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+.qada-calendar-day,
+.qada-calendar-blank {
+  min-width: 0;
+  min-height: 48px;
+}
+.qada-calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e8eee7;
+  border-radius: 9px;
+  color: #47604e;
+  background: #fcfdfc;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.qada-calendar-day.has-entries { border-color: #c9dbc9; background: #f1f7f0; }
+.qada-calendar-day.is-selected { border-color: #6b9772; box-shadow: inset 0 0 0 1px #6b9772; }
+.qada-calendar-day small {
+  color: #5a835f;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.qada-selected-date {
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #f8fbf7;
+}
+.qada-selected-date > p { margin-bottom: 0; }
+.qada-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qada-entry-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid #e4ebe3;
+  border-radius: 11px;
+  background: #fff;
+}
+.qada-entry-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.qada-entry-info strong { color: #334f3a; font-size: 12px; }
+.qada-entry-info span { color: #879288; font-size: 10px; }
+.qada-entry-quantity {
+  color: #315d3f;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.qada-entry-actions { display: flex; align-items: center; gap: 10px; }
+.qada-entry-actions button { min-height: 28px; }
+.qada-confirm-panel {
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #eadbd7;
+  border-radius: 12px;
+  background: #fff9f7;
+}
+.qada-confirm-panel p {
+  margin: 0 0 11px;
+  color: #77534e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.qada-data-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.qada-data-controls > .qada-confirm-panel { flex-basis: 100%; }
+.qada-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 3px 0;
+  color: #919c92;
+  font-size: 10px;
+}
+.qada-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .qada-container { width: min(100% - 22px, 560px); }
+  .qada-header { min-height: 56px; }
+  .qada-intro { padding: 24px 0 18px; }
+  .qada-intro h1 { font-size: 30px; }
+  .qada-intro > p:last-child { font-size: 12px; }
+  .qada-notes { grid-template-columns: 1fr; gap: 7px; }
+  .qada-notes p { padding: 10px 12px; }
+  .qada-card { padding: 15px; border-radius: 15px; }
+  .qada-estimate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qada-estimate-grid .qada-field:last-child { grid-column: 1 / -1; }
+  .qada-prayer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qada-prayer-card:last-child { grid-column: 1 / -1; }
+  .qada-prayer-card p { min-height: 0; }
+  .qada-entry-form { grid-template-columns: 1fr 1fr; }
+  .qada-field-date { grid-column: 1 / -1; }
+  .qada-history-heading { align-items: flex-start; flex-direction: column; }
+  .qada-period-select { width: 100%; }
+  .qada-entry-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .qada-entry-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .qada-calendar-day,
+  .qada-calendar-blank { min-height: 43px; }
+}
+@media (max-width: 360px) {
+  .qada-plan-controls { grid-template-columns: 1fr; }
+  .qada-plan-controls > button { width: 100%; }
+  .qada-inline-editor { grid-template-columns: 1fr; }
+  .qada-inline-editor > .qada-muted,
+  .qada-inline-editor > .qada-error,
+  .qada-inline-editor > .qada-actions { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qada-page *, .qada-page *::before, .qada-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
