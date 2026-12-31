@@ -89,8 +89,8 @@ export function calculatePrayerTimes(
     return { status: "unavailable", reason: "invalid-date" };
   }
 
-  const utcOffset = getTimeZoneOffsetHours(location.timeZone, localNoon);
-  if (utcOffset === null || utcOffset < -12 || utcOffset > 14) {
+  const timeZoneOffset = getTimeZoneOffsetHours(location.timeZone, localNoon);
+  if (timeZoneOffset === null || timeZoneOffset < -12 || timeZoneOffset > 14) {
     return { status: "unavailable", reason: "invalid-time-zone-offset" };
   }
 
@@ -110,13 +110,30 @@ export function calculatePrayerTimes(
   // A later UI may offer a clearly-labelled alternative after fiqh review.
   parameters.polarCircleResolution = PolarCircleResolution.Unresolved;
 
+  // Adhan JS 4.4.6 accepts latitude/longitude only. Its Date outputs are
+  // absolute instants; the selected IANA zone is used when formatting them.
+  // Never pass a third UTC-offset argument to Coordinates (it has no such API).
   const prayerTimes = new PrayerTimes(
-    new Coordinates(location.latitude, location.longitude, utcOffset),
+    new Coordinates(location.latitude, location.longitude),
     dateForLibrary,
     parameters,
   );
 
-  if (!prayerTimes.isValid) {
+  // Adhan JS 4.4.6 does not expose PrayerTimes.isValid. In unresolved polar
+  // conditions it returns invalid Date values, so validate every requested
+  // prayer instant directly before using any of them.
+  const prayerDates = [
+    prayerTimes.fajr,
+    prayerTimes.dhuhr,
+    prayerTimes.asr,
+    prayerTimes.maghrib,
+    prayerTimes.isha,
+  ];
+  if (
+    prayerDates.some(
+      (instant) => !(instant instanceof Date) || !Number.isFinite(instant.getTime()),
+    )
+  ) {
     return { status: "unavailable", reason: "unavailable-for-date" };
   }
 
