@@ -114,3 +114,21 @@ test("unknown storage versions are preserved and editing is blocked", async ({ p
   await expect(page.getByRole("button", { name: "Добавить запись" })).toBeDisabled();
   expect(await page.evaluate(() => localStorage.getItem("alifly-finance-v1"))).toBe(damaged);
 });
+
+test("an invalid custom range never falls back to all-time totals", async ({ page }) => {
+  await page.goto("./finance/");
+  await page.locator("#finance-period").selectOption("all");
+  await page.getByRole("button", { name: "Добавить запись" }).click();
+  await page.getByLabel("Сумма").fill("125");
+  await page.getByLabel("Категория").fill("Продукты");
+  await page.getByLabel("Дата").fill("2026-12-31");
+  await page.getByRole("button", { name: "Сохранить запись" }).click();
+  await expect(page.getByTestId("finance-expense-total")).toContainText("125,00");
+
+  await page.locator("#finance-period").selectOption("custom");
+  await page.getByLabel("С").fill("2027-01-01");
+  await page.getByLabel("По").fill("2026-12-31");
+  await expect(page.getByRole("alert")).toContainText("Проверь даты");
+  await expect(page.getByTestId("finance-expense-total")).toContainText("0,00");
+  await expect(page.getByText("Продукты", { exact: true })).toHaveCount(0);
+});

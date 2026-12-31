@@ -290,8 +290,10 @@ export default function FinancePage() {
   );
   const invalidRange = period === "custom" && (!range.from || !range.to);
   const currentEntries = useMemo(
-    () => entries.filter((entry) => entry.currency === selectedCurrency && isInDateRange(entry.date, range)),
-    [entries, selectedCurrency, range],
+    () => invalidRange
+      ? []
+      : entries.filter((entry) => entry.currency === selectedCurrency && isInDateRange(entry.date, range)),
+    [entries, selectedCurrency, invalidRange, range],
   );
   const incomes = currentEntries.filter((entry) => entry.kind === "income");
   const expenses = currentEntries.filter((entry) => entry.kind === "expense");
