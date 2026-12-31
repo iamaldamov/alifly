@@ -85,7 +85,7 @@ test("the optional personal pace is user-selected and can be paused", async ({ p
   await page.getByRole("button", { name: "Сохранить мою оценку" }).click();
 
   await page.getByRole("checkbox", { name: "Показывать ориентир по моему темпу" }).check();
-  await page.getByLabel("Сколько каза-намазов в день ты сам выбираешь").fill("3");
+  await page.getByLabel("Каза-намазов в день, по твоему выбору").fill("3");
   await page.getByRole("button", { name: "Сохранить темп" }).click();
   await expect(page.locator(".qada-plan-result")).toContainText("12 дн.");
   await expect(page.locator(".qada-plan-result")).toContainText("Это только математический ориентир");
@@ -131,5 +131,5 @@ test("the English interface is available and the local record remains independen
   await page.goto("./qada-prayers/");
   await expect(page.getByRole("heading", { name: "Qada prayer planner" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your remaining estimate" })).toBeVisible();
-  await expect(page.getByText("Your data is saved only in this browser on this device.")).toBeVisible();
+  await expect(page.getByText("Your data stays in this browser. It is not sent to an account or third-party services.")).toBeVisible();
 });
