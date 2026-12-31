@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("finance entries stay local, currency-specific and visible in the spending chart", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./finance/");
+  await page.getByLabel("Период").selectOption("all");
   await expect(page.getByRole("heading", { name: "Личные финансы" })).toBeVisible();
 
   await page.getByRole("button", { name: "Добавить запись" }).click();
@@ -22,6 +23,7 @@ test("finance entries stay local, currency-specific and visible in the spending 
   await expect(page.getByRole("heading", { name: "Продукты" })).toBeVisible();
 
   await page.reload();
+  await page.getByLabel("Период").selectOption("all");
   await expect(page.getByText("Продукты", { exact: true }).first()).toBeVisible();
 
   const dimensions = await page.evaluate(() => ({
@@ -33,6 +35,7 @@ test("finance entries stay local, currency-specific and visible in the spending 
 
 test("different currencies are never added together", async ({ page }) => {
   await page.goto("./finance/");
+  await page.getByLabel("Период").selectOption("all");
 
   await page.getByRole("button", { name: "Добавить запись" }).click();
   await page.getByLabel("Сумма").fill("100");
@@ -59,6 +62,7 @@ test("different currencies are never added together", async ({ page }) => {
 
 test("entries can be edited and removed without losing the updated totals", async ({ page }) => {
   await page.goto("./finance/");
+  await page.getByLabel("Период").selectOption("all");
   await page.getByRole("button", { name: "Добавить запись" }).click();
   await page.getByLabel("Сумма").fill("100");
   await page.getByLabel("Категория").fill("Продукты");
@@ -78,6 +82,7 @@ test("entries can be edited and removed without losing the updated totals", asyn
 
 test("JSON backup downloads and a confirmed reset clears only the local ledger", async ({ page }) => {
   await page.goto("./finance/");
+  await page.getByLabel("Период").selectOption("all");
   await page.getByRole("button", { name: "Добавить запись" }).click();
   await page.getByLabel("Сумма").fill("50");
   await page.getByLabel("Категория").fill("Транспорт");
@@ -100,6 +105,7 @@ test("unknown storage versions are preserved and editing is blocked", async ({ p
   const damaged = JSON.stringify({ version: 99, entries: [] });
   await page.evaluate((value) => localStorage.setItem("alifly-finance-v1", value), damaged);
   await page.goto("./finance/");
+  await page.getByLabel("Период").selectOption("all");
 
   await expect(page.getByText(/Сохранённые данные повреждены или созданы другой версией/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Добавить запись" })).toBeDisabled();
