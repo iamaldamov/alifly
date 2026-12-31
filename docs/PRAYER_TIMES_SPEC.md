@@ -27,7 +27,7 @@ Verified characteristics:
 - Runs in browsers and Node.js and ships TypeScript declarations.
 - Published under the MIT license; the npm package currently lists zero runtime dependencies.
 - Calculates locally from coordinates, a Gregorian calendar date, and explicit parameters.
-- Exposes named calculation methods, Asr madhhab, high-latitude rules, polar-resolution settings, and a validity check.
+- Exposes named calculation methods, Asr madhhab, high-latitude rules, and polar-resolution settings. Adhan JS 4.4.6 does not expose a `PrayerTimes.isValid` property; the adapter validates every returned prayer `Date` before using it.
 - Returns absolute `Date` instants; callers must format them with the selected location's IANA time zone, not the device's implicit time zone.
 
 Current branch integration:
@@ -110,7 +110,7 @@ Current implementation boundaries:
 - `src/prayer-times/location/geonames.ts`: user-triggered city search and IANA time-zone lookup adapter.
 - `src/prayer-times/components/PrayerTimesPage.tsx` and `prayer-times.css`: Russian/English location, settings, and five-time schedule screen.
 - `src/main.tsx`: isolated `/prayer-times/` route; portal module registry exposes the screen.
-- `src/prayer-times/**/*.test.ts`: unit tests; `tests/e2e/prayer-times.spec.ts` covers the first browser flow.
+- `src/prayer-times/**/*.test.ts`: unit tests and sourced reference-timetable comparisons; `tests/e2e/prayer-times.spec.ts` covers the first browser flow.
 - `.env.example`, deployment workflow, and `docs/PRAYER_TIMES_LOCATION_PROVIDER.md`: optional GeoNames configuration and privacy notes.
 
 Not implemented yet: qada planner, notifications/adhan alarms, Qibla UI, multi-day/month calendar, cloud sync, and independently sourced reference-timetable verification.
@@ -121,7 +121,7 @@ Do not introduce a second router or modify ALIFLY learning/authentication state 
 
 1. Unit tests for valid/invalid coordinates, dates, and IANA time zones.
 2. Calculation-engine tests for valid timetables, explicit method and madhhab selection, unsupported settings, date-line offsets, and unresolved polar dates.
-3. Reference timetable tests for multiple regions and methods, with documented source and date for every expected value; this remains a release gate.
+3. Initial sourced reference fixtures now cover Dubai (UAE official 2026 timetable), Makkah (2016), London (2016), and Singapore (2020), with exact method settings and the source's stated tolerance. See [PRAYER_TIMES_REFERENCE_VALIDATION.md](./PRAYER_TIMES_REFERENCE_VALIDATION.md). Additional current, directly attributable calendars for more regions remain a release gate.
 4. Tests for Hanafi vs Shafi'i Asr difference.
 5. High-latitude tests for each supported strategy and unresolved states.
 6. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
