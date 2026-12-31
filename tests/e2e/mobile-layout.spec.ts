@@ -156,7 +156,7 @@ test("prayer-times screen is readable and has no horizontal overflow on mobile",
   const rows = page.locator(".prayer-time-row");
   await expect(rows).toHaveCount(5);
   for (const row of await rows.all()) {
-    await expect(row.locator("time")).toHaveText(/^\\d{2}:\\d{2}$/);
+    await expect(row.locator("time")).toHaveText(/^\d{2}:\d{2}$/);
   }
 
   const dimensions = await page.evaluate(() => ({
