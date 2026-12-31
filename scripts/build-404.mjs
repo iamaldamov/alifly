@@ -17,6 +17,13 @@ const routePages = [
     canonical: "https://iamaldamov.github.io/alifly/login",
     robots: "noindex, nofollow",
   },
+  {
+    path: "finance",
+    title: "Личные финансы — ALIFLY",
+    description: "Личный учёт доходов и расходов в браузере. Финансовые записи не индексируются поисковыми системами.",
+    canonical: "https://iamaldamov.github.io/alifly/finance/",
+    robots: "noindex, nofollow",
+  },
 ];
 
 function escapeAttribute(value) {
