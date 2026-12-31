@@ -206,15 +206,13 @@ export function staticSeoPages(routes: SeoRoute[]): Plugin {
         const relatedNavigation = renderRelatedNavigation(route, routes);
         const appAssets = interactive ? cssLinks + "\n" : "";
 
+        const staticFallback = '<main class="seo-static-main">' + breadcrumbHtml +
+          "<h1>" + heading + "</h1>" + arabic + "<p>" + summary + "</p>" +
+          directory + relatedNavigation + '<p><a href="/alifly/">Вернуться на главную ALIFLY</a></p></main>';
         const appMount = interactive
-          ? '<div id="root"></div><section class="seo-static-route-footer">' +
-            breadcrumbHtml + directory +
-            '</section><noscript><main class="seo-static-main">' + breadcrumbHtml +
-            "<h1>" + heading + "</h1>" + arabic + "<p>" + summary +
-            '</p></main></noscript><script type="module" crossorigin src="/alifly/' + entryChunk.fileName + '"></script>'
-          : '<main class="seo-static-main">' + breadcrumbHtml +
-            "<h1>" + heading + "</h1>" + arabic + "<p>" + summary + "</p>" +
-            relatedNavigation + '<p><a href="/alifly/">Вернуться на главную ALIFLY</a></p></main>';
+          ? '<div id="root"></div><noscript>' + staticFallback +
+            '</noscript><script type="module" crossorigin src="/alifly/' + entryChunk.fileName + '"></script>'
+          : staticFallback;
 
         const html = '<!doctype html>\n<html lang="ru">\n<head>\n' +
           '<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n' +

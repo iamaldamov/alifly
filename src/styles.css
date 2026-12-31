@@ -2617,3 +2617,9 @@ html, body {
     padding: 12px 13px;
   }
 }
+
+
+.app-route-loading { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px; color:var(--green-dark); background:var(--cream); text-align:center; }
+.app-route-loading > span { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; color:#fff; background:var(--green); font:28px/1 Georgia,serif; }
+.app-route-loading strong { font-size:15px; letter-spacing:.12em; }
+.app-route-loading p { margin:0; color:var(--muted); font-size:13px; }

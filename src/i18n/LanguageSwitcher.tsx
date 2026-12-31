@@ -1,3 +1,4 @@
+import "./language-switcher.css";
 import { useLanguage } from "./LanguageProvider";
 
 export default function LanguageSwitcher() {

@@ -29,6 +29,7 @@ import LoadingExperience from "./LoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import MotionEnhancements from "./MotionEnhancements";
+import SeoResourceNavigation from "./SeoResourceNavigation";
 import "./loading-experience.css";
 import "./forest-glass.css";
 import "./experience-polish.css";
@@ -1199,6 +1200,7 @@ export default function App() {
   const isLessonsRoute = appRoutePath === "/lessons";
   const isAlifRoute = appRoutePath === "/lessons/alif";
   const isLoginRoute = appRoutePath === "/login";
+  const seoNavigationVariant = isLoginRoute ? null : isAlifRoute ? "alif" : isLessonsRoute ? "lessons" : appPrefix === "/arabic" && appRoutePath === "/" ? "arabic" : null;
   const [activeView, setActiveView] = useState<"home" | "learning" | "practice" | "progress" | "about">(() => appRoutePath === "/lessons" || appRoutePath.startsWith("/lessons/") ? "learning" : "home");
   const dailyUserId = user?.uid ?? "guest";
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
@@ -2419,6 +2421,8 @@ export default function App() {
           <div className="workspace-about-values"><div><strong>{t("freeFeature")}</strong><span>{t("freeFeatureDescription")}</span></div><div><strong>{t("sequentialFeature")}</strong><span>{t("sequentialFeatureDescription")}</span></div><div><strong>{t("beginnersFeature")}</strong><span>{t("beginnersFeatureDescription")}</span></div></div>
         </div>
       )}
+
+      {seoNavigationVariant && <SeoResourceNavigation variant={seoNavigationVariant} />}
 
       <nav className="mobile-bottom-nav" aria-label={t("mobileNavigation")}>
         <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>

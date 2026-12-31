@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import "./names-portal.css";
+import SeoResourceNavigation from "./SeoResourceNavigation";
 
 const NAMES_APP_URL = "https://iamaldamov.github.io/99-names-of-allah/";
 
@@ -27,6 +28,7 @@ export default function NamesPortal() {
           title={t("namesCourse")} loading="eager"
           referrerPolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write" />
       </section>
+      <SeoResourceNavigation variant="names" />
     </main>
   );
 }

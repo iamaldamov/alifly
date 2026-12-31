@@ -8,7 +8,6 @@ import NamesPortal from "./NamesPortal";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./styles.css";
-import "./i18n/language-switcher.css";
 
 function AppRoute() {
   return (
