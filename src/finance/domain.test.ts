@@ -30,7 +30,7 @@ describe("money parsing", () => {
   });
 
   it("rejects zero, negatives, excess precision, invalid text and unsafe amounts", () => {
-    for (const value of ["0", "0.00", "-1", "1.001", "1,2,3", "one", "90071992547409.92"]) {
+    for (const value of ["0", "0.00", "-1", "1.001", "1,2,3", "one", "90071992547409.92", "0".repeat(100) + "1"]) {
       expect(parseAmountToMinorUnits(value, "RUB")).toBeNull();
     }
   });
@@ -48,6 +48,7 @@ describe("date validation and ranges", () => {
     expect(isValidCalendarDate("2024-02-29")).toBe(true);
     expect(isValidCalendarDate("2025-02-29")).toBe(false);
     expect(isValidCalendarDate("2026-13-01")).toBe(false);
+    expect(isValidCalendarDate("0000-01-01")).toBe(false);
     expect(isValidCalendarDate("26-01-01")).toBe(false);
   });
 
@@ -70,6 +71,7 @@ describe("finance entry model", () => {
     expect(isValidFinanceEntry(entry({ amountMinor: 0 }))).toBe(false);
     expect(isValidFinanceEntry(entry({ date: "2026-02-30" }))).toBe(false);
     expect(isValidFinanceEntry(entry({ category: " ".repeat(2) }))).toBe(false);
+    expect(isValidFinanceEntry(entry({ category: "x".repeat(41) }))).toBe(false);
   });
 
   it("sums and groups only expenses with exact integer arithmetic", () => {
