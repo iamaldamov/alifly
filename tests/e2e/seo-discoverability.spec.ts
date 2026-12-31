@@ -58,7 +58,7 @@ test("99 Names hub keeps its internal navigation relevant and offers the standal
 });
 
 test("route heading appears before the full learning workspace bundle finishes downloading", async ({ page }) => {
-  await page.route(/\\/assets\\/App-[^/]+\\.js$/, async (route) => {
+  await page.route((url) => url.pathname.includes("/assets/App-") && url.pathname.endsWith(".js"), async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue();
   });
