@@ -32,6 +32,13 @@ describe("finance local storage", () => {
     expect(storage.getItem(FINANCE_STORAGE_KEY)).toBe(raw);
   });
 
+  it("rejects duplicate record identifiers rather than rendering ambiguous rows", () => {
+    const storage = createStorage({
+      [FINANCE_STORAGE_KEY]: JSON.stringify({ version: 1, entries: [sample, { ...sample, category: "Транспорт" }] }),
+    });
+    expect(loadFinanceEntries(storage).status).toBe("invalid");
+  });
+
   it("rejects malformed entries and excessive lists", () => {
     const storage = createStorage({
       [FINANCE_STORAGE_KEY]: JSON.stringify({ version: 1, entries: [{ ...sample, amountMinor: -1 }] }),
