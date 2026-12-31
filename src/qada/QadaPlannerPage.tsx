@@ -53,6 +53,13 @@ function partsOfDate(value: string) {
   return { year, month, day };
 }
 
+function createUtcDate(year: number, monthIndex: number, day: number, hour = 0): Date {
+  const value = new Date(0);
+  value.setUTCHours(hour, 0, 0, 0);
+  value.setUTCFullYear(year, monthIndex, day);
+  return value;
+}
+
 function formatDate(value: string, locale: string): string {
   const { year, month, day } = partsOfDate(value);
   return new Intl.DateTimeFormat(locale, {
@@ -60,7 +67,7 @@ function formatDate(value: string, locale: string): string {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+  }).format(createUtcDate(year, month - 1, day, 12));
 }
 
 function formatMonth(value: string, locale: string): string {
@@ -69,12 +76,12 @@ function formatMonth(value: string, locale: string): string {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, 1, 12)));
+  }).format(createUtcDate(year, month - 1, 1, 12));
 }
 
 function addCalendarDays(value: string, days: number): string {
   const { year, month, day } = partsOfDate(value);
-  const date = new Date(Date.UTC(year, month - 1, day + days));
+  const date = createUtcDate(year, month - 1, day + days);
   return [
     String(date.getUTCFullYear()).padStart(4, "0"),
     String(date.getUTCMonth() + 1).padStart(2, "0"),
@@ -84,7 +91,7 @@ function addCalendarDays(value: string, days: number): string {
 
 function shiftMonth(value: string, amount: number): string {
   const [year, month] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1 + amount, 1));
+  const date = createUtcDate(year, month - 1 + amount, 1);
   return [
     String(date.getUTCFullYear()).padStart(4, "0"),
     String(date.getUTCMonth() + 1).padStart(2, "0"),
@@ -93,9 +100,9 @@ function shiftMonth(value: string, amount: number): string {
 
 function buildMonthCells(value: string): Array<string | null> {
   const [year, month] = value.split("-").map(Number);
-  const firstDay = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const firstDay = createUtcDate(year, month - 1, 1).getUTCDay();
   const offset = (firstDay + 6) % 7;
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysInMonth = createUtcDate(year, month, 0).getUTCDate();
   const cells: Array<string | null> = [
     ...Array.from({ length: offset }, () => null),
     ...Array.from({ length: daysInMonth }, (_, index) =>
