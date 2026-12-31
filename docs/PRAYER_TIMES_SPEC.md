@@ -121,7 +121,7 @@ Do not introduce a second router or modify ALIFLY learning/authentication state 
 
 1. Unit tests for valid/invalid coordinates, dates, and IANA time zones.
 2. Calculation-engine tests for valid timetables, explicit method and madhhab selection, unsupported settings, date-line offsets, and unresolved polar dates.
-3. Initial sourced reference fixtures now cover Dubai (UAE official 2026 timetable), Makkah (2016), London (2016), and Singapore (2020), with exact method settings and the source's stated tolerance. See [PRAYER_TIMES_REFERENCE_VALIDATION.md](./PRAYER_TIMES_REFERENCE_VALIDATION.md). Additional current, directly attributable calendars for more regions remain a release gate.
+3. Initial sourced reference fixtures cover Dubai (UAE official 2026 timetable), Makkah (2016), London (2016), and Singapore (2020). The Dubai Shafi Asr result is 2 minutes later than the UAE reference on both sampled dates; this is explicitly asserted and remains unresolved, not waived. More current, directly attributable calendars for additional regions are still required. See [PRAYER_TIMES_REFERENCE_VALIDATION.md](./PRAYER_TIMES_REFERENCE_VALIDATION.md).
 4. Tests for Hanafi vs Shafi'i Asr difference.
 5. High-latitude tests for each supported strategy and unresolved states.
 6. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
