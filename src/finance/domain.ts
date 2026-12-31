@@ -98,7 +98,7 @@ export function isValidFinanceEntry(value: unknown): value is FinanceEntry {
     typeof entry.amountMinor === "number" && Number.isSafeInteger(entry.amountMinor) && entry.amountMinor > 0 &&
     typeof entry.currency === "string" && (SUPPORTED_CURRENCIES as readonly string[]).includes(entry.currency) &&
     isValidCalendarDate(entry.date) &&
-    typeof entry.category === "string" && entry.category.trim().length > 0 && entry.category.trim().length <= 40 &&
+    typeof entry.category === "string" && entry.category.length <= 40 && entry.category.trim().length > 0 &&
     typeof entry.note === "string" && entry.note.length <= 160;
 }
 
