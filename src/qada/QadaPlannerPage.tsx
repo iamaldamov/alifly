@@ -40,8 +40,7 @@ const EMPTY_SETUP: SetupFields = {
   fajr: "", dhuhr: "", asr: "", maghrib: "", isha: "",
 };
 
-function localToday(): string {
-  const now = new Date();
+function localToday(now = new Date()): string {
   return [
     String(now.getFullYear()).padStart(4, "0"),
     String(now.getMonth() + 1).padStart(2, "0"),
@@ -141,7 +140,13 @@ export default function QadaPlannerPage() {
   const isRussian = language === "ru";
   const locale = isRussian ? "ru-RU" : "en-GB";
   const labels = PRAYER_LABELS[language];
-  const today = localToday();
+  const [now, setNow] = useState(() => Date.now());
+  const today = localToday(new Date(now));
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const [initialLoad] = useState(() => readQadaState());
   const [state, setState] = useState<QadaState | null>(() => initialLoad.state);
@@ -179,6 +184,8 @@ export default function QadaPlannerPage() {
         scope: "Это личный органайзер, не фетва и не определение религиозной обязанности. Приложение не назначает порядок, норму или срок. По умолчанию учитываются пять обязательных намазов; Витр не добавлен.",
         storage: "Данные сохраняются только в этом браузере на устройстве. Они не отправляются в аккаунт, аналитику или сторонние сервисы.",
         privacy: "Перед очисткой данных браузера или сменой устройства экспортируй резервную копию.",
+        entryDateHint: "Дата записи не может быть раньше дня начала учёта.",
+        resetStorageFailed: "Браузер не разрешил удалить локальные данные. Записи остались на экране и в хранилище.",
         estimatesTitle: "Твоя оценка остатка",
         estimatesIntro: "Введи число по каждому намазу. Ноль — тоже допустимая оценка. Мы не предлагаем значения за тебя.",
         initialEstimate: "Осталось, по твоей оценке",
@@ -250,6 +257,8 @@ export default function QadaPlannerPage() {
         scope: "This is a personal organiser, not a fatwa or a determination of religious duties. The app does not set an order, quota, or deadline. The default tracker includes the five obligatory prayers; Witr is not included.",
         storage: "Your data is saved only in this browser on this device. It is not sent to an account, analytics, or third-party services.",
         privacy: "Export a backup before clearing browser data or changing devices.",
+        entryDateHint: "An entry date cannot be earlier than the day tracking started.",
+        resetStorageFailed: "The browser did not allow local data to be removed. Your records remain on screen and in storage.",
         estimatesTitle: "Your remaining estimate",
         estimatesIntro: "Enter a number for each prayer. Zero is also a valid estimate. We do not suggest numbers for you.",
         initialEstimate: "Remaining by your estimate",
@@ -512,12 +521,16 @@ export default function QadaPlannerPage() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
     setStatusMessage(copy.exportDone);
   };
 
   const handleReset = () => {
-    removeQadaState();
+    if (!removeQadaState()) {
+      setStorageWarning(copy.resetStorageFailed);
+      setResetConfirmOpen(false);
+      return;
+    }
     setState(null);
     setResetConfirmOpen(false);
     setPlanEnabled(false);
@@ -770,6 +783,7 @@ export default function QadaPlannerPage() {
                       completedOn: event.target.value,
                     }))}
                   />
+                  <small className="qada-field-hint">{copy.entryDateHint}</small>
                 </label>
                 {entryError && <p className="qada-error qada-form-wide" role="alert">{entryError}</p>}
                 <div className="qada-actions qada-form-wide">
