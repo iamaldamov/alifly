@@ -24,6 +24,16 @@ The dataset consolidates city coordinates, IANA time zones, calculation method, 
 
 Dubai is the only current-year official authority dataset among these fixtures. The London and Makkah comparisons are archival 2016 samples; Singapore is a 2020 sample. Their use is limited to checking the calculation engine against the recorded dates and parameters. They do not imply that these dates represent today's timetable.
 
+## Additional UAE method provenance
+
+The International Astronomical Center (IAC) states that its Accurate Times software is the official software used to calculate prayer times in the UAE. Its published documentation shows that the software exposes separate settings for the Asr madhhab and minute-by-minute additions/subtractions, but it does not publish the exact UAE authority profile values needed to reproduce the Awqaf timetable. The official IACAD prayer-time service also provides place and date selection.
+
+- IAC Accurate Times documentation (last updated 22 December 2026): https://astronomycenter.net/accut.html?l=en
+- Official IACAD prayer-time service: https://eservices.iacad.gov.ae/prayer-time
+- Captured Awqaf timetable reproduction with location/date details and official-source links: https://settleinuae.com/prayer-times/dubai
+
+This supports the need to keep the discrepancy visible; it does not identify a safe two-minute correction. The library preset must not be changed until the exact official settings or an authority-confirmed output are available.
+
 ## What the tests prove — and what they do not
 
 The checks verify that the pinned Adhan JS adapter produces prayer start times within the cited source dataset's stated minute variance for these exact coordinates, dates, methods, madhhabs, and time zones — except for the explicitly surfaced Dubai Asr deviation. For Dubai, the library's Shafi Asr is 2 minutes later than the UAE reference on both sampled dates while the other four prayer times fall within the dataset's ±1 minute tolerance. The test asserts this known deviation exactly rather than treating it as a pass.
