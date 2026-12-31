@@ -88,7 +88,7 @@ test("the optional personal pace is user-selected and can be paused", async ({ p
   await page.getByLabel("Каза-намазов в день, по твоему выбору").fill("3");
   await page.getByRole("button", { name: "Сохранить темп" }).click();
   await expect(page.locator(".qada-plan-result")).toContainText("12 дн.");
-  await expect(page.locator(".qada-plan-result")).toContainText("Это только математический ориентир");
+  await expect(page.locator(".qada-plan-result")).toContainText("Это математический ориентир, не религиозный срок");
   await page.getByRole("checkbox", { name: "Показывать ориентир по моему темпу" }).uncheck();
   await page.getByRole("button", { name: "Сохранить темп" }).click();
   await expect(page.locator(".qada-plan-result")).toHaveCount(0);
