@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("alifly-language", "ru");
-    localStorage.removeItem("alifly-qada-planner-v1");
   });
 });
 
@@ -50,7 +49,7 @@ test("completed entries update the balance and can be edited and removed", async
   }
   await page.getByRole("button", { name: "Сохранить мою оценку" }).click();
 
-  await page.getByLabel("Намаз").selectOption("fajr");
+  await page.locator(".qada-entry-form select").selectOption("fajr");
   await page.getByLabel("Количество").fill("2");
   await page.getByRole("button", { name: "Сохранить запись" }).click();
   await expect(page.getByRole("heading", { name: "34" })).toBeVisible();
@@ -113,7 +112,7 @@ test("history has calendar and list views and can export and reset local data", 
 
   await expect(page.getByRole("button", { name: "Календарь" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Список" }).click();
-  await expect(page.locator(".qada-muted")).toContainText("Записей пока нет");
+  await expect(page.getByText("Записей пока нет", { exact: false })).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Экспортировать резервную копию" }).click();
