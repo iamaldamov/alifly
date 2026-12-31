@@ -33,11 +33,11 @@ test("lesson hub exposes all 27 lessons and links back to the alphabet", async (
 test("individual lesson pages have breadcrumbs and contextual previous/next links", async ({ page }) => {
   await page.goto("./study/alphabet-02/");
 
-  await expect(page.locator(".seo-resource-breadcrumbs")).toContainText("Главная");
+  await expect(page.locator(".seo-breadcrumbs")).toContainText("Главная");
   await expect(page.locator(".seo-static-route-footer")).toHaveCount(0);
-  await expect(page.locator(".seo-resource-breadcrumbs")).toContainText("Уроки арабского языка");
-  await expect(page.locator('.seo-resource-related a[rel="prev"]')).toHaveAttribute("href", "/alifly/study/alphabet-01/");
-  await expect(page.locator('.seo-resource-related a[rel="next"]')).toHaveAttribute("href", "/alifly/study/alphabet-03/");
+  await expect(page.locator(".seo-breadcrumbs")).toContainText("Уроки арабского языка");
+  await expect(page.locator('.seo-related-navigation a[rel="prev"]')).toHaveAttribute("href", "/alifly/study/alphabet-01/");
+  await expect(page.locator('.seo-related-navigation a[rel="next"]')).toHaveAttribute("href", "/alifly/study/alphabet-03/");
 
   const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
   const parsed = JSON.parse(structuredData ?? "{}");

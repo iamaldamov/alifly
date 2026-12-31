@@ -167,9 +167,13 @@ export function staticSeoPages(routes: SeoRoute[]): Plugin {
     apply: "build",
     generateBundle(_options, bundle) {
       const entryChunk = Object.values(bundle).find((item) => item.type === "chunk" && item.isEntry);
-      const cssLinks = Object.values(bundle)
-        .filter((item) => item.type === "asset" && item.fileName.endsWith(".css"))
-        .map((item) => '<link rel="stylesheet" crossorigin href="/alifly/' + item.fileName + '">')
+      const entryCssFiles = entryChunk.viteMetadata?.importedCss ?? new Set<string>();
+      const cssLinks = [...entryCssFiles]
+        .filter((fileName) => {
+          const asset = bundle[fileName];
+          return asset?.type === "asset" && fileName.endsWith(".css");
+        })
+        .map((fileName) => '<link rel="stylesheet" crossorigin href="/alifly/' + fileName + '">')
         .join("\n");
 
       if (!entryChunk) throw new Error("ALIFLY: Vite entry bundle was not found for static SEO routes.");

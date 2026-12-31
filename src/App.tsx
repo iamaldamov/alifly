@@ -29,6 +29,7 @@ import LoadingExperience from "./LoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import MotionEnhancements from "./MotionEnhancements";
+import "./styles.css";
 import SeoResourceNavigation from "./SeoResourceNavigation";
 import "./loading-experience.css";
 import "./forest-glass.css";

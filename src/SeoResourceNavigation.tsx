@@ -14,7 +14,6 @@ type Variant = "arabic" | "lessons" | "names" | "alif";
 type Breadcrumb = { name: string; path: string };
 
 const routes = routeData as SeoRoute[];
-const siteUrl = "https://iamaldamov.github.io/alifly";
 
 function buildBreadcrumbs(variant: Variant): Breadcrumb[] {
   const currentPath = variant === "arabic" ? "/arabic/" :
@@ -54,20 +53,8 @@ export default function SeoResourceNavigation({ variant }: { variant: Variant })
   const siblingIndex = siblings.findIndex((route) => route.path === currentPath);
   const next = siblingIndex >= 0 ? siblings[siblingIndex + 1] : undefined;
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: breadcrumbs.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: siteUrl + item.path,
-    })),
-  };
-
   return (
     <section className="seo-resource-navigation" aria-label="Связанные учебные материалы">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <nav className="seo-resource-breadcrumbs" aria-label="Хлебные крошки">
         <ol>
           {breadcrumbs.map((item, index) => (

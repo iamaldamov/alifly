@@ -7,7 +7,7 @@ import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
-import "./styles.css";
+import "./base.css";
 
 function AppRoute() {
   return (
