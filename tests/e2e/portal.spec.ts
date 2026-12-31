@@ -94,3 +94,13 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   }));
   expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1);
 });
+test("public portal does not initialize Firebase authentication", async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("firebaseapp.com/__/auth/iframe")) authRequests.push(request.url());
+  });
+
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  expect(authRequests).toHaveLength(0);
+});

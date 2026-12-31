@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test("Arabic hub exposes all letters as real crawlable internal links", async ({ page }) => {
   await page.goto("./arabic/");
 
-  const directory = page.locator(".seo-route-directory");
+  const directory = page.locator(".seo-resource-directory");
   await expect(directory).toBeAttached();
   await expect(directory.locator('[data-seo-group="letters"] a')).toHaveCount(28);
   await expect(directory.locator('a[href="/alifly/lessons/"]')).toHaveAttribute("href", "/alifly/lessons/");
-  await expect(page.locator('.seo-breadcrumbs a[href="/alifly/"]')).toHaveCount(1);
+  await expect(page.locator('.seo-resource-breadcrumbs a[href="/alifly/"]')).toHaveCount(1);
 
   const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
   expect(JSON.parse(structuredData ?? "{}")).toMatchObject({
@@ -22,20 +22,22 @@ test("Arabic hub exposes all letters as real crawlable internal links", async ({
 test("lesson hub exposes all 27 lessons and links back to the alphabet", async ({ page }) => {
   await page.goto("./lessons/");
 
-  const directory = page.locator(".seo-route-directory");
+  const directory = page.locator(".seo-resource-directory");
   await expect(directory).toBeAttached();
   await expect(directory.locator('[data-seo-group="lessons"] a')).toHaveCount(27);
   await expect(directory.locator('a[href="/alifly/arabic/"]')).toBeAttached();
-  await expect(page.locator(".seo-breadcrumbs")).toContainText("Уроки арабского языка");
+  await expect(page.locator(".seo-resource-breadcrumbs")).toContainText("Уроки арабского языка");
+  await expect(page.locator(".seo-static-route-footer")).toHaveCount(0);
 });
 
 test("individual lesson pages have breadcrumbs and contextual previous/next links", async ({ page }) => {
   await page.goto("./study/alphabet-02/");
 
-  await expect(page.locator(".seo-breadcrumbs")).toContainText("Главная");
-  await expect(page.locator(".seo-breadcrumbs")).toContainText("Уроки арабского языка");
-  await expect(page.locator('.seo-related-navigation a[rel="prev"]')).toHaveAttribute("href", "/alifly/study/alphabet-01/");
-  await expect(page.locator('.seo-related-navigation a[rel="next"]')).toHaveAttribute("href", "/alifly/study/alphabet-03/");
+  await expect(page.locator(".seo-resource-breadcrumbs")).toContainText("Главная");
+  await expect(page.locator(".seo-static-route-footer")).toHaveCount(0);
+  await expect(page.locator(".seo-resource-breadcrumbs")).toContainText("Уроки арабского языка");
+  await expect(page.locator('.seo-resource-related a[rel="prev"]')).toHaveAttribute("href", "/alifly/study/alphabet-01/");
+  await expect(page.locator('.seo-resource-related a[rel="next"]')).toHaveAttribute("href", "/alifly/study/alphabet-03/");
 
   const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
   const parsed = JSON.parse(structuredData ?? "{}");
@@ -51,5 +53,6 @@ test("99 Names hub keeps its internal navigation relevant and offers the standal
     "href",
     "https://iamaldamov.github.io/99-names-of-allah/",
   );
-  await expect(page.locator(".seo-route-directory")).toHaveCount(0);
+  await expect(page.locator(".seo-resource-directory")).toHaveCount(0);
+  await expect(page.locator(".seo-static-route-footer")).toHaveCount(0);
 });
