@@ -5,6 +5,7 @@ import App from "./App";
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
 import PrayerTimesPage from "./prayer-times/components/PrayerTimesPage";
+import QadaPlannerPage from "./qada/QadaPlannerPage";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./styles.css";
@@ -38,6 +39,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/names/*" element={<NamesPortal />} />
               <Route path="/prayer-times" element={<PrayerTimesPage />} />
               <Route path="/prayer-times/*" element={<PrayerTimesPage />} />
+              <Route path="/qada-prayers" element={<QadaPlannerPage />} />
+              <Route path="/qada-prayers/*" element={<QadaPlannerPage />} />
               <Route path="/lessons" element={<App />} />
               <Route path="/lessons/*" element={<App />} />
               <Route path="/login" element={<App />} />
