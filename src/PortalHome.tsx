@@ -26,6 +26,14 @@ export default function PortalHome() {
             <p className="portal-description">{t("portalDescription")}</p>
           </div>
 
+          <aside className="portal-maintenance-note" role="status" aria-live="polite">
+            <span className="portal-maintenance-icon" aria-hidden="true">⚙</span>
+            <span className="portal-maintenance-copy">
+              <strong>{t("portalMaintenanceTitle")}</strong>
+              <span>{t("portalMaintenanceDescription")}</span>
+            </span>
+          </aside>
+
           <section className="portal-course-grid" aria-label={t("portalTitle")}>
             {platformModules.map((module) => (
               <button
