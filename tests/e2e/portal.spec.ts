@@ -88,6 +88,7 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть личные финансы" })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     clientHeight: document.documentElement.clientHeight
