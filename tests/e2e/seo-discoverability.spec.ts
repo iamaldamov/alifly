@@ -68,3 +68,17 @@ test("route heading appears before the full learning workspace bundle finishes d
   await expect(page.getByText("Открываем учебный раздел…")).toBeVisible();
   await expect(page.locator(".route-loading-placeholder")).toBeVisible();
 });
+
+test("letter progress dots have finger-sized hit areas on the lesson screen", async ({ page }) => {
+  await page.goto("./lessons/alif/");
+  const dots = page.locator(".letter-progress-dot");
+  await expect(dots).toHaveCount(4);
+  const boxes = await dots.evaluateAll((items) => items.map((item) => {
+    const rect = item.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  }));
+  for (const box of boxes) {
+    expect(box.width).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+  }
+});
