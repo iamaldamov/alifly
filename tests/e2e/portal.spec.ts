@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 test("the ALIFLY portal exposes crawlable links to both learning directions", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  await expect(page.locator(".portal-maintenance-note")).toContainText("На сайте ведутся технические работы");
+  const portalBackground = await page.locator(".portal-page").evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(portalBackground).toBe("rgba(0, 0, 0, 0)");
+  const noticeTextSize = await page.locator(".portal-maintenance-copy span").evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  expect(noticeTextSize).toBeGreaterThanOrEqual(12);
   await expect(page.getByRole("link", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Начать изучение 99 имён Аллаха" })).toHaveAttribute("href", "/alifly/names/");
   await expect(page.getByRole("link", { name: "Начать изучение арабского языка" })).toHaveAttribute("href", "/alifly/arabic/");
@@ -100,6 +105,17 @@ test("public portal does not initialize Firebase authentication", async ({ page 
     if (request.url().includes("firebaseapp.com/__/auth/iframe")) authRequests.push(request.url());
   });
 
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  expect(authRequests).toHaveLength(0);
+});
+
+
+test("the public portal does not initialize Firebase authentication", async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("firebaseapp.com/__/auth/iframe")) authRequests.push(request.url());
+  });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   expect(authRequests).toHaveLength(0);
