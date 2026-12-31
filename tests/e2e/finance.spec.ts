@@ -12,6 +12,7 @@ test("finance entries stay local, currency-specific and visible in the spending 
   await expect(page.getByRole("heading", { name: "Личные финансы" })).toBeVisible();
 
   await page.getByRole("button", { name: "Добавить запись" }).click();
+  await page.screenshot({ path: "test-results/mobile-finance-form.png" });
   await page.getByLabel("Сумма").fill("1250,50");
   await page.getByLabel("Категория").fill("Продукты");
   await page.getByLabel("Дата").fill("2026-12-31");
@@ -21,7 +22,8 @@ test("finance entries stay local, currency-specific and visible in the spending 
   await expect(page.locator(".finance-category-row").filter({ hasText: "Продукты" })).toBeVisible();
   await page.locator(".finance-category-row").filter({ hasText: "Продукты" }).click();
   await expect(page.getByRole("heading", { name: "Продукты" })).toBeVisible();
-  await page.screenshot({ path: "test-results/mobile-finance.png" });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: "test-results/mobile-finance.png", fullPage: true });
 
   await page.reload();
   await page.locator("#finance-period").selectOption("all");
