@@ -108,6 +108,6 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
 test("qada planner opens from the unified portal", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Открыть планер каза-намазов" }).click();
-  await expect(page).toHaveURL(/\\/alifly\\/qada-prayers\\/?$/);
+  await expect(page).toHaveURL((url) => url.pathname.endsWith("/qada-prayers/"));
   await expect(page.getByRole("heading", { name: "Планер каза-намазов" })).toBeVisible();
 });
