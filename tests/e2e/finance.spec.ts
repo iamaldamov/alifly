@@ -21,6 +21,7 @@ test("finance entries stay local, currency-specific and visible in the spending 
   await expect(page.locator(".finance-category-row").filter({ hasText: "Продукты" })).toBeVisible();
   await page.locator(".finance-category-row").filter({ hasText: "Продукты" }).click();
   await expect(page.getByRole("heading", { name: "Продукты" })).toBeVisible();
+  await page.screenshot({ path: "test-results/mobile-finance.png" });
 
   await page.reload();
   await page.locator("#finance-period").selectOption("all");
