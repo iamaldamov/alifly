@@ -82,3 +82,14 @@ test("letter progress dots have finger-sized hit areas on the lesson screen", as
     expect(box.height).toBeGreaterThanOrEqual(24);
   }
 });
+
+
+test("portal supporting text stays readable on compact screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  const values = await page.locator(".portal-course-description, .portal-eyebrow, .portal-footer").evaluateAll((items) =>
+    items.map((item) => Number.parseFloat(getComputedStyle(item).fontSize)),
+  );
+  expect(values.length).toBeGreaterThan(0);
+  expect(Math.min(...values)).toBeGreaterThanOrEqual(12);
+});

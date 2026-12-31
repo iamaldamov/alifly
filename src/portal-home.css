@@ -152,7 +152,7 @@
   .portal-course-card { min-height: 78px; padding: 13px 15px; gap: 12px; border-radius: 15px; }
   .portal-course-symbol { width: 39px; height: 39px; flex-basis: 39px; border-radius: 11px; }
   .portal-course-title { font-size: 15px; }
-  .portal-course-description { font-size: 11px; }
+  .portal-course-description { font-size: 12px; }
   .portal-footer { min-height: 34px; }
 }
 @media (max-height: 700px) {
