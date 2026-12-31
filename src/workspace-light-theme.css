@@ -784,15 +784,15 @@ body::before { display: none !important; }
   .workspace-directions-link { font-size: 10px; }
 }
 
-/* Visible progress dots keep a compact look with a 24px touch target. */
+/* Visible progress dots keep a compact look with a 28px touch target. */
 .letter-flashcard-progress .letter-progress-dot,
 .letter-flashcard-progress .letter-progress-dot.is-active {
   display: grid !important;
-  width: 24px !important;
-  min-width: 24px !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  flex: 0 0 24px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  flex: 0 0 28px !important;
   place-items: center !important;
   padding: 0 !important;
   border: 0 !important;
@@ -808,7 +808,7 @@ body::before { display: none !important; }
   content: "";
 }
 .letter-flashcard-progress .letter-progress-dot.is-active::before {
-  width: 20px;
+  width: 22px;
   border-radius: 999px;
   background: #285b45;
 }
