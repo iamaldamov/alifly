@@ -134,3 +134,41 @@ test("mobile workspace navigation fits the screen and all primary views render",
 
   expect(pageErrors).toEqual([]);
 });
+
+
+test("prayer-times screen is readable and has no horizontal overflow on mobile", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("./prayer-times/");
+  await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
+
+  await page.getByLabel("Название места").fill("Мекка");
+  await page.getByLabel("Широта").fill("21.3891");
+  await page.getByLabel("Долгота").fill("39.8579");
+  await page.getByLabel("Часовой пояс места").fill("Asia/Riyadh");
+  await page.getByRole("button", { name: "Использовать это место" }).tap();
+
+  await page.getByLabel("Метод расчёта").selectOption("umm-al-qura");
+  await page.getByLabel("Расчёт Асра").selectOption("shafi");
+  await page.getByLabel("Правило для высоких широт").selectOption("middle-of-the-night");
+
+  const rows = page.locator(".prayer-time-row");
+  await expect(rows).toHaveCount(5);
+  for (const row of await rows.all()) {
+    await expect(row.locator("time")).toHaveText(/^\\d{2}:\\d{2}$/);
+  }
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    card: document.querySelector(".prayer-card")?.getBoundingClientRect().width ?? 0,
+  }));
+  expect(dimensions.document, "prayer screen should not overflow horizontally").toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.body, "prayer page body should not overflow horizontally").toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.card).toBeGreaterThan(0);
+
+  await page.screenshot({ path: "test-results/mobile-prayer-times.png", fullPage: true });
+  expect(pageErrors).toEqual([]);
+});
