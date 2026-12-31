@@ -1,11 +1,11 @@
-export type PlatformModuleId = "arabic" | "names";
+export type PlatformModuleId = "arabic" | "names" | "finance";
 
 export type PlatformModule = {
   id: PlatformModuleId;
-  titleKey: "arabicCourse" | "namesCourse";
-  descriptionKey: "arabicCourseDescription" | "namesCourseDescription";
-  actionLabelKey: "startArabic" | "startNames";
-  route: "/arabic/" | "/names/";
+  titleKey: "arabicCourse" | "namesCourse" | "financeCourse";
+  descriptionKey: "arabicCourseDescription" | "namesCourseDescription" | "financeCourseDescription";
+  actionLabelKey: "startArabic" | "startNames" | "startFinance";
+  route: "/arabic/" | "/names/" | "/finance/";
   symbol: string;
   status: "available";
 };
@@ -32,6 +32,15 @@ export const platformModules: readonly PlatformModule[] = [
     actionLabelKey: "startNames",
     route: "/names/",
     symbol: "ﷲ",
+    status: "available",
+  },
+  {
+    id: "finance",
+    titleKey: "financeCourse",
+    descriptionKey: "financeCourseDescription",
+    actionLabelKey: "startFinance",
+    route: "/finance/",
+    symbol: "◔",
     status: "available",
   },
 ] as const;

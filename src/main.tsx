@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import App from "./App";
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
+import FinancePage from "./finance/FinancePage";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./styles.css";
@@ -35,6 +36,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/arabic/*" element={<App />} />
               <Route path="/names" element={<NamesPortal />} />
               <Route path="/names/*" element={<NamesPortal />} />
+              <Route path="/finance" element={<FinancePage />} />
+              <Route path="/finance/*" element={<FinancePage />} />
               <Route path="/lessons" element={<App />} />
               <Route path="/lessons/*" element={<App />} />
               <Route path="/login" element={<App />} />
