@@ -5,6 +5,7 @@ import { lazy, Suspense } from "react";
 const App = lazy(() => import("./App"));
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
+import RouteLoadingExperience from "./RouteLoadingExperience";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./base.css";
@@ -12,7 +13,7 @@ import "./base.css";
 function AppRoute() {
   return (
     <AuthProvider>
-      <Suspense fallback={<main className="app-route-loading" role="status" aria-busy="true"><span aria-hidden="true">ا</span><strong>ALIFLY</strong><p>Открываем учебный раздел…</p></main>}>
+      <Suspense fallback={<RouteLoadingExperience />}>
         <App />
       </Suspense>
     </AuthProvider>

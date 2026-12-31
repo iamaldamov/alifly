@@ -25,7 +25,7 @@ import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 import { migrateLegacyPair } from "./lib/progress-migration";
-import LoadingExperience from "./LoadingExperience";
+import RouteLoadingExperience from "./RouteLoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import MotionEnhancements from "./MotionEnhancements";
@@ -2194,7 +2194,7 @@ export default function App() {
   ];
 
   if (authLoading || progressOwnerId !== dailyUserId) {
-    return <LoadingExperience />;
+    return <RouteLoadingExperience />;
   }
 
   return (
