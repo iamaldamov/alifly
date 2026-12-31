@@ -312,9 +312,16 @@ export function updateQadaPlan(
   };
 }
 
+function createUtcDate(year: number, monthIndex: number, day: number): Date {
+  const value = new Date(0);
+  value.setUTCHours(0, 0, 0, 0);
+  value.setUTCFullYear(year, monthIndex, day);
+  return value;
+}
+
 function addDays(date: string, days: number): string {
   const [year, month, day] = date.split("-").map(Number);
-  const value = new Date(Date.UTC(year, month - 1, day + days));
+  const value = createUtcDate(year, month - 1, day + days);
   return [
     String(value.getUTCFullYear()).padStart(4, "0"),
     String(value.getUTCMonth() + 1).padStart(2, "0"),
@@ -326,7 +333,13 @@ export function getPlanEstimate(
   state: QadaState,
   today: string,
 ): { days: number; estimatedDate: string; remaining: number; dailyTarget: number } | null {
-  if (!isValidQadaDate(today) || !state.plan.enabled || !state.plan.dailyTarget) return null;
+  if (
+    !isValidQadaState(state) ||
+    !isValidQadaDate(today) ||
+    today < state.startedOn ||
+    !state.plan.enabled ||
+    !state.plan.dailyTarget
+  ) return null;
   const remaining = getTotalRemaining(state);
   if (remaining === 0) return { days: 0, estimatedDate: today, remaining: 0, dailyTarget: state.plan.dailyTarget };
 
