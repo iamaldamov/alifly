@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatMinorUnits,
+  formatMinorUnitsForInput,
   getDateRange,
   groupExpensesByCategory,
   isValidCalendarDate,
@@ -31,6 +33,13 @@ describe("money parsing", () => {
     for (const value of ["0", "0.00", "-1", "1.001", "1,2,3", "one", "90071992547409.92"]) {
       expect(parseAmountToMinorUnits(value, "RUB")).toBeNull();
     }
+  });
+
+  it("formats exact cents and preserves a negative sub-unit balance", () => {
+    expect(formatMinorUnits(125050, "RUB", "ru")).toContain("1 250,50");
+    expect(formatMinorUnits(-50, "RUB", "ru")).toContain("0,50");
+    expect(formatMinorUnits(-50, "RUB", "ru")).toContain("−");
+    expect(formatMinorUnitsForInput(1205, "KZT")).toBe("12.05");
   });
 });
 
