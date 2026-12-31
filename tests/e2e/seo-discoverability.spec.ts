@@ -56,3 +56,15 @@ test("99 Names hub keeps its internal navigation relevant and offers the standal
   await expect(page.locator(".seo-resource-directory")).toHaveCount(0);
   await expect(page.locator(".seo-static-route-footer")).toHaveCount(0);
 });
+
+test("route heading appears before the full learning workspace bundle finishes downloading", async ({ page }) => {
+  await page.route(/\\/assets\\/App-[^/]+\\.js$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+
+  await page.goto("./arabic/");
+  await expect(page.getByRole("heading", { name: "Продолжим изучать арабский?" })).toBeVisible();
+  await expect(page.getByText("Открываем учебный раздел…")).toBeVisible();
+  await expect(page.locator(".route-loading-placeholder")).toBeVisible();
+});
