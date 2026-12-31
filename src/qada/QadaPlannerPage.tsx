@@ -180,7 +180,9 @@ export default function QadaPlannerPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
-  const [storageWarning, setStorageWarning] = useState("");
+  const [storageWarning, setStorageWarning] = useState(
+    initialLoad.status === "unavailable" ? copy.storageUnavailable : "",
+  );
 
   const copy = isRussian
     ? {
