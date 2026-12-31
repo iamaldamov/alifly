@@ -28,6 +28,20 @@ import { migrateLegacyPair } from "./lib/progress-migration";
 import LoadingExperience from "./LoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
+import MotionEnhancements from "./MotionEnhancements";
+import "./loading-experience.css";
+import "./forest-glass.css";
+import "./experience-polish.css";
+import "./lime-noir.css";
+import "./level-placement.css";
+import "./premium-interaction.css";
+import "./expanded-hero.css";
+import "./lesson-experience-polish.css";
+import "./classic-monochrome.css";
+import "./homepage-redesign.css";
+import "./workspace-light-theme.css";
+import "./auth-welcome.css";
+import "./readability-and-practice.css";
 import type { Language } from "./i18n/language";
 import { ENGLISH_LETTERS, localizeLessonContent } from "./i18n/lesson-content";
 
@@ -2843,6 +2857,7 @@ export default function App() {
         </div>
       )}
         </div>
+      <MotionEnhancements />
     </main>
   );
 }
