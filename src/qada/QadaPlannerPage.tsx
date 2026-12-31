@@ -181,7 +181,11 @@ export default function QadaPlannerPage() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [storageWarning, setStorageWarning] = useState(
-    initialLoad.status === "unavailable" ? copy.storageUnavailable : "",
+    initialLoad.status === "unavailable"
+      ? (isRussian
+        ? "Браузер не разрешил локальное хранение. Изменения могут не сохраниться после закрытия вкладки."
+        : "The browser did not allow local storage. Changes may not remain after closing the tab.")
+      : "",
   );
 
   const copy = isRussian
