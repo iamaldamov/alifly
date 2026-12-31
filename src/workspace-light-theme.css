@@ -785,8 +785,8 @@ body::before { display: none !important; }
 }
 
 /* Visible progress dots keep a compact look with a 24px touch target. */
-main.app .letter-flashcard-progress .letter-progress-dot,
-main.app .letter-flashcard-progress .letter-progress-dot.is-active {
+.letter-flashcard-progress .letter-progress-dot,
+.letter-flashcard-progress .letter-progress-dot.is-active {
   display: grid !important;
   width: 24px !important;
   min-width: 24px !important;
@@ -799,7 +799,7 @@ main.app .letter-flashcard-progress .letter-progress-dot.is-active {
   border-radius: 50% !important;
   background: transparent !important;
 }
-main.app .letter-flashcard-progress .letter-progress-dot::before {
+.letter-flashcard-progress .letter-progress-dot::before {
   display: block;
   width: 9px;
   height: 9px;
@@ -807,7 +807,7 @@ main.app .letter-flashcard-progress .letter-progress-dot::before {
   background: #67766a;
   content: "";
 }
-main.app .letter-flashcard-progress .letter-progress-dot.is-active::before {
+.letter-flashcard-progress .letter-progress-dot.is-active::before {
   width: 20px;
   border-radius: 999px;
   background: #285b45;
