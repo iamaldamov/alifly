@@ -126,8 +126,8 @@ test("an invalid custom range never falls back to all-time totals", async ({ pag
   await expect(page.getByTestId("finance-expense-total")).toContainText("125,00");
 
   await page.locator("#finance-period").selectOption("custom");
-  await page.getByLabel("С").fill("2027-01-01");
-  await page.getByLabel("По").fill("2026-12-31");
+  await page.locator(".finance-custom-range input[type=\"date\"]").nth(0).fill("2027-01-01");
+  await page.locator(".finance-custom-range input[type=\"date\"]").nth(1).fill("2026-12-31");
   await expect(page.getByRole("alert")).toContainText("Проверь даты");
   await expect(page.getByTestId("finance-expense-total")).toContainText("0,00");
   await expect(page.getByText("Продукты", { exact: true })).toHaveCount(0);
