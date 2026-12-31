@@ -183,6 +183,8 @@ export default function QadaPlannerPage() {
         estimatesIntro: "Введи число по каждому намазу. Ноль — тоже допустимая оценка. Мы не предлагаем значения за тебя.",
         initialEstimate: "Осталось, по твоей оценке",
         startButton: "Сохранить мою оценку",
+        setupSuccess: "Твоя оценка сохранена на этом устройстве.",
+        quantityInvalid: "Укажи целое число от 1 до 10 000.",
         integerOnly: "Укажи целое число от 0 до 1 000 000 для каждого намаза.",
         localInvalid: "Найденные локальные данные повреждены или созданы другой версией. Они не перезаписаны. Начало нового учёта заменит эти данные.",
         storageUnavailable: "Браузер не разрешил сохранить данные. В этой сессии они могут работать, но после закрытия вкладки не сохранятся.",
@@ -252,6 +254,8 @@ export default function QadaPlannerPage() {
         estimatesIntro: "Enter a number for each prayer. Zero is also a valid estimate. We do not suggest numbers for you.",
         initialEstimate: "Remaining by your estimate",
         startButton: "Save my estimate",
+        setupSuccess: "Your estimate was saved on this device.",
+        quantityInvalid: "Enter a whole number from 1 to 10,000.",
         integerOnly: "Enter a whole number from 0 to 1,000,000 for each prayer.",
         localInvalid: "Saved local data is damaged or from another version. It has not been overwritten. Starting a new record will replace it.",
         storageUnavailable: "The browser did not allow local storage. The planner may work for this session, but changes will not remain after closing the tab.",
@@ -382,7 +386,7 @@ export default function QadaPlannerPage() {
     persist(result.state);
     setSetupError("");
     setSetupFields({ ...EMPTY_SETUP });
-    setStatusMessage(copy.entrySuccess);
+    setStatusMessage(copy.setupSuccess);
   };
 
   const handleEntrySubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -391,7 +395,7 @@ export default function QadaPlannerPage() {
 
     const quantity = parseWholeNumber(entryDraft.quantity, 1, MAX_ENTRY_QUANTITY);
     if (quantity === null) {
-      setEntryError(copy.planInvalid);
+      setEntryError(copy.quantityInvalid);
       return;
     }
 
@@ -420,7 +424,9 @@ export default function QadaPlannerPage() {
     persist(result.state);
     setEntryError("");
     setEditingId(null);
-    setEntryDraft({ prayer: "fajr", quantity: "1", completedOn: selectedDate });
+    setSelectedDate(entry.completedOn);
+    setCalendarMonth(entry.completedOn.slice(0, 7));
+    setEntryDraft({ prayer: "fajr", quantity: "1", completedOn: entry.completedOn });
     setStatusMessage(copy.entrySuccess);
   };
 
@@ -816,8 +822,10 @@ export default function QadaPlannerPage() {
                       aria-label={copy.previousMonth}
                       disabled={!monthCanGoBack}
                       onClick={() => {
-                        setCalendarMonth((month) => shiftMonth(month, -1));
-                        setSelectedDate((date) => shiftMonth(date.slice(0, 7), -1) + "-01");
+                        const previousMonth = shiftMonth(calendarMonth, -1);
+                        const firstOfMonth = previousMonth + "-01";
+                        setCalendarMonth(previousMonth);
+                        setSelectedDate(firstOfMonth < state.startedOn ? state.startedOn : firstOfMonth);
                       }}
                     >←</button>
                     <h3>{formatMonth(calendarMonth, locale)}</h3>
@@ -846,6 +854,7 @@ export default function QadaPlannerPage() {
                           type="button"
                           key={date}
                           aria-pressed={isSelected}
+                          disabled={date < state.startedOn || date > today}
                           aria-label={`${formatDate(date, locale)}, ${count} ${isRussian ? "каза-намазов" : "qada prayers"}`}
                           onClick={() => {
                             setSelectedDate(date);
