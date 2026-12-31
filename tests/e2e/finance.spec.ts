@@ -55,3 +55,53 @@ test("different currencies are never added together", async ({ page }) => {
   await page.getByLabel("Валюта").first().selectOption("KZT");
   await expect(page.getByTestId("finance-income-total")).toContainText("200");
 });
+
+
+test("entries can be edited and removed without losing the updated totals", async ({ page }) => {
+  await page.goto("./finance/");
+  await page.getByRole("button", { name: "Добавить запись" }).click();
+  await page.getByLabel("Сумма").fill("100");
+  await page.getByLabel("Категория").fill("Продукты");
+  await page.getByLabel("Дата").fill("2026-12-31");
+  await page.getByRole("button", { name: "Сохранить запись" }).click();
+
+  await page.getByRole("button", { name: "Изменить: Продукты" }).click();
+  await page.getByLabel("Сумма").fill("125");
+  await page.getByRole("button", { name: "Сохранить запись" }).click();
+  await expect(page.getByTestId("finance-expense-total")).toContainText("125,00");
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Удалить: Продукты" }).click();
+  await expect(page.getByText("Записей пока нет.", { exact: false })).toBeVisible();
+  await expect(page.getByTestId("finance-expense-total")).toContainText("0,00");
+});
+
+test("JSON backup downloads and a confirmed reset clears only the local ledger", async ({ page }) => {
+  await page.goto("./finance/");
+  await page.getByRole("button", { name: "Добавить запись" }).click();
+  await page.getByLabel("Сумма").fill("50");
+  await page.getByLabel("Категория").fill("Транспорт");
+  await page.getByLabel("Дата").fill("2026-12-31");
+  await page.getByRole("button", { name: "Сохранить запись" }).click();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Экспорт данных" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("alifly-finance-backup.json");
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Удалить все данные" }).click();
+  await expect(page.getByText("Записей пока нет.", { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("alifly-finance-v1"))).toBeNull();
+});
+
+test("unknown storage versions are preserved and editing is blocked", async ({ page }) => {
+  await page.goto("./");
+  const damaged = JSON.stringify({ version: 99, entries: [] });
+  await page.evaluate((value) => localStorage.setItem("alifly-finance-v1", value), damaged);
+  await page.goto("./finance/");
+
+  await expect(page.getByText(/Сохранённые данные повреждены или созданы другой версией/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Добавить запись" })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem("alifly-finance-v1"))).toBe(damaged);
+});
