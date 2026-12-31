@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import "./names-portal.css";
@@ -6,14 +6,13 @@ import "./names-portal.css";
 const NAMES_APP_URL = "https://iamaldamov.github.io/99-names-of-allah/";
 
 export default function NamesPortal() {
-  const navigate = useNavigate();
   const { t } = useLanguage();
   return (
     <main className="names-portal">
       <header className="names-portal-header">
-        <button className="names-portal-back" type="button" onClick={() => navigate("/")}>
+        <Link className="names-portal-back" to="/">
           {t("allDirections")}
-        </button>
+        </Link>
         <div className="names-portal-heading">
           <span className="names-portal-brand">ALIFLY</span><span className="names-portal-divider" aria-hidden="true">/</span><span>{t("namesCourse")}</span>
         </div>
