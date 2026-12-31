@@ -213,7 +213,7 @@ const referenceFixtures: ReferenceFixture[] = [
 ];
 
 function parseTwelveHourTime(value: string): number {
-  const match = /^(\\d{1,2}):(\\d{2}) (AM|PM)$/.exec(value);
+  const match = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(value);
   if (!match) throw new Error(`Invalid reference time: ${value}`);
 
   let hour = Number(match[1]) % 12;
