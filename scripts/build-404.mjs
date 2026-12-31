@@ -131,6 +131,12 @@ for (const route of routePages) {
   if (seoPaths.has(routePath)) {
     throw new Error("ALIFLY: postbuild fallback would overwrite a static SEO page: " + routePath);
   }
+  const routeFile = resolve(outputDir, route.path, "index.html");
+  await access(routeFile);
+  const routeHtml = await readFile(routeFile, "utf8");
+  if (route.robots === "noindex, nofollow" && !/<meta name="robots" content="noindex, nofollow"\s*\/>/.test(routeHtml)) {
+    throw new Error("ALIFLY: private route must carry a noindex robots directive: " + routePath);
+  }
 }
 
 console.log(
