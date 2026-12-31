@@ -1,0 +1,37 @@
+# Prayer-time reference timetable checks
+
+Status: automated comparison fixtures added on 31 December 2026. These checks are a useful independent cross-check of the selected calculation presets, not proof that one method is authoritative for every mosque or user.
+
+## Dataset and provenance
+
+The fixtures are pinned to the immutable upstream commit:
+
+- Dataset: https://github.com/batoulapps/adhan-testdata
+- Pinned commit: https://github.com/batoulapps/adhan-testdata/commit/9abf5db2b953ffe627000c92d41ca4cc2ef0de77
+- Test file: `src/prayer-times/domain/reference-timetable.test.ts`
+- The tests compare the five obligatory prayer start times in the selected IANA time zone. They use the source's stated minute variance as an explicit tolerance.
+
+The dataset consolidates city coordinates, IANA time zones, calculation method, Asr madhhab, high-latitude rule, source references, and timetable rows. Its source notes and reference dates are retained below so that historic entries are not mistaken for current local timetables.
+
+## Covered references
+
+| City | Reference date(s) | Preset / Asr | Tolerance | Underlying reference |
+|---|---|---|---:|---|
+| Dubai | 1 Jan 2026; 30 Nov 2026 | Dubai / Shafi | ±1 min | UAE General Authority of Islamic Affairs, Endowments and Zakat official timetable: https://www.awqaf.gov.ae/prayer-times |
+| Makkah | 5 Jan 2016; 5 Mar 2016 | Umm al-Qura / Shafi | ±1 min | Umm al-Qura timetable: http://www.ummulqura.org.sa/Index.aspx |
+| London | 1 Jan 2016; 1 Jun 2016 | Moonsighting Committee / Hanafi | ±1 min | Moonsighting Committee timetable: http://www.moonsighting.com/pray.php |
+| Singapore | 1 Jan 2020; 1 Jun 2020 | Singapore / Shafi | ±2 min | MUIS: http://www.muis.gov.sg |
+
+Dubai is the only current-year official authority dataset among these fixtures. The London and Makkah comparisons are archival 2016 samples; Singapore is a 2020 sample. Their use is limited to checking the calculation engine against the recorded dates and parameters. They do not imply that these dates represent today's timetable.
+
+## What the tests prove — and what they do not
+
+The checks verify that the pinned Adhan JS adapter produces prayer start times within the cited source dataset's stated minute variance for these exact coordinates, dates, methods, madhhabs, and time zones.
+
+They do **not** establish:
+- that a calculation preset is the official method for every region or mosque;
+- that a historic fixture is suitable as today's prayer timetable;
+- that all local adjustments, mosque calendars, or religious authority practices are represented;
+- that the result is a fatwa or religious ruling.
+
+Before public launch, add current, directly attributable reference calendars for additional regions, document the exact source and date for every fixture, and have the timetable behavior reviewed against local authority sources. A user should continue to be advised to compare calculated times with their local mosque.
