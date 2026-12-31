@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 test("the ALIFLY portal offers both learning directions", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("На сайте ведутся технические работы");
+  const portalBackground = await page.locator(".portal-page").evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(portalBackground).toBe("rgba(0, 0, 0, 0)");
+  const noticeTextSize = await page.locator(".portal-maintenance-copy span").evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  expect(noticeTextSize).toBeGreaterThanOrEqual(12);
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
@@ -30,6 +35,7 @@ test("English language selection persists across reloads and course navigation",
   await page.locator("details.alifly-language-switcher > summary").click();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("The website is undergoing maintenance");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.reload();
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
