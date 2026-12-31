@@ -11,6 +11,12 @@ export type FinanceLoadResult =
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
+function isValidEntryList(entries: unknown[]): entries is FinanceEntry[] {
+  return entries.length <= 20000 &&
+    entries.every(isValidFinanceEntry) &&
+    new Set(entries.map((entry) => (entry as FinanceEntry).id)).size === entries.length;
+}
+
 function getStorage(storage?: StorageLike): StorageLike | undefined {
   if (storage) return storage;
   try {
@@ -36,8 +42,7 @@ export function loadFinanceEntries(storage?: StorageLike): FinanceLoadResult {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return { status: "invalid", entries: [] };
     const data = parsed as Record<string, unknown>;
-    if (data.version !== FINANCE_SCHEMA_VERSION || !Array.isArray(data.entries) ||
-      data.entries.length > 20000 || !data.entries.every(isValidFinanceEntry)) {
+    if (data.version !== FINANCE_SCHEMA_VERSION || !Array.isArray(data.entries) || !isValidEntryList(data.entries)) {
       return { status: "invalid", entries: [] };
     }
     return { status: "ok", entries: data.entries as FinanceEntry[] };
@@ -51,7 +56,7 @@ export function saveFinanceEntries(
   storage?: StorageLike,
 ): { ok: true } | { ok: false } {
   const destination = getStorage(storage);
-  if (!destination || entries.length > 20000 || !entries.every(isValidFinanceEntry)) return { ok: false };
+  if (!destination || !isValidEntryList([...entries])) return { ok: false };
   const existing = loadFinanceEntries(destination);
   if (existing.status === "invalid" || existing.status === "unavailable") return { ok: false };
   try {
