@@ -1,6 +1,6 @@
 # Qada Prayer Planner — Product Specification
 
-Status: proposed feature; not implemented. This document defines a personal record-keeping tool, not a religious ruling.
+Status: implemented on the isolated `feature/qada-prayer-planner` branch; not merged or published. Automated checks and manual device review are still release gates. This document defines a personal record-keeping tool, not a religious ruling.
 
 ## Goal
 
@@ -101,3 +101,28 @@ A person who wants to make up missed prayers may need to:
 4. Build count entry, history, calendar/list, and plan UI as an isolated module.
 5. Complete privacy, accessibility, localization, and mobile testing.
 6. Release only after all applicable checks pass.
+
+
+## Implementation status — 31 December 2026
+
+The current feature branch includes:
+
+- A versioned local-only state model for the five prayers, with user-entered starting estimates.
+- Separate dated records for completed prayers and an adjustment ledger for correcting the remaining estimate without deleting completion history.
+- Per-prayer balances, a total balance, selected-period counts, and deterministic date calculations.
+- A user-controlled optional total daily target with pause support. The displayed completion date is explicitly mathematical and non-binding.
+- Calendar and list history, add/edit/delete entries, JSON backup export, and a two-step reset.
+- Russian and English UI, mobile-first layout, and a dedicated portal route/card.
+- Local-storage validation that preserves unrecognised or corrupted records instead of silently overwriting them.
+
+The default data model intentionally contains only Fajr, Dhuhr, Asr, Maghrib, and Isha. No Witr tracking, biography-based inference, notifications, cloud sync, public progress, analytics, or banking features are implemented.
+
+### Remaining release gates
+
+1. Run and pass the full unit, build, Playwright, Lighthouse, CodeQL, Firestore, dependency, and link checks on the final branch head.
+2. Complete keyboard and screen-reader review, including calendar/list equivalence and confirmation flows.
+3. Manually test on actual iPhone and Android devices, including export and local-storage restrictions.
+4. Review the small amount of religiously scoped explanatory copy with a qualified reviewer before public release. The product must remain an organiser and must not present itself as a fatwa.
+5. Review RTL and Arabic-language support separately before claiming those capabilities. The current UI languages are Russian and English.
+
+Until all release gates are complete, this module remains in a draft pull request and does not appear on the published ALIFLY site.
