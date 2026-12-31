@@ -252,6 +252,26 @@ describe("personal pace estimate", () => {
     });
   });
 
+  it("calculates plan dates correctly across Gregorian years below 100", () => {
+    const created = createQadaState(
+      { fajr: 2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+      "0099-12-31",
+    );
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const enabled = updateQadaPlan(created.state, true, 1);
+    expect(enabled.ok).toBe(true);
+    if (!enabled.ok) return;
+
+    expect(getPlanEstimate(enabled.state, "0099-12-31")).toEqual({
+      remaining: 2,
+      dailyTarget: 1,
+      days: 2,
+      estimatedDate: "0100-01-02",
+    });
+  });
+
   it("can pause a plan without deleting history or the chosen target", () => {
     const enabled = updateQadaPlan(stateFrom(), true, 3);
     expect(enabled.ok).toBe(true);
