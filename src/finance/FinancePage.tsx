@@ -394,8 +394,14 @@ export default function FinancePage() {
 
   const deleteEntry = (id: string) => {
     if (!window.confirm(copy.confirmDelete)) return;
-    persistEntries(entries.filter((entry) => entry.id !== id));
-    if (selectedCategory && !entries.some((entry) => entry.id === id && entry.category === selectedCategory)) {
+    const nextEntries = entries.filter((entry) => entry.id !== id);
+    if (!persistEntries(nextEntries)) return;
+    if (selectedCategory && !nextEntries.some((entry) =>
+      entry.currency === selectedCurrency &&
+      entry.category === selectedCategory &&
+      isInDateRange(entry.date, range) &&
+      entry.kind === "expense"
+    )) {
       setSelectedCategory(null);
     }
   };
