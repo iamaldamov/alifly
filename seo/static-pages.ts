@@ -220,7 +220,7 @@ export function staticSeoPages(routes: SeoRoute[]): Plugin {
 
         const html = '<!doctype html>\n<html lang="ru">\n<head>\n' +
           '<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-          '<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light">\n' +
+          '<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light">\n<link rel="icon" href="/alifly/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/alifly/apple-touch-icon.png">\n' +
           '<script>(function(){document.documentElement.setAttribute("data-theme","light");document.documentElement.style.colorScheme="light";})();</script>\n' +
           "<title>" + title + "</title><meta name=\"description\" content=\"" + description + "\"><meta name=\"robots\" content=\"index,follow\">\n" +
           '<link rel="canonical" href="' + canonical + '">\n' +

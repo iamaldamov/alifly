@@ -639,7 +639,7 @@ body::before { display: none !important; }
   gap: 5px;
   border: 1px solid transparent;
   border-radius: 14px;
-  color: #737B70 !important;
+  color: #626B60 !important;
   font-size: 10px;
   font-weight: 750;
   transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;

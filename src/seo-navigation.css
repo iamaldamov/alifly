@@ -23,7 +23,7 @@
 }
 .seo-resource-breadcrumbs a,
 .seo-resource-navigation a {
-  color: var(--green, #285b45);
+  color: #285b45;
   text-underline-offset: 3px;
 }
 .seo-resource-directory,
@@ -45,7 +45,7 @@
 .seo-resource-directory p,
 .seo-course-fallback p {
   margin: 10px 0 0;
-  color: var(--muted, #68796d);
+  color: #59665c;
 }
 .seo-resource-list {
   display: grid;
