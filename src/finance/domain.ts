@@ -32,7 +32,7 @@ export const INCOME_CATEGORY_SUGGESTIONS = [
 export function parseAmountToMinorUnits(input: string, currency: CurrencyCode): number | null {
   const digits = CURRENCY_FRACTION_DIGITS[currency];
   const normalized = input.trim().replace(",", ".");
-  if (!normalized || !/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
+  if (!normalized || normalized.length > 24 || !/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
   const [wholePart, fractionPart = ""] = normalized.split(".");
   try {
     const minor = BigInt(wholePart) * (10n ** BigInt(digits)) +
@@ -80,12 +80,12 @@ export function formatMinorUnitsForInput(amountMinor: number, currency: Currency
 export function isValidCalendarDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
+  if (year < 1) return false;
   const date = new Date(0);
-  date.setFullYear(year, month - 1, day);
-  date.setHours(0, 0, 0, 0);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
-
 export function localDateKey(date: Date): string {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
