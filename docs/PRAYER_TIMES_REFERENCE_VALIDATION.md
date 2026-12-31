@@ -18,7 +18,7 @@ The dataset consolidates city coordinates, IANA time zones, calculation method, 
 | City | Reference date(s) | Preset / Asr | Tolerance | Underlying reference |
 |---|---|---|---:|---|
 | Dubai | 1 Jan 2026; 30 Nov 2026 | Dubai / Shafi | ±1 min for Fajr, Dhuhr, Maghrib, Isha; Asr is +2 min later in the library output | UAE General Authority of Islamic Affairs, Endowments and Zakat official timetable: https://www.awqaf.gov.ae/prayer-times |
-| Makkah | 5 Jan 2016; 5 Mar 2016 | Umm al-Qura / Shafi | ±1 min | Umm al-Qura timetable: http://www.ummulqura.org.sa/Index.aspx |
+| Makkah | 5 Jan 2016; 5 Mar 2016 | Umm al-Qura / Shafi | ±1 min | Umm al-Qura calendar and prayer-times service (current portal; the upstream fixture records a legacy archive URL): https://ummulqura.org.sa/en/prayer-times |
 | London | 1 Jan 2016; 1 Jun 2016 | Moonsighting Committee / Hanafi | ±1 min | Moonsighting Committee timetable: http://www.moonsighting.com/pray.php |
 | Singapore | 1 Jan 2020; 1 Jun 2020 | Singapore / Shafi | ±2 min | MUIS: http://www.muis.gov.sg |
 
