@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem("alifly-finance-v1"));
+  await page.goto("./");
+  await page.evaluate(() => localStorage.removeItem("alifly-finance-v1"));
 });
 
 test("finance entries stay local, currency-specific and visible in the spending chart", async ({ page }) => {
@@ -48,6 +49,8 @@ test("different currencies are never added together", async ({ page }) => {
   await page.getByRole("button", { name: "Доход" }).click();
   await page.getByRole("button", { name: "Сохранить запись" }).click();
 
+  await expect(page.getByTestId("finance-income-total")).toContainText("200");
+  await page.getByLabel("Валюта").first().selectOption("RUB");
   await expect(page.getByTestId("finance-income-total")).toContainText("100");
   await page.getByLabel("Валюта").first().selectOption("KZT");
   await expect(page.getByTestId("finance-income-total")).toContainText("200");
