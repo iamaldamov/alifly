@@ -196,18 +196,17 @@ function downloadJson(filename: string, value: unknown): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function getCurrencyName(currency: CurrencyCode, language: "ru" | "en"): string {
-  const names: Record<CurrencyCode, { ru: string; en: string }> = {
-    RUB: { ru: "Российский рубль", en: "Russian ruble" },
-    KZT: { ru: "Казахстанский тенге", en: "Kazakhstani tenge" },
-    USD: { ru: "Доллар США", en: "US dollar" },
-    EUR: { ru: "Евро", en: "Euro" },
-    GBP: { ru: "Фунт стерлингов", en: "Pound sterling" },
-    TRY: { ru: "Турецкая лира", en: "Turkish lira" },
+function getCurrencySymbol(currency: CurrencyCode): string {
+  const symbols: Record<CurrencyCode, string> = {
+    RUB: "₽",
+    KZT: "₸",
+    USD: "$",
+    EUR: "€",
+    GBP: "£",
+    TRY: "₺",
   };
-  return names[currency][language];
+  return symbols[currency];
 }
-
 function ChartSegment({
   category,
   amount,
@@ -492,7 +491,7 @@ export default function FinancePage() {
               onChange={(event) => setSelectedCurrency(event.target.value as CurrencyCode)}
             >
               {SUPPORTED_CURRENCIES.map((code) => (
-                <option key={code} value={code}>{code} — {getCurrencyName(code, lang)}</option>
+                <option key={code} value={code}>{code} · {getCurrencySymbol(code)}</option>
               ))}
             </select>
           </div>
@@ -512,7 +511,7 @@ export default function FinancePage() {
             }}
             disabled={storageBlocked}
           >
-            <span aria-hidden="true">＋</span> {copy.add}
+            <span aria-hidden="true">+</span> {copy.add}
           </button>
         </section>
 
@@ -715,7 +714,7 @@ export default function FinancePage() {
                 <label>
                   <span>{copy.currency}</span>
                   <select value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyCode)}>
-                    {SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+                    {SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code} · {getCurrencySymbol(code)}</option>)}
                   </select>
                 </label>
 
