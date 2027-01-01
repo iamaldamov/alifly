@@ -305,3 +305,6 @@
     color: currentColor !important;
   }
 }
+
+.finance-page .finance-back { color: #6749aa !important; }
+.prayer-page .prayer-text-button { color: #7655c7 !important; }
