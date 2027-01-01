@@ -142,6 +142,16 @@ test("the app dashboard fits mobile width and keeps bottom navigation visible", 
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
   await expect(page.locator(".portal-bottom-nav")).toBeVisible();
   await page.screenshot({ path: "test-results/mobile-portal.png", fullPage: true });
+  const verticalSize = await page.evaluate(() => ({
+    page: document.documentElement.scrollHeight,
+    viewport: window.innerHeight
+  }));
+  expect(verticalSize.page).toBeGreaterThan(verticalSize.viewport);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const privacyNoteBottom = await page.locator(".portal-bottom-note").evaluate(
+    (element) => element.getBoundingClientRect().bottom
+  );
+  expect(privacyNoteBottom).toBeLessThanOrEqual(844);
 });
 
 test("qada planner opens from the unified portal", async ({ page }) => {
