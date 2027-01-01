@@ -2,11 +2,11 @@ import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 const App = lazy(() => import("./App"));
-import PortalHome from "./PortalHome";
-import NamesPortal from "./NamesPortal";
-import PrayerTimesPage from "./prayer-times/components/PrayerTimesPage";
-import QadaPlannerPage from "./qada/QadaPlannerPage";
-import FinancePage from "./finance/FinancePage";
+const PortalHome = lazy(() => import("./PortalHome"));
+const NamesPortal = lazy(() => import("./NamesPortal"));
+const PrayerTimesPage = lazy(() => import("./prayer-times/components/PrayerTimesPage"));
+const QadaPlannerPage = lazy(() => import("./qada/QadaPlannerPage"));
+const FinancePage = lazy(() => import("./finance/FinancePage"));
 import RouteLoadingExperience from "./RouteLoadingExperience";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
@@ -42,6 +42,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <AuthProvider>
           <>
+            <Suspense fallback={<RouteLoadingExperience />}>
             <Routes>
               <Route path="/" element={<PortalHome />} />
               <Route path="/arabic" element={<AppRoute />} />
@@ -59,6 +60,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/login" element={<AppRoute />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
             <MotionEnhancements />
           </>
         </AuthProvider>
