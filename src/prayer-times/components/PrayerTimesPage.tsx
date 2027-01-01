@@ -17,8 +17,6 @@ import {
 } from "../location/geonames";
 import "./prayer-times.css";
 
-const SAVED_LOCATION_KEY = "alifly-prayer-location-v1";
-const SAVED_SETTINGS_KEY = "alifly-prayer-settings-v1";
 const GEONAMES_USERNAME = import.meta.env.VITE_GEONAMES_USERNAME ?? "";
 
 const FALLBACK_TIME_ZONES = [
@@ -68,44 +66,11 @@ interface SavedPrayerSettings {
   highLatitudeRule: HighLatitudeRuleId | "";
 }
 
-function readRememberedSettings(): SavedPrayerSettings {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SAVED_SETTINGS_KEY) || "{}") as Record<string, unknown>;
-    return {
-      methodId: METHOD_OPTIONS.some((option) => option.value === raw.methodId)
-        ? raw.methodId as PrayerCalculationMethodId
-        : "",
-      asrMadhab: raw.asrMadhab === "hanafi" || raw.asrMadhab === "shafi"
-        ? raw.asrMadhab
-        : "",
-      highLatitudeRule:
-        raw.highLatitudeRule === "middle-of-the-night" ||
-        raw.highLatitudeRule === "seventh-of-the-night" ||
-        raw.highLatitudeRule === "twilight-angle"
-          ? raw.highLatitudeRule
-          : "",
-    };
-  } catch {
-    return { methodId: "", asrMadhab: "", highLatitudeRule: "" };
-  }
-}
-
 interface LocationDraft {
   label: string;
   latitude: string;
   longitude: string;
   timeZone: string;
-}
-
-function readRememberedLocation(): PrayerLocation | null {
-  try {
-    const raw = localStorage.getItem(SAVED_LOCATION_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as PrayerLocation;
-    return validatePrayerLocation(value) === null ? value : null;
-  } catch {
-    return null;
-  }
 }
 
 function getInitialDraft(): LocationDraft {
@@ -238,10 +203,9 @@ export default function PrayerTimesPage() {
         timeZone: "Place time zone",
         timeZoneHint: "For example: Europe/Amsterdam, Asia/Almaty, Africa/Cairo.",
         saveLocation: "Use this place",
-        rememberLocation: "Remember this place on this device",
         selectedPlace: "Selected",
         changePlace: "Change place",
-        locationPrivacy: "Precise location is not sent to analytics or saved without your consent.",
+        locationPrivacy: "Precise location is used only for this calculation and is not stored after you leave this page.",
         settings: "Calculation settings",
         method: "Calculation method",
         methodPlaceholder: "Choose a method",
@@ -254,7 +218,7 @@ export default function PrayerTimesPage() {
         middleNight: "Middle of the night",
         seventhNight: "One seventh of the night",
         twilightAngle: "Twilight angle",
-        settingsNote: "Different methods and settings can produce different results. Your choices are saved only on this device. Check against your local mosque timetable.",
+        settingsNote: "Different methods and settings can produce different results. Choices remain only while this page is open. Check against your local mosque timetable.",
         date: "Local date",
         timetable: "Five daily prayers",
         fajr: "Fajr",
@@ -270,20 +234,18 @@ export default function PrayerTimesPage() {
         gpsAccuracy: "Location accuracy is approximately ±{meters} m. Check the coordinates before calculating.",
       };
 
-  const [location, setLocation] = useState<PrayerLocation | null>(() => readRememberedLocation());
-  const [rememberLocation, setRememberLocation] = useState(() => Boolean(readRememberedLocation()));
+  const [location, setLocation] = useState<PrayerLocation | null>(null);
   const [draft, setDraft] = useState<LocationDraft>(() => getInitialDraft());
-  const [manualOpen, setManualOpen] = useState(() => !readRememberedLocation());
+  const [manualOpen, setManualOpen] = useState(true);
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState<GeoNamesPlace[]>([]);
   const [searching, setSearching] = useState(false);
   const [resolvingLocation, setResolvingLocation] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
   const [locationError, setLocationError] = useState("");
-  const [initialSettings] = useState(readRememberedSettings);
-  const [methodId, setMethodId] = useState<PrayerCalculationMethodId | "">(initialSettings.methodId);
-  const [asrMadhab, setAsrMadhab] = useState<AsrMadhab | "">(initialSettings.asrMadhab);
-  const [highLatitudeRule, setHighLatitudeRule] = useState<HighLatitudeRuleId | "">(initialSettings.highLatitudeRule);
+  const [methodId, setMethodId] = useState<PrayerCalculationMethodId | "">("");
+  const [asrMadhab, setAsrMadhab] = useState<AsrMadhab | "">("");
+  const [highLatitudeRule, setHighLatitudeRule] = useState<HighLatitudeRuleId | "">("");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -291,21 +253,6 @@ export default function PrayerTimesPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    try {
-      if (methodId && asrMadhab && highLatitudeRule) {
-        localStorage.setItem(SAVED_SETTINGS_KEY, JSON.stringify({
-          methodId,
-          asrMadhab,
-          highLatitudeRule,
-        }));
-      } else {
-        localStorage.removeItem(SAVED_SETTINGS_KEY);
-      }
-    } catch {
-      // Calculation settings remain usable for the current page when storage is unavailable.
-    }
-  }, [methodId, asrMadhab, highLatitudeRule]);
 
   const result = useMemo(() => {
     if (!location || !methodId || !asrMadhab || !highLatitudeRule) return null;
@@ -328,17 +275,6 @@ export default function PrayerTimesPage() {
     setLocationError("");
     setLocationMessage("");
     setManualOpen(false);
-    if (rememberLocation) {
-      try {
-        localStorage.setItem(SAVED_LOCATION_KEY, JSON.stringify(nextLocation));
-      } catch {
-        setLocationMessage(isRussian
-          ? "Место выбрано, но браузер не позволил сохранить его."
-          : "The place is selected, but the browser could not save it.");
-      }
-    } else {
-      try { localStorage.removeItem(SAVED_LOCATION_KEY); } catch { /* Local storage is optional. */ }
-    }
   };
 
   const handleDeviceLocation = () => {
@@ -405,20 +341,6 @@ export default function PrayerTimesPage() {
     }
   };
 
-  const handleRememberLocationChange = (checked: boolean) => {
-    setRememberLocation(checked);
-    try {
-      if (checked && location) {
-        localStorage.setItem(SAVED_LOCATION_KEY, JSON.stringify(location));
-      } else if (!checked) {
-        localStorage.removeItem(SAVED_LOCATION_KEY);
-      }
-    } catch {
-      setLocationMessage(isRussian
-        ? "Браузер не разрешил изменить сохранённое место."
-        : "The browser could not update the saved place.");
-    }
-  };
 
   const handleManualLocation = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -502,14 +424,6 @@ export default function PrayerTimesPage() {
               >
                 {copy.changePlace}
               </button>
-              <label className="prayer-checkbox">
-                <input
-                  type="checkbox"
-                  checked={rememberLocation}
-                  onChange={(event) => handleRememberLocationChange(event.target.checked)}
-                />
-                <span>{copy.rememberLocation}</span>
-              </label>
             </div>
           ) : (
             <p className="prayer-subtle">{copy.locationMissing}</p>
