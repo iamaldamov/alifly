@@ -28,9 +28,9 @@ test("standalone modules share mobile navigation and module drawer", async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./prayer-times/");
   await expect(page.locator(".platform-mobile-nav")).toBeVisible();
-  await page.getByRole("button", { name: "Все разделы" }).click();
+  await page.getByRole("button", { name: "Разделы" }).click();
   await expect(page.locator("#platform-mobile-menu")).toBeVisible();
-  await page.getByRole("link", { name: /Личные финансы/ }).click();
+  await page.getByRole("link", { name: /Личный учёт финансов/ }).click();
   await expect(page.getByRole("heading", { name: "Личные финансы" })).toBeVisible();
   await expect(page.locator(".platform-mobile-nav")).toBeVisible();
 });
