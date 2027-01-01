@@ -1,0 +1,21 @@
+/* Clearer ALIFLY interface: remove repeated helper copy, keep learning controls intact. */
+.app-workspace .workspace-heading > .workspace-eyebrow,
+.app-workspace .workspace-heading > p,
+.app-workspace .workspace-section-heading > div > p,
+.app-workspace .workspace-stage-preview button > span,
+.app-workspace .workspace-quick-actions button > span,
+.app-workspace .workspace-practice-grid button > span,
+.app-workspace .workspace-practice-note,
+.app-workspace .workspace-method-card > .workspace-eyebrow {
+  display: none !important;
+}
+.app-workspace small,
+.app-workspace .sidebar-caption,
+.app-workspace .workspace-stat-grid span {
+  font-size: max(12px, 1em) !important;
+  line-height: 1.45 !important;
+}
+.app-workspace .workspace-eyebrow,
+.app-workspace .panel-kicker {
+  letter-spacing: .06em;
+}
