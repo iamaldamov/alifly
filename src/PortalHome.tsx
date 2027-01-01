@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
@@ -12,6 +12,53 @@ const moduleIcons: Record<string, string> = {
 export default function PortalHome() {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const menu = document.getElementById("portal-app-menu");
+    const focusableItems = () => Array.from(
+      menu?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [],
+    ).filter((element) => element.getClientRects().length > 0);
+
+    focusableItems()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const items = focusableItems();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      menuTriggerRef.current?.focus();
+    };
+  }, [menuOpen]);
+
   const featured = platformModules.find((module) => module.id === "arabic");
   const secondary = platformModules.filter((module) => module.id !== "arabic");
 
@@ -27,7 +74,7 @@ export default function PortalHome() {
           </Link>
           <div className="portal-header-actions">
             <LanguageSwitcher />
-            <button className="portal-menu-trigger" type="button" aria-label={t("openAppMenu")}
+            <button ref={menuTriggerRef} className="portal-menu-trigger" type="button" aria-label={t("openAppMenu")}
               aria-expanded={menuOpen} aria-controls="portal-app-menu" onClick={() => setMenuOpen((open) => !open)}>
               <span /><span /><span />
             </button>
@@ -35,7 +82,7 @@ export default function PortalHome() {
         </header>
 
         {menuOpen && (
-          <div className="portal-menu-backdrop" onClick={() => setMenuOpen(false)}>
+          <div className="portal-menu-backdrop" role="dialog" aria-modal="true" aria-label={t("mainNavigation")} onClick={() => setMenuOpen(false)}>
             <nav id="portal-app-menu" className="portal-app-menu" aria-label={t("mainNavigation")}
               onClick={(event) => event.stopPropagation()}>
               <div className="portal-menu-heading">
