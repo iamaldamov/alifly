@@ -6,7 +6,7 @@ import { platformModules } from "./platform/modules";
 import "./portal-home.css";
 
 const moduleIcons: Record<string, string> = {
-  arabic: "ا", names: "ﷲ", "prayer-times": "◷", qada: "۞", finance: "◌",
+  arabic: "ا", names: "✦", "prayer-times": "◷", qada: "✓", finance: "¤",
 };
 
 export default function PortalHome() {
