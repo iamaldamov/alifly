@@ -198,3 +198,110 @@
     background: rgba(183,153,245,.19) !important;
   }
 }
+
+
+/* Final readability and contrast pass for all standalone screens. */
+.qada-page .qada-intro > p:last-child,
+.qada-page .qada-muted,
+.qada-page .qada-notes p,
+.qada-page .qada-field,
+.qada-page .qada-field-hint,
+.qada-page .qada-switch,
+.qada-page .qada-prayer-card-heading span,
+.qada-page .qada-prayer-card p,
+.qada-page .qada-summary-label,
+.qada-page .qada-summary-secondary span,
+.qada-page .qada-plan-result p,
+.qada-page .qada-plan-result small { color: #716981 !important; }
+.qada-page .qada-field input,
+.qada-page .qada-field select,
+.qada-page .qada-period-select select {
+  border-color: #ded5ed !important;
+  color: #2d2641 !important;
+  background: #fff !important;
+}
+.qada-page .qada-plan-result strong { color: #6243aa !important; }
+.qada-page .qada-prayer-card h3 { color: #514071 !important; }
+.qada-page .qada-error,
+.qada-page .qada-alert { font-size: 12px !important; }
+.qada-page .qada-status { color: #4d3c7b !important; background: #f1edfa !important; }
+
+.prayer-page .prayer-intro h1,
+.prayer-page .prayer-card h2 { color: #2d2641 !important; }
+.prayer-page .prayer-intro > p:last-child,
+.prayer-page .prayer-help,
+.prayer-page .prayer-subtle,
+.prayer-page .prayer-privacy-note,
+.prayer-page .prayer-selected-location > span,
+.prayer-page .prayer-disclaimer,
+.prayer-page .prayer-footer { color: #716981 !important; }
+.prayer-page .prayer-selected-location strong { color: #2d2641 !important; }
+.prayer-page .prayer-city-search > label,
+.prayer-page .prayer-manual-form label,
+.prayer-page .prayer-settings-grid label,
+.prayer-page .prayer-checkbox { color: #574a70 !important; }
+.prayer-page .prayer-inline-form input,
+.prayer-page .prayer-manual-form input,
+.prayer-page .prayer-settings-grid select {
+  border-color: #ded5ed !important;
+  color: #2d2641 !important;
+  background: #fff !important;
+}
+.prayer-page .prayer-manual-details summary { color: #6549a4 !important; }
+.prayer-page .prayer-location-selected { background: #f1edfa !important; color: #6549a4 !important; }
+
+.finance-page .finance-eyebrow,
+.finance-page .finance-detail-eyebrow,
+.finance-page .finance-summary-item > span,
+.finance-page .finance-summary-item small,
+.finance-page .finance-category-value small,
+.finance-page .finance-entry-main span,
+.finance-page .finance-footer p { color: #746d86 !important; }
+.finance-page .finance-category-name,
+.finance-page .finance-entry-main strong { color: #342d49 !important; }
+.finance-page .finance-category-row:hover,
+.finance-page .finance-category-row.is-selected { background: #f2eef9 !important; }
+
+@media (max-width: 680px) {
+  :root[data-theme="light"] .app.app-workspace .mobile-bottom-nav {
+    left: 50% !important;
+    right: auto !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    transform: translateX(-50%) !important;
+    width: min(100% - 24px, 450px) !important;
+    min-height: 66px !important;
+    padding: 7px 8px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    border: 1px solid rgba(255,255,255,.17) !important;
+    border-radius: 22px !important;
+    background: rgba(38,29,70,.92) !important;
+    box-shadow: 0 12px 38px rgba(5,4,20,.36) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    backdrop-filter: blur(22px) !important;
+  }
+  :root[data-theme="light"] .app.app-workspace .mobile-bottom-nav button,
+  :root[data-theme="light"] .app.app-workspace .mobile-bottom-nav a.mobile-directions-link {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    border: 1px solid transparent !important;
+    border-radius: 15px !important;
+    color: #bdb3d4 !important;
+    background: transparent !important;
+    font-size: 10px !important;
+    text-decoration: none !important;
+  }
+  :root[data-theme="light"] .app.app-workspace .mobile-bottom-nav button.is-active {
+    border-color: rgba(255,255,255,.08) !important;
+    color: #fff !important;
+    background: rgba(183,153,245,.22) !important;
+    box-shadow: none !important;
+  }
+  :root[data-theme="light"] .app.app-workspace .mobile-bottom-nav .workspace-nav-icon {
+    color: currentColor !important;
+  }
+}
