@@ -67,7 +67,7 @@ test("the embedded 99 Names portal shell follows the selected interface language
   await page.getByRole("button", { name: "English" }).click();
   await page.getByRole("link", { name: "Start learning the 99 Names of Allah" }).click();
   await expect(page).toHaveURL(/\/alifly\/names\/?$/);
-  await expect(page.getByRole("button", { name: "← All learning paths" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "← All learning paths" })).toBeVisible();
   await expect(page.getByText("This course has its own language selector", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: /Open separately/ })).toBeVisible();
 });
