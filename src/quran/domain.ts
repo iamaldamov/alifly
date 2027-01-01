@@ -84,7 +84,7 @@ const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|
 const SHA256 = /^[a-f0-9]{64}$/;
 
 function isValidDate(value: string | null): boolean {
-  return value !== null && ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
+  if (value === null || !ISO_DATE.test(value)) return false;\n  const datePart = value.slice(0, 10);\n  const [year, month, day] = datePart.split("-").map(Number);\n  const date = new Date(Date.UTC(year, month - 1, day));\n  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return false;\n  return !Number.isNaN(Date.parse(value));
 }
 
 function validateRights(rights: SourceRights, path: string, issues: ValidationIssue[]): void {
