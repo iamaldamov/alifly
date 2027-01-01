@@ -113,3 +113,88 @@
     background: rgba(183,153,245,.19) !important;
   }
 }
+
+
+/* Higher-specificity overrides win after lazy module stylesheets are loaded. */
+.portal-page.app-dashboard {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+.finance-page.finance-page {
+  background: linear-gradient(155deg, #faf8ff 0%, #f2eef9 100%) !important;
+}
+.finance-page .finance-back span,
+.finance-page .finance-text-button { color: #7655c7 !important; }
+.finance-page .finance-button--primary { background: #7655c7 !important; }
+.finance-page .finance-button--primary:hover { background: #6243aa !important; }
+
+.qada-page.qada-page {
+  color: #2b2540 !important;
+  background: linear-gradient(155deg, #faf8ff 0%, #f1edf8 100%) !important;
+}
+.qada-page .qada-header { border-color: #e5def1 !important; }
+.qada-page .qada-back,
+.qada-page .qada-brand,
+.qada-page .qada-text-button { color: #6749aa !important; }
+.qada-page .qada-eyebrow { color: #8065b8 !important; }
+.qada-page .qada-intro h1,
+.qada-page .qada-section-heading h2 { color: #2d2641 !important; }
+.qada-page .qada-card,
+.qada-page .qada-notes p {
+  border-color: #e5def1 !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 8px 26px rgba(48,31,86,.045) !important;
+}
+.qada-page .qada-primary-button { border-color: #7655c7 !important; background: #7655c7 !important; }
+.qada-page .qada-primary-button:hover { background: #6243aa !important; }
+.qada-page .qada-secondary-button { border-color: #d9cdec !important; color: #6549a4 !important; background: #f4f0fb !important; }
+.qada-page .qada-total,
+.qada-page .qada-summary-secondary strong,
+.qada-page .qada-prayer-remaining { color: #6243aa !important; }
+.qada-page .qada-prayer-card { border-color: #e5def1 !important; background: #fbf9fe !important; }
+.qada-page .qada-prayer-card h3 { color: #514071 !important; }
+.qada-page .qada-switch input { accent-color: #7655c7 !important; }
+
+.prayer-page.prayer-page {
+  color: #2b2540 !important;
+  background: linear-gradient(155deg, #faf8ff 0%, #f1edf8 100%) !important;
+}
+.prayer-page .prayer-header { border-color: #e5def1 !important; }
+.prayer-page .prayer-back,
+.prayer-page .prayer-brand,
+.prayer-page .prayer-footer a { color: #6749aa !important; }
+.prayer-page .prayer-eyebrow { color: #8065b8 !important; }
+.prayer-page .prayer-card {
+  border-color: #e5def1 !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 8px 26px rgba(48,31,86,.045) !important;
+}
+.prayer-page .prayer-primary-button { border-color: #7655c7 !important; background: #7655c7 !important; }
+.prayer-page .prayer-primary-button:hover { background: #6243aa !important; }
+.prayer-page .prayer-secondary-button { border-color: #d9cdec !important; color: #6549a4 !important; background: #f4f0fb !important; }
+.prayer-page .prayer-time-row { border-color: #e5def1 !important; background: #fbf9fe !important; color: #514071 !important; }
+.prayer-page .prayer-time-row.is-next { border-color: #c8b7e9 !important; background: #f1edfa !important; color: #4e397f !important; }
+.prayer-page .prayer-time-row time { color: #4e397f !important; }
+
+.names-portal.names-portal { background: linear-gradient(155deg, #faf8ff 0%, #f1edf8 100%) !important; }
+.names-portal .names-portal-header { border-color: #e5def1 !important; background: rgba(255,255,255,.94) !important; }
+.names-portal .names-portal-back,
+.names-portal .names-portal-open { color: #6749aa !important; }
+
+/* Keep the legacy learning workspace navigation visually consistent too. */
+@media (max-width: 680px) {
+  .app-workspace .mobile-bottom-nav {
+    background: rgba(38,29,70,.92) !important;
+    border: 1px solid rgba(255,255,255,.17) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 12px 38px rgba(5,4,20,.36) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    backdrop-filter: blur(22px) !important;
+  }
+  .app-workspace .mobile-bottom-nav button { color: #bdb3d4 !important; }
+  .app-workspace .mobile-bottom-nav button.is-active {
+    color: #fff !important;
+    background: rgba(183,153,245,.19) !important;
+  }
+}
