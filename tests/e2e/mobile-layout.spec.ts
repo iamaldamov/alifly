@@ -47,6 +47,16 @@ test("the dark welcome screen is readable and fits iPhone and compact mobile vie
   expect(pageErrors).toEqual([]);
 });
 
+test("learning stage accessible name includes its visible label", async ({ page }) => {
+  await page.goto("./arabic/");
+  await page.getByRole("button", { name: "Уроки" }).click();
+  const stage = page.locator(".workspace-learning-stage").first();
+  await expect(stage).toBeVisible();
+  const visibleLabel = await stage.locator(".learning-map-stage-topline span").first().innerText();
+  const accessibleName = await stage.getAttribute("aria-label");
+  expect(accessibleName).toContain(visibleLabel);
+});
+
 test("mobile workspace navigation fits the screen and all primary views render", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
