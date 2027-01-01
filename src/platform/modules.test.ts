@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { platformModules } from "./modules";
 
 describe("platform module registry", () => {
-  it("exposes only the three currently available modules", () => {
-    expect(platformModules.map(({ id }) => id)).toEqual(["arabic", "names", "prayer-times"]);
+  it("exposes only the four currently available modules", () => {
+    expect(platformModules.map(({ id }) => id)).toEqual(["arabic", "names", "prayer-times", "qada"]);
     expect(platformModules.every(({ status }) => status === "available")).toBe(true);
   });
 
@@ -12,6 +12,7 @@ describe("platform module registry", () => {
       "/arabic/",
       "/names/",
       "/prayer-times/",
+      "/qada-prayers/",
     ]);
     expect(new Set(platformModules.map(({ id }) => id)).size).toBe(platformModules.length);
   });

@@ -1,11 +1,11 @@
-export type PlatformModuleId = "arabic" | "names" | "prayer-times";
+export type PlatformModuleId = "arabic" | "names" | "prayer-times" | "qada";
 
 export type PlatformModule = {
   id: PlatformModuleId;
-  titleKey: "arabicCourse" | "namesCourse" | "prayerTimesCourse";
-  descriptionKey: "arabicCourseDescription" | "namesCourseDescription" | "prayerTimesCourseDescription";
-  actionLabelKey: "startArabic" | "startNames" | "startPrayerTimes";
-  route: "/arabic/" | "/names/" | "/prayer-times/";
+  titleKey: "arabicCourse" | "namesCourse" | "prayerTimesCourse" | "qadaPlannerCourse";
+  descriptionKey: "arabicCourseDescription" | "namesCourseDescription" | "prayerTimesCourseDescription" | "qadaPlannerCourseDescription";
+  actionLabelKey: "startArabic" | "startNames" | "startPrayerTimes" | "startQadaPlanner";
+  route: "/arabic/" | "/names/" | "/prayer-times/" | "/qada-prayers/";
   symbol: string;
   status: "available";
 };
@@ -40,6 +40,15 @@ export const platformModules: readonly PlatformModule[] = [
     actionLabelKey: "startPrayerTimes",
     route: "/prayer-times/",
     symbol: "◷",
+    status: "available",
+  },
+  {
+    id: "qada",
+    titleKey: "qadaPlannerCourse",
+    descriptionKey: "qadaPlannerCourseDescription",
+    actionLabelKey: "startQadaPlanner",
+    route: "/qada-prayers/",
+    symbol: "✓",
     status: "available",
   },
 ] as const;

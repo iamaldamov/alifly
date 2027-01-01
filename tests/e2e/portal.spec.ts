@@ -11,6 +11,7 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть планер каза-намазов" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
 });
 
@@ -108,4 +109,11 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
     clientHeight: document.documentElement.clientHeight
   }));
   expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1);
+});
+
+test("qada planner opens from the unified portal", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Открыть планер каза-намазов" }).click();
+  await expect(page).toHaveURL((url) => url.pathname.endsWith("/qada-prayers/"));
+  await expect(page.getByRole("heading", { name: "Планер каза-намазов" })).toBeVisible();
 });

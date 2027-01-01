@@ -172,3 +172,45 @@ test("prayer-times screen is readable and has no horizontal overflow on mobile",
   await page.screenshot({ path: "test-results/mobile-prayer-times.png", fullPage: true });
   expect(pageErrors).toEqual([]);
 });
+
+
+test("qada planner is readable on a mobile viewport and has no horizontal overflow", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem("alifly-language", "ru");
+    localStorage.removeItem("alifly-qada-planner-v1");
+  });
+
+  await page.goto("./qada-prayers/");
+  await expect(page.getByRole("heading", { name: "Планер каза-намазов" })).toBeVisible();
+
+  const assertNoHorizontalOverflow = async () => {
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(dimensions.document, "qada planner should not overflow horizontally").toBeLessThanOrEqual(dimensions.viewport + 1);
+    expect(dimensions.body, "qada planner body should not overflow horizontally").toBeLessThanOrEqual(dimensions.viewport + 1);
+  };
+
+  await assertNoHorizontalOverflow();
+  await page.screenshot({ path: "test-results/mobile-qada-setup.png", fullPage: true });
+
+  for (const [label, value] of [
+    ["Фаджр", "10"],
+    ["Зухр", "8"],
+    ["Аср", "7"],
+    ["Магриб", "6"],
+    ["Иша", "5"],
+  ] as const) {
+    await page.getByLabel(label).fill(value);
+  }
+  await page.getByRole("button", { name: "Сохранить мою оценку" }).tap();
+  await expect(page.getByRole("heading", { name: "36" })).toBeVisible();
+  await expect(page.locator(".qada-prayer-card")).toHaveCount(5);
+  await assertNoHorizontalOverflow();
+  await page.screenshot({ path: "test-results/mobile-qada-overview.png", fullPage: true });
+  expect(pageErrors).toEqual([]);
+});
