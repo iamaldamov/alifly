@@ -73,6 +73,12 @@ describe("Quran dataset integrity", () => {
     expect(codes).toContain("ayah.sequence_gap");
   });
 
+  it("blocks a corpus whose source-provided ayah count is incomplete", () => {
+    const dataset = validSyntheticDataset();
+    dataset.ayahs = dataset.ayahs.slice(0, 1);
+    expect(validateQuranDataset(dataset).some((issue) => issue.code === "ayah.count_mismatch")).toBe(true);
+  });
+
   it("keeps translation attribution, rights, review, and coverage independent", () => {
     const dataset = validSyntheticDataset();
     dataset.translationEditions[0].reviewStatus = "not-reviewed";
