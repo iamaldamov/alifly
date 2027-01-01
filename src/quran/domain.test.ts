@@ -77,7 +77,7 @@ describe("Quran dataset integrity", () => {
     const dataset = validSyntheticDataset();
     dataset.translationEditions[0].reviewStatus = "not-reviewed";
     dataset.translationEditions[0].rights.displayAllowed = false;
-    dataset.translationAyahs.pop();
+    dataset.translationAyahs = dataset.translationAyahs.slice(0, -1);
     const codes = validateQuranDataset(dataset).map((issue) => issue.code);
     expect(codes).toContain("translation.not_reviewed");
     expect(codes).toContain("rights.display_not_allowed");
