@@ -290,3 +290,10 @@
   .study-phrase-navigation { gap: 8px; }
   .study-phrase-nav-button { min-height: 42px; padding-inline: 12px; }
 }
+
+
+/* Maintain readable contrast for the small lesson step counter. */
+.lesson-step {
+  color: #59665c;
+  font-size: 12px;
+}

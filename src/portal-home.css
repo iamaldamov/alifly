@@ -97,8 +97,8 @@
 }
 .portal-eyebrow {
   margin: 0 0 10px;
-  color: #78917e;
-  font-size: 10px;
+  color: #617767;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1.8px;
 }
@@ -137,6 +137,7 @@
   background: rgba(255,255,255,.92);
   box-shadow: 0 5px 18px rgba(27,55,37,.035);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
 }
@@ -175,8 +176,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #98a198;
-  font-size: 10px;
+  color: #68766b;
+  font-size: 12px;
   letter-spacing: .15px;
 }
 @keyframes portal-appear {
@@ -196,7 +197,7 @@
   .portal-course-card { min-height: 78px; padding: 13px 15px; gap: 12px; border-radius: 15px; }
   .portal-course-symbol { width: 39px; height: 39px; flex-basis: 39px; border-radius: 11px; }
   .portal-course-title { font-size: 15px; }
-  .portal-course-description { font-size: 11px; }
+  .portal-course-description { font-size: 12px; }
   .portal-footer { min-height: 34px; }
 }
 @media (max-height: 700px) {

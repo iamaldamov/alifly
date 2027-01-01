@@ -8,31 +8,31 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
   expect(portalBackground).toBe("rgba(0, 0, 0, 0)");
   const noticeTextSize = await page.locator(".portal-maintenance-copy span").evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
   expect(noticeTextSize).toBeGreaterThanOrEqual(12);
-  await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Открыть планер каза-намазов" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Открыть личные финансы" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Начать изучение арабского языка" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Открыть время намазов" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Открыть планер каза-намазов" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Открыть личные финансы" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
 });
 
 
 test("prayer times opens from the unified portal", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Открыть время намазов" }).click();
+  await page.getByRole("link", { name: "Открыть время намазов" }).click();
   await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
   await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
 });
 
 test("the Arabic course opens from the unified portal", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Начать изучение арабского языка" }).click();
+  await page.getByRole("link", { name: "Начать изучение арабского языка" }).click();
   await expect(page).toHaveURL(/\/alifly\/arabic\/?$/);
 });
 
 test("the 99 Names course is embedded with a direct fallback link", async ({ page }) => {
   await page.goto("./names/");
-  await expect(page.getByRole("button", { name: /Все направления/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Все направления/ })).toBeVisible();
   const frame = page.locator("iframe[title='99 имён Аллаха']");
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("src", "https://iamaldamov.github.io/99-names-of-allah/");
@@ -53,7 +53,7 @@ test("English language selection persists across reloads and course navigation",
   await page.locator("details.alifly-language-switcher > summary").click();
   await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   await page.locator("details.alifly-language-switcher > summary").click();
-  await page.getByRole("button", { name: "Start learning Arabic" }).click();
+  await page.getByRole("link", { name: "Start learning Arabic" }).click();
   await expect(page).toHaveURL(/\/alifly\/arabic\/?$/);
   await expect(page.getByRole("button", { name: "Lessons" })).toBeVisible();
   await page.locator("details.alifly-language-switcher > summary").click();
@@ -65,7 +65,7 @@ test("the embedded 99 Names portal shell follows the selected interface language
   await page.goto("./");
   await page.locator("details.alifly-language-switcher > summary").click();
   await page.getByRole("button", { name: "English" }).click();
-  await page.getByRole("button", { name: "Start learning the 99 Names of Allah" }).click();
+  await page.getByRole("link", { name: "Start learning the 99 Names of Allah" }).click();
   await expect(page).toHaveURL(/\/alifly\/names\/?$/);
   await expect(page.getByRole("button", { name: "← All learning paths" })).toBeVisible();
   await expect(page.getByText("This course has its own language selector", { exact: false })).toBeVisible();
@@ -89,7 +89,7 @@ test("English first-time sign-in and level selection stay localised", async ({ p
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Continue without an account" }).click();
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
-  await page.getByRole("button", { name: "Start learning Arabic" }).click();
+  await page.getByRole("link", { name: "Start learning Arabic" }).click();
   await expect(page.getByRole("heading", { name: "Shall we continue learning Arabic?" })).toBeVisible();
   await page.getByRole("button", { name: "Open registration" }).click();
   await expect(page.getByRole("heading", { name: "Discover Arabic." })).toBeVisible();
@@ -102,9 +102,9 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Начать изучение арабского языка" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Открыть время намазов" })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     clientHeight: document.documentElement.clientHeight
@@ -114,7 +114,19 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
 
 test("qada planner opens from the unified portal", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Открыть планер каза-намазов" }).click();
+  await page.getByRole("link", { name: "Открыть планер каза-намазов" }).click();
   await expect(page).toHaveURL((url) => url.pathname.endsWith("/qada-prayers/"));
   await expect(page.getByRole("heading", { name: "Планер каза-намазов" })).toBeVisible();
+});
+
+
+test("public portal does not initialize Firebase authentication", async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("firebaseapp.com/__/auth/iframe")) authRequests.push(request.url());
+  });
+
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  expect(authRequests).toHaveLength(0);
 });
