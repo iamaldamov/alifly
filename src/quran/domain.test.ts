@@ -4,7 +4,7 @@ import { getQuranReleaseBlockers, validateQuranDataset, type QuranDataset } from
 function validSyntheticDataset(): QuranDataset {
   const rights = {
     displayAllowed: true,
-    redistributionAllowed: false,
+    redistributionAllowed: true,
     licenseName: "Synthetic test permission",
     termsUrl: "https://example.test/terms",
     verifiedAt: "2027-01-01",
