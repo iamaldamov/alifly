@@ -23,6 +23,19 @@ test("the app dashboard opens its section drawer and keeps all routes reachable"
   await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
 });
 
+
+test("the app section drawer supports Escape and restores keyboard focus", async ({ page }) => {
+  await page.goto("./");
+  const trigger = page.getByRole("button", { name: "Открыть меню приложения" });
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect(page.locator("#portal-app-menu")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Закрыть" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#portal-app-menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test("prayer times opens from the unified portal", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: /Время намазов/ }).click();
