@@ -43,7 +43,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font: inherit;
-    font-size: 10px;
+    font-size: 11px;
   }
   .platform-mobile-nav-item.is-active { color: #fff; background: rgba(183,153,245,.19); }
   .platform-mobile-nav-item:focus-visible,
