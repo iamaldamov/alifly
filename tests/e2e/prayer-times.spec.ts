@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("a user can calculate the five daily prayer times without creating an account", async ({ page }) => {
+test("a user can calculate prayer times without persisting location or calculation settings", async ({ page }) => {
   await page.goto("./prayer-times/");
   await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
 
@@ -19,17 +19,16 @@ test("a user can calculate the five daily prayer times without creating an accou
     await expect(page.locator(".prayer-time-row").filter({ hasText: prayer })).toBeVisible();
   }
 
-  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
-  await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).check();
-  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toContain("Мекка");
+  expect(await page.evaluate(() => ({
+    location: localStorage.getItem("alifly-prayer-location-v1"),
+    settings: localStorage.getItem("alifly-prayer-settings-v1"),
+  }))).toEqual({ location: null, settings: null });
+
   await page.reload();
-  await expect(page.locator(".prayer-selected-location")).toContainText("Мекка");
-  await expect(page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" })).toBeChecked();
-  await expect(page.getByLabel("Метод расчёта")).toHaveValue("umm-al-qura");
-  await expect(page.getByLabel("Расчёт Асра")).toHaveValue("shafi");
-  await expect(page.getByLabel("Правило для высоких широт")).toHaveValue("middle-of-the-night");
-  await page.getByRole("checkbox", { name: "Запомнить место на этом устройстве" }).uncheck();
-  expect(await page.evaluate(() => localStorage.getItem("alifly-prayer-location-v1"))).toBeNull();
+  await expect(page.locator(".prayer-selected-location")).toHaveCount(0);
+  await expect(page.getByLabel("Метод расчёта")).toHaveValue("");
+  await expect(page.getByLabel("Расчёт Асра")).toHaveValue("");
+  await expect(page.getByLabel("Правило для высоких широт")).toHaveValue("");
 });
 
 test("invalid coordinates are rejected before a location is selected", async ({ page }) => {
