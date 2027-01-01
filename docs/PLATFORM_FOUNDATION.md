@@ -6,22 +6,23 @@ Build a small, dependable set of tools that solve recurring needs. Do not add a 
 
 ## Current foundation
 
-The existing ALIFLY repository is the portal host for the first stage. The portal currently exposes two working learning modules:
+The existing ALIFLY repository is the portal host for the first stage. On `main`, the portal currently exposes two working learning modules:
 
 - Arabic learning (ALIFLY), served by the existing application routes.
 - 99 Names of Allah, opened through the existing names portal integration.
 
-The module registry lives in `src/platform/modules.ts`. Only working modules belong in this registry. Planned or unavailable features must not be presented as working navigation items.
+The current draft PR #184 adds an isolated prayer-times route and a first browser timetable screen to the branch registry. It is not in the published site until its tests, source/reference checks, and release review pass. The registry in `src/platform/modules.ts` must only expose modules included in the deployed build. Planned or unavailable features must not be presented as working navigation items.
 
 ## Product scope to validate
 
 Prioritize research and staged delivery in this order:
 
-1. Prayer times and prayer reminders, with reliable location and calculation-method settings.
-2. Quran reading, translation, audio, and bookmarks.
-3. Daily adhkar and dua with verified sources.
-4. Islamic learning, including the existing Arabic and 99 Names modules.
-5. A focused personal-finance tool: income, expenses, categories, budget overview, and zakat calculation only after its methodology is reviewed by qualified scholars.
+1. **Prayer times:** reliable local calculation, selected location and explicit calculation settings. Verify it against independent timetables before launch. Notifications/adhan reminders and the separate qada planner come only after the core timetable is trusted.
+2. **Qada planner:** a private local-first tracker based only on the user's own estimate, with per-prayer counts, calendar/list history, and a flexible personal pace. No automatic religious conclusions or fixed quota. See `docs/QADA_PRAYER_PLANNER_SPEC.md`.
+3. **Quran:** reading, translations of meanings, audio, and bookmarks with sourced content.
+4. **Daily adhkar and dua:** verified text, references, and audio where appropriate.
+5. **Islamic learning:** the existing Arabic and 99 Names modules.
+6. **Personal finance:** a local-first ledger, spending categories, circular chart, budgets, and savings goals. Zakat is a separate, scholar-reviewed methodology—not an inference from expense labels. See `docs/FINANCE_MODULE_SPEC.md`.
 
 This is a candidate roadmap, not a claim that these features are already implemented or that demand has been validated in every country.
 

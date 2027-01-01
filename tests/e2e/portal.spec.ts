@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the ALIFLY portal offers learning and personal finance modules", async ({ page }) => {
+test("the ALIFLY portal offers all currently available sections", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.locator(".portal-maintenance-note")).toContainText("На сайте ведутся технические работы");
@@ -10,8 +10,18 @@ test("the ALIFLY portal offers learning and personal finance modules", async ({ 
   expect(noticeTextSize).toBeGreaterThanOrEqual(12);
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть планер каза-намазов" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Открыть личные финансы" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+});
+
+
+test("prayer times opens from the unified portal", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Открыть время намазов" }).click();
+  await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
+  await expect(page.getByRole("heading", { name: "Время намазов" })).toBeVisible();
 });
 
 test("the Arabic course opens from the unified portal", async ({ page }) => {
@@ -94,10 +104,17 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение арабского языка" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать изучение 99 имён Аллаха" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Открыть личные финансы" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Открыть время намазов" })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     clientHeight: document.documentElement.clientHeight
   }));
   expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1);
+});
+
+test("qada planner opens from the unified portal", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Открыть планер каза-намазов" }).click();
+  await expect(page).toHaveURL((url) => url.pathname.endsWith("/qada-prayers/"));
+  await expect(page.getByRole("heading", { name: "Планер каза-намазов" })).toBeVisible();
 });

@@ -1,19 +1,18 @@
-export type PlatformModuleId = "arabic" | "names" | "finance";
+export type PlatformModuleId = "arabic" | "names" | "finance" | "prayer-times" | "qada";
 
 export type PlatformModule = {
   id: PlatformModuleId;
-  titleKey: "arabicCourse" | "namesCourse" | "financeCourse";
-  descriptionKey: "arabicCourseDescription" | "namesCourseDescription" | "financeCourseDescription";
-  actionLabelKey: "startArabic" | "startNames" | "startFinance";
-  route: "/arabic/" | "/names/" | "/finance/";
+  titleKey: "arabicCourse" | "namesCourse" | "financeCourse" | "prayerTimesCourse" | "qadaPlannerCourse";
+  descriptionKey: "arabicCourseDescription" | "namesCourseDescription" | "financeCourseDescription" | "prayerTimesCourseDescription" | "qadaPlannerCourseDescription";
+  actionLabelKey: "startArabic" | "startNames" | "startFinance" | "startPrayerTimes" | "startQadaPlanner";
+  route: "/arabic/" | "/names/" | "/finance/" | "/prayer-times/" | "/qada-prayers/";
   symbol: string;
   status: "available";
 };
 
 /**
- * The portal only exposes modules that are already usable.
- * Planned features must not appear here until they have a working,
- * reviewed implementation and a clear owner for their data.
+ * The portal only exposes modules that have a working, independently routed
+ * implementation. Planned features must not appear here before release review.
  */
 export const platformModules: readonly PlatformModule[] = [
   {
@@ -41,6 +40,24 @@ export const platformModules: readonly PlatformModule[] = [
     actionLabelKey: "startFinance",
     route: "/finance/",
     symbol: "◔",
+    status: "available",
+  },
+  {
+    id: "prayer-times",
+    titleKey: "prayerTimesCourse",
+    descriptionKey: "prayerTimesCourseDescription",
+    actionLabelKey: "startPrayerTimes",
+    route: "/prayer-times/",
+    symbol: "◷",
+    status: "available",
+  },
+  {
+    id: "qada",
+    titleKey: "qadaPlannerCourse",
+    descriptionKey: "qadaPlannerCourseDescription",
+    actionLabelKey: "startQadaPlanner",
+    route: "/qada-prayers/",
+    symbol: "✓",
     status: "available",
   },
 ] as const;
