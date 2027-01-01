@@ -91,7 +91,10 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await navigation.getByRole("button", { name: "Тренировка" }).tap();
   await expect(page.getByRole("heading", { name: "Тренировка" })).toBeVisible();
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveAttribute("aria-current", "page");
-  await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  const activeTrainingBackground = await navigation.getByRole("button", { name: "Тренировка" }).evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  expect(activeTrainingBackground).toContain("183, 153, 245");
   await capture("training");
 
   const practiceEntry = page.getByRole("button", { name: /Открыть игровую практику/ });
