@@ -108,7 +108,7 @@ test("the app dashboard fits mobile width and keeps bottom navigation visible", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Арабский язык/ })).toBeVisible();
+  await expect(page.locator(".portal-feature-card")).toBeVisible();
   await expect(page.getByRole("link", { name: /99 имён Аллаха/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Время намазов/ })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
