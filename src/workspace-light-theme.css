@@ -8,7 +8,7 @@
   --workspace-panel-hover: #f4f0fb !important;
   --workspace-line: #e5def1 !important;
   --workspace-text: #2b2540 !important;
-  --workspace-muted: #746d86 !important;
+  --workspace-muted: #6f687f !important;
   --workspace-accent: #7655c7 !important;
   --workspace-accent-soft: #f1edfa !important;
   --glass-bg: #ffffff !important;
@@ -22,7 +22,7 @@
   --surface-soft: #f4f0fb !important;
   --text: #2b2540 !important;
   --text-soft: #514071 !important;
-  --text-muted: #746d86 !important;
+  --text-muted: #6f687f !important;
   --border: #e5def1 !important;
   --accent: #7655c7 !important;
   --accent-strong: #6243aa !important;
@@ -31,7 +31,7 @@
   --green-dark: #6243aa !important;
   --green-soft: #f4f0fb !important;
   --cream: #ffffff !important;
-  --gold: #746d86 !important;
+  --gold: #6f687f !important;
   --line: #e5def1 !important;
 }
 html,
@@ -92,7 +92,7 @@ body::before { display: none !important; }
 .workspace-practice-grid span,
 .workspace-stat-grid span,
 .workspace-about-values span {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 .sidebar-nav button,
 .sidebar-about {
@@ -208,7 +208,7 @@ body::before { display: none !important; }
   background: rgba(255,255,255,.98) !important;
   backdrop-filter: none !important;
 }
-.mobile-bottom-nav button { color: #746d86 !important; }
+.mobile-bottom-nav button { color: #6f687f !important; }
 .mobile-bottom-nav button.is-active {
   background: #f1edfa !important;
   color: #2b2540 !important;
@@ -216,7 +216,7 @@ body::before { display: none !important; }
 .mobile-bottom-nav button > span { color: currentColor !important; }
 .app-workspace button:focus-visible,
 .app-workspace a:focus-visible {
-  outline: 3px solid #746d86 !important;
+  outline: 3px solid #6f687f !important;
   outline-offset: 3px !important;
 }
 .workspace-content,
@@ -268,14 +268,14 @@ body::before { display: none !important; }
 .lesson-pick-text small,
 .lesson-pick-state,
 .local-progress-note {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 .section-label,
 .eyebrow,
 .daily-quest-kicker,
 .lesson-topline .section-label,
 .question-label {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 .letter-flashcard-character,
 .letter-flashcard-name,
@@ -321,7 +321,7 @@ body::before { display: none !important; }
 .lesson-pick:hover:not(:disabled),
 .exam-pick:hover:not(:disabled),
 .study-phrase-nav-button:hover:not(:disabled) {
-  border-color: #746d86 !important;
+  border-color: #6f687f !important;
   background: #faf8fe !important;
 }
 .lesson-pick-done,
@@ -342,7 +342,7 @@ body::before { display: none !important; }
 .reading-option-wrong,
 .feedback-wrong,
 .reading-feedback.is-wrong {
-  border-color: #746d86 !important;
+  border-color: #6f687f !important;
   background: #faf8fe !important;
   color: #342d49 !important;
   box-shadow: none !important;
@@ -362,7 +362,7 @@ body::before { display: none !important; }
 }
 .local-progress-note,
 .memory-next-review {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 .profile-avatar-button {
   background: #f4f0fb !important;
@@ -400,14 +400,14 @@ body::before { display: none !important; }
 :root[data-theme="light"] .letter-flashcard-top,
 :root[data-theme="light"] .study-phrase-transliteration,
 :root[data-theme="light"] .study-guidance {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 :root[data-theme="light"] .section-label,
 :root[data-theme="light"] .eyebrow,
 :root[data-theme="light"] .daily-quest-kicker,
 :root[data-theme="light"] .lesson-topline .section-label,
 :root[data-theme="light"] .question-label {
-  color: #746d86 !important;
+  color: #6f687f !important;
 }
 :root[data-theme="light"] .letter-flashcard-character,
 :root[data-theme="light"] .letter-flashcard-name,
@@ -435,7 +435,7 @@ body::before { display: none !important; }
 :root[data-theme="light"] .reading-option-wrong {
   background: #faf8fe !important;
   color: #342d49 !important;
-  border-color: #746d86 !important;
+  border-color: #6f687f !important;
 }
 :root[data-theme="light"] .primary-button,
 :root[data-theme="light"] .stage-modal .primary-button,
@@ -554,7 +554,7 @@ body::before { display: none !important; }
 :root[data-theme="light"] .auth-submit:disabled,
 :root[data-theme="light"] .word-game-primary:disabled {
   background: #E5DEF1 !important;
-  color: #746D86 !important;
+  color: #6F687F !important;
   box-shadow: none !important;
   cursor: not-allowed;
 }
@@ -639,7 +639,7 @@ body::before { display: none !important; }
   gap: 5px;
   border: 1px solid transparent;
   border-radius: 14px;
-  color: #746D86 !important;
+  color: #6F687F !important;
   font-size: 10px;
   font-weight: 750;
   transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
