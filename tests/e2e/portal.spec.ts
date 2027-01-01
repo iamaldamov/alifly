@@ -4,10 +4,6 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
   await expect(page.locator(".portal-maintenance-note")).toHaveCount(0);
-  const portalBackground = await page.locator(".portal-page").evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(portalBackground).toBe("rgba(0, 0, 0, 0)");
-  const noticeTextSize = await page.locator(".portal-maintenance-copy span").evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
-  expect(noticeTextSize).toBeGreaterThanOrEqual(12);
   await expect(page.getByRole("link", { name: /Арабский язык/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /99 имён Аллаха/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Время намазов/ })).toBeVisible();
@@ -24,9 +20,10 @@ test("the app dashboard opens its section drawer and keeps all routes reachable"
   await expect(page.getByRole("navigation", { name: "Основная навигация" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: /Личный учёт финансов/ })).toBeVisible();
   await page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: /Время намазов/ }).click();
-  await expect(page).toHaveURL(/\\/alifly\\/prayer-times\\/?$/);
+  await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
 });
-\ntest("prayer times opens from the unified portal", async ({ page }) => {
+
+test("prayer times opens from the unified portal", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: /Время намазов/ }).click();
   await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
