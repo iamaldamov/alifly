@@ -1,6 +1,6 @@
 # Prayer Times — First Release Specification
 
-Status: implementation in progress on `feature/prayer-times-domain-core`; code and browser tests are not yet CI-verified or released. This is not a religious ruling.
+Status: first browser implementation included in the platform integration PR. This is a calculation utility, not a religious ruling.
 
 ## Goal
 
@@ -16,7 +16,7 @@ Provide dependable daily times for Fajr, Dhuhr, Asr, Maghrib, and Isha for users
 - Require an explicit high-latitude rule in the current screen; do not silently select one.
 - Handle polar-region cases explicitly; the first adapter disables substitute latitude/date behavior and shows an unavailable state if a valid timetable cannot be calculated.
 - Show the selected place, coordinates, IANA time zone, calculation method, Asr setting, high-latitude rule, local date, and five prayer times.
-- Precise coordinates are not saved by default. Local storage is used only after the user checks the remember-location option. No account or cloud sync is required.
+- Precise coordinates and calculation settings are held in page memory only and are cleared on page reload or close. The first release has no remember-location option, account, or cloud sync.
 - The GeoNames adapter exists for controlled development testing, but city search is disabled in the public build. Its username is public in a browser bundle and all users would share its quota. Production city search requires a server-side proxy with caching, abuse controls, and rate limits. Manual coordinates and browser geolocation remain available.
 
 ## Calculation engine assessment
@@ -30,9 +30,9 @@ Verified characteristics:
 - Exposes named calculation methods, Asr madhhab, high-latitude rules, and polar-resolution settings. Adhan JS 4.4.6 does not expose a `PrayerTimes.isValid` property; the adapter validates every returned prayer `Date` before using it.
 - Returns absolute `Date` instants; callers must format them with the selected location's IANA time zone, not the device's implicit time zone.
 
-Current branch integration:
-- The dependency and lockfile entry are added only in `feature/prayer-times-domain-core`; production/main is unchanged.
-- The adapter exposes the supported named presets as explicit choices. They are library presets, not claims that a method is the official timetable authority for a particular country or mosque.
+Current implementation:
+- The dependency and lockfile entry are included in the platform integration branch and its pull request; they are deployed only after the full release checks pass.
+- The selector exposes supported named presets as explicit choices. They are library presets, not claims that a method is the official timetable authority for a particular country or mosque. The Dubai preset is kept only for internal regression checks and is hidden from the public selector until its exact official parameters are verified.
 - The adapter requires an explicit Asr madhhab and high-latitude rule; it has no hidden method default.
 - Polar-circle resolution is currently set to `Unresolved`: the engine must not silently substitute another latitude or calendar day. When the library cannot calculate a valid timetable, the adapter returns an unavailable result.
 - The adapter rejects invalid coordinates, dates, time-zone offsets, and unknown settings before presenting any time.
@@ -113,7 +113,7 @@ Current implementation boundaries:
 - `src/prayer-times/**/*.test.ts`: unit tests and sourced reference-timetable comparisons; `tests/e2e/prayer-times.spec.ts` covers the first browser flow.
 - `.env.example`, deployment workflow, and `docs/PRAYER_TIMES_LOCATION_PROVIDER.md`: optional GeoNames configuration and privacy notes.
 
-Not implemented yet: qada planner, notifications/adhan alarms, Qibla UI, multi-day/month calendar, cloud sync, and independently sourced reference-timetable verification.
+The qada planner is implemented as a separate local-only route. Not included in this prayer-times module: notifications/adhan alarms, Qibla UI, multi-day/month prayer calendar, cloud sync, and public city search. The Dubai preset remains hidden pending authoritative parameter verification.
 
 Do not introduce a second router or modify ALIFLY learning/authentication state to host this feature. Add a dedicated route only after the module contract and navigation integration are reviewed.
 
@@ -125,7 +125,7 @@ Do not introduce a second router or modify ALIFLY learning/authentication state 
 4. Tests for Hanafi vs Shafi'i Asr difference.
 5. High-latitude tests for each supported strategy and unresolved states.
 6. Time-zone tests for DST start/end, fractional offsets, date-line boundaries, and device/location zone mismatch.
-6. UI tests for manual location, GPS denied/granted/unavailable, search, loading, empty, and error states.
+6. UI tests for manual location, GPS denied/granted/unavailable, loading, empty, and error states. City search is not exposed in the public build; its adapter is tested separately in controlled development.
 7. Accessibility checks for keyboard, screen reader labels, contrast, and readable time formatting.
 8. Build, TypeScript, unit, and browser tests must pass.
 9. Independent, dated reference timetable comparisons are required before public launch; source and calculation parameters must be recorded for every fixture.

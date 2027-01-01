@@ -6,12 +6,15 @@ Build a small, dependable set of tools that solve recurring needs. Do not add a 
 
 ## Current foundation
 
-The existing ALIFLY repository is the portal host for the first stage. On `main`, the portal currently exposes two working learning modules:
+The ALIFLY portal is the entry point for five independently routed modules:
 
-- Arabic learning (ALIFLY), served by the existing application routes.
-- 99 Names of Allah, opened through the existing names portal integration.
+- Arabic learning (ALIFLY).
+- 99 Names of Allah.
+- Personal finance: a local-only income and expense ledger.
+- Prayer times: local calculation from a manually entered or user-approved location.
+- Qada planner: a private local-only record based on the user's own estimate.
 
-The current draft PR #184 adds an isolated prayer-times route and a first browser timetable screen to the branch registry. It is not in the published site until its tests, source/reference checks, and release review pass. The registry in `src/platform/modules.ts` must only expose modules included in the deployed build. Planned or unavailable features must not be presented as working navigation items.
+The integrated registry in `src/platform/modules.ts` exposes only these working routes. The Quran reader remains a specification, not a released feature. Planned or unavailable tools must not be presented as working navigation items.
 
 ## Product scope to validate
 
@@ -24,7 +27,7 @@ Prioritize research and staged delivery in this order:
 5. **Islamic learning:** the existing Arabic and 99 Names modules.
 6. **Personal finance:** a local-first ledger, spending categories, circular chart, budgets, and savings goals. Zakat is a separate, scholar-reviewed methodology—not an inference from expense labels. See `docs/FINANCE_MODULE_SPEC.md`.
 
-This is a candidate roadmap, not a claim that these features are already implemented or that demand has been validated in every country.
+The remaining roadmap items are candidates, not promises. Demand still needs validation with users in different countries, and every religious-content feature requires source verification and qualified review.
 
 ## Architecture principles
 
