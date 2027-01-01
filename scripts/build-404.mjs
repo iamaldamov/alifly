@@ -17,6 +17,13 @@ const routePages = [
     canonical: "https://iamaldamov.github.io/alifly/login",
     robots: "noindex, nofollow",
   },
+  {
+    path: "finance",
+    title: "Личные финансы — ALIFLY",
+    description: "Личный учёт доходов и расходов в браузере. Финансовые записи не индексируются поисковыми системами.",
+    canonical: "https://iamaldamov.github.io/alifly/finance/",
+    robots: "noindex, nofollow",
+  },
 ];
 
 function escapeAttribute(value) {
@@ -123,6 +130,13 @@ for (const route of routePages) {
   const routePath = "/" + route.path + "/";
   if (seoPaths.has(routePath)) {
     throw new Error("ALIFLY: postbuild fallback would overwrite a static SEO page: " + routePath);
+  }
+  const routeFile = resolve(outputDir, route.path, "index.html");
+  // Read once instead of checking access and then reading: the second operation
+  // would create a time-of-check/time-of-use race and is unnecessary.
+  const routeHtml = await readFile(routeFile, "utf8");
+  if (route.robots === "noindex, nofollow" && !/<meta name="robots" content="noindex, nofollow"\s*\/>/.test(routeHtml)) {
+    throw new Error("ALIFLY: private route must carry a noindex robots directive: " + routePath);
   }
 }
 
