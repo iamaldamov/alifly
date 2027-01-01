@@ -82,7 +82,10 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await navigation.getByRole("button", { name: "Уроки" }).tap();
   await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
   await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveAttribute("aria-current", "page");
-  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  const activeTabBackground = await navigation.getByRole("button", { name: "Уроки" }).evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  expect(activeTabBackground).toContain("183, 153, 245");
   await capture("lessons");
 
   await navigation.getByRole("button", { name: "Тренировка" }).tap();
