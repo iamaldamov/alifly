@@ -38,7 +38,9 @@ This supports the need to keep the discrepancy visible; it does not identify a s
 
 The checks verify that the pinned Adhan JS adapter produces prayer start times within the cited source dataset's stated minute variance for these exact coordinates, dates, methods, madhhabs, and time zones — except for the explicitly surfaced Dubai Asr deviation. For Dubai, the library's Shafi Asr is 2 minutes later than the UAE reference on both sampled dates while the other four prayer times fall within the dataset's ±1 minute tolerance. The test asserts this known deviation exactly rather than treating it as a pass; the Dubai preset is hidden in the public interface.
 
-The Dubai Asr discrepancy remains explicitly tested. The public interface does not offer that preset until its exact official parameters are confirmed. Do not silently add an adjustment or relabel the result to force a match.\n\nThey do **not** establish:
+The Dubai Asr discrepancy remains explicitly tested. The public interface does not offer that preset until its exact official parameters are confirmed. Do not silently add an adjustment or relabel the result to force a match.
+
+They do **not** establish:
 - that a calculation preset is the official method for every region or mosque;
 - that a historic fixture is suitable as today's prayer timetable;
 - that all local adjustments, mosque calendars, or religious authority practices are represented;
