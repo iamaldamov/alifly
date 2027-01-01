@@ -18,7 +18,7 @@ test("ALIFLY learning portal loads with Russian language and platform metadata",
   }));
   expect(theme.declared).toBe("light");
   expect(theme.computed).toBe("light");
-  expect(theme.background).toBe("rgb(255, 255, 255)");
+  expect(theme.background).toBe("rgb(248, 246, 253)");
 
   expect(pageErrors).toEqual([]);
 });
@@ -60,15 +60,15 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
     };
   });
   expect(lessonPalette.background).toBe("rgb(255, 255, 255)");
-  expect(lessonPalette.color).toBe("rgb(23, 23, 23)");
-  expect(lessonPalette.closeBackground).toBe("rgb(245, 245, 245)");
-  expect(lessonPalette.closeColor).toBe("rgb(23, 23, 23)");
+  expect(lessonPalette.color).toBe("rgb(43, 37, 64)");
+  expect(lessonPalette.closeBackground).toBe("rgb(244, 240, 251)");
+  expect(lessonPalette.closeColor).toBe("rgb(43, 37, 64)");
 
   await page.locator(".letter-progress-dot").last().click();
   const continueButton = page.getByRole("button", { name: "Перейти к закреплению →" });
   await expect(continueButton).toBeVisible();
   await expect.poll(() => continueButton.evaluate((element) => getComputedStyle(element).backgroundColor))
-    .toBe("rgb(88, 204, 2)");
+    .toBe("rgb(118, 85, 199)");
 
   expect(pageErrors).toEqual([]);
 });
