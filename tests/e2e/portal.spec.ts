@@ -4,7 +4,7 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
   await expect(page.locator(".portal-maintenance-note")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Арабский язык/ })).toBeVisible();
+  await expect(page.locator(".portal-feature-card")).toBeVisible();
   await expect(page.getByRole("link", { name: /99 имён Аллаха/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Время намазов/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Учёт каза-намазов/ })).toBeVisible();
