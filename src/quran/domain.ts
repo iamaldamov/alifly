@@ -184,7 +184,7 @@ export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
     }
   });
 
-  const translationIds = new Set<string>();
+  if (dataset.translationEditions.length === 0) {\n    issues.push({ code: "translation.edition_missing", path: "translationEditions", message: "The first reader release requires at least one separately attributed translation edition." });\n  }\n\n  const translationIds = new Set<string>();
   dataset.translationEditions.forEach((edition, index) => {
     const path = `translationEditions[${index}]`;
     if (!edition.id.trim() || translationIds.has(edition.id)) {
