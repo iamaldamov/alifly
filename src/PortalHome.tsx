@@ -149,8 +149,8 @@ export default function PortalHome() {
 
         <nav className="portal-bottom-nav" aria-label={t("mobileNavigation")}>
           <Link to="/" className="portal-bottom-nav-item is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>{t("home")}</small></Link>
-          <Link to="/arabic/" className="portal-bottom-nav-item"><span aria-hidden="true">ا</span><small>{t("arabicCourse")}</small></Link>
-          <Link to="/names/" className="portal-bottom-nav-item"><span aria-hidden="true">ﷲ</span><small>{t("namesCourse")}</small></Link>
+          <Link to="/arabic/" className="portal-bottom-nav-item"><span aria-hidden="true">ا</span><small>{t("arabicNav")}</small></Link>
+          <Link to="/names/" className="portal-bottom-nav-item"><span aria-hidden="true">ﷲ</span><small>{t("namesNav")}</small></Link>
           <button type="button" className="portal-bottom-nav-item" onClick={() => setMenuOpen(true)}><span aria-hidden="true">☷</span><small>{t("allSections")}</small></button>
         </nav>
       </div>
