@@ -19,6 +19,7 @@ test("ALIFLY learning portal loads with Russian language and platform metadata",
   expect(theme.declared).toBe("light");
   expect(theme.computed).toBe("light");
   expect(theme.background).toBe("rgb(248, 246, 253)");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#2B2146");
 
   expect(pageErrors).toEqual([]);
 });
