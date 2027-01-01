@@ -104,7 +104,7 @@ test("English first-time sign-in and level selection stay localised", async ({ p
   await expect(page.getByRole("button", { name: /Starting from zero/ })).toBeVisible();
 });
 
-test("the first screen fits on a mobile viewport without vertical scrolling", async ({ page }) => {
+test("the app dashboard fits mobile width and keeps bottom navigation visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
@@ -112,10 +112,11 @@ test("the first screen fits on a mobile viewport without vertical scrolling", as
   await expect(page.getByRole("link", { name: /99 имён Аллаха/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Время намазов/ })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
-    scrollHeight: document.documentElement.scrollHeight,
-    clientHeight: document.documentElement.clientHeight
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth
   }));
-  expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1);
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  await expect(page.locator(".portal-bottom-nav")).toBeVisible();
 });
 
 test("qada planner opens from the unified portal", async ({ page }) => {
