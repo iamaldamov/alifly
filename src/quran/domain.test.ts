@@ -100,6 +100,22 @@ describe("Quran dataset integrity", () => {
     expect(dataset.audioSources?.[0].downloadAllowed).toBe(false);
   });
 
+  it("rejects impossible dates and missing redistribution permission", () => {
+    const dataset = validSyntheticDataset();
+    dataset.manifest.rights.verifiedAt = "2027-02-31";
+    dataset.manifest.rights.redistributionAllowed = false;
+    const codes = validateQuranDataset(dataset).map((issue) => issue.code);
+    expect(codes).toContain("rights.not_verified");
+    expect(codes).toContain("rights.redistribution_not_allowed");
+  });
+
+  it("requires at least one separately attributed translation edition", () => {
+    const dataset = validSyntheticDataset();
+    dataset.translationEditions = [];
+    dataset.translationAyahs = [];
+    expect(validateQuranDataset(dataset).some((issue) => issue.code === "translation.edition_missing")).toBe(true);
+  });
+
   it("returns release blockers instead of implying a partial dataset is ready", () => {
     const dataset = validSyntheticDataset();
     dataset.manifest.editorialReview.status = "in-review";
