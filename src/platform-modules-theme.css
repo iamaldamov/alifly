@@ -1,7 +1,7 @@
 /* ALIFLY shared soft-lavender visual language for standalone modules. */
 .finance-page {
   --finance-ink: #2b2540;
-  --finance-muted: #746d86;
+  --finance-muted: #6f687f;
   --finance-panel: rgba(255,255,255,.92);
   --finance-line: #e5def1;
   --finance-soft: #f2eef9;
@@ -256,7 +256,7 @@
 .finance-page .finance-summary-item small,
 .finance-page .finance-category-value small,
 .finance-page .finance-entry-main span,
-.finance-page .finance-footer p { color: #746d86 !important; }
+.finance-page .finance-footer p { color: #6f687f !important; }
 .finance-page .finance-category-name,
 .finance-page .finance-entry-main strong { color: #342d49 !important; }
 .finance-page .finance-category-row:hover,
