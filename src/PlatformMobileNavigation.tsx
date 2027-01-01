@@ -68,11 +68,11 @@ export default function PlatformMobileNavigation() {
           <span aria-hidden="true">⌂</span><small>{t("home")}</small>
         </Link>
         <Link to="/arabic/" className="platform-mobile-nav-item">
-          <span aria-hidden="true">ا</span><small>{t("arabicCourse")}</small>
+          <span aria-hidden="true">ا</span><small>{t("arabicNav")}</small>
         </Link>
         <Link to="/names/" className={"platform-mobile-nav-item" + (isNames ? " is-active" : "")}
           aria-current={isNames ? "page" : undefined}>
-          <span aria-hidden="true">ﷲ</span><small>{t("namesCourse")}</small>
+          <span aria-hidden="true">ﷲ</span><small>{t("namesNav")}</small>
         </Link>
         <button ref={triggerRef} type="button"
           className={"platform-mobile-nav-item" + (isMoreActive ? " is-active" : "")}
