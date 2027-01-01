@@ -104,8 +104,10 @@ function validateRights(rights: SourceRights, path: string, issues: ValidationIs
   if (!rights.displayAllowed) {
     issues.push({ code: "rights.display_not_allowed", path: `${path}.displayAllowed`, message: "The source does not permit display in the reader." });
   }
+  if (!rights.redistributionAllowed) {
+    issues.push({ code: "rights.redistribution_not_allowed", path: `${path}.redistributionAllowed`, message: "Static hosting requires explicit permission to redistribute the source snapshot." });
+  }
 }
-
 export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const { manifest } = dataset;
@@ -184,7 +186,11 @@ export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
     }
   });
 
-  if (dataset.translationEditions.length === 0) {\n    issues.push({ code: "translation.edition_missing", path: "translationEditions", message: "The first reader release requires at least one separately attributed translation edition." });\n  }\n\n  const translationIds = new Set<string>();
+  if (dataset.translationEditions.length === 0) {
+    issues.push({ code: "translation.edition_missing", path: "translationEditions", message: "The first reader release requires at least one separately attributed translation edition." });
+  }
+
+  const translationIds = new Set<string>();
   dataset.translationEditions.forEach((edition, index) => {
     const path = `translationEditions[${index}]`;
     if (!edition.id.trim() || translationIds.has(edition.id)) {
