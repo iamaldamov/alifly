@@ -24,6 +24,17 @@ test("the app dashboard opens its section drawer and keeps all routes reachable"
 });
 
 
+test("standalone modules share mobile navigation and module drawer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./prayer-times/");
+  await expect(page.locator(".platform-mobile-nav")).toBeVisible();
+  await page.getByRole("button", { name: "Все разделы" }).click();
+  await expect(page.locator("#platform-mobile-menu")).toBeVisible();
+  await page.getByRole("link", { name: /Личные финансы/ }).click();
+  await expect(page.getByRole("heading", { name: "Личные финансы" })).toBeVisible();
+  await expect(page.locator(".platform-mobile-nav")).toBeVisible();
+});
+
 test("the app section drawer supports Escape and restores keyboard focus", async ({ page }) => {
   await page.goto("./");
   const trigger = page.getByRole("button", { name: "Открыть меню приложения" });
@@ -130,6 +141,7 @@ test("the app dashboard fits mobile width and keeps bottom navigation visible", 
   }));
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
   await expect(page.locator(".portal-bottom-nav")).toBeVisible();
+  await page.screenshot({ path: "test-results/mobile-portal.png", fullPage: true });
 });
 
 test("qada planner opens from the unified portal", async ({ page }) => {
