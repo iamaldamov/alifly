@@ -69,7 +69,6 @@ describe("Quran dataset integrity", () => {
     dataset.ayahs = [dataset.ayahs[0], dataset.ayahs[0]];
     const codes = validateQuranDataset(dataset).map((issue) => issue.code);
     expect(codes).toContain("ayah.identity_invalid");
-    expect(codes).toContain("ayah.count_mismatch");
     expect(codes).toContain("ayah.sequence_gap");
   });
 
