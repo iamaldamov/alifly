@@ -24,6 +24,30 @@ test("the app dashboard opens its section drawer and keeps all routes reachable"
 });
 
 
+test("module pages use the shared violet palette and four-tab Arabic navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./qada-prayers/");
+  const qadaButtonColor = await page.locator(".qada-primary-button").evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  expect(qadaButtonColor).toBe("rgb(118, 85, 199)");
+
+  await page.goto("./prayer-times/");
+  const prayerButtonColor = await page.locator(".prayer-primary-button").evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  expect(prayerButtonColor).toBe("rgb(118, 85, 199)");
+
+  await page.goto("./arabic/");
+  const navigation = page.locator(".mobile-bottom-nav");
+  await expect(navigation).toBeVisible();
+  const columns = await navigation.evaluate(
+    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
+  );
+  expect(columns).toBe(4);
+  await expect(navigation.locator("a.mobile-directions-link")).toBeVisible();
+});
+
 test("standalone modules share mobile navigation and module drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./prayer-times/");
