@@ -46,8 +46,8 @@ Until that proxy exists, city search stays disabled in the public deployment. Ma
 ## Privacy and storage
 
 - Geolocation is requested only after a button press.
-- Exact coordinates are held in page memory by default.
-- The user must tick "Remember this place on this device" before coordinates are written to local storage.
+- Exact coordinates are held in page memory only and are not written to browser storage.
+- The selected location and calculation settings are cleared when the page is reloaded or closed.
 - The selected place is not sent to analytics.
 - City search sends the text the user enters to GeoNames. Selecting a result sends that result's coordinates to GeoNames only to resolve its time-zone name.
 - No account sign-in or cloud sync is required for prayer-time calculation.
