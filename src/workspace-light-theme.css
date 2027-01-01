@@ -639,7 +639,7 @@ body::before { display: none !important; }
   gap: 5px;
   border: 1px solid transparent;
   border-radius: 14px;
-  color: #737B70 !important;
+  color: #626B60 !important;
   font-size: 10px;
   font-weight: 750;
   transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
@@ -782,4 +782,33 @@ body::before { display: none !important; }
 }
 @media (max-width: 380px) {
   .workspace-directions-link { font-size: 10px; }
+}
+
+/* Visible progress dots keep a compact look with a 28px touch target. */
+.letter-flashcard-progress .letter-progress-dot,
+.letter-flashcard-progress .letter-progress-dot.is-active {
+  display: grid !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  flex: 0 0 28px !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+}
+.letter-flashcard-progress .letter-progress-dot::before {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #67766a;
+  content: "";
+}
+.letter-flashcard-progress .letter-progress-dot.is-active::before {
+  width: 22px;
+  border-radius: 999px;
+  background: #285b45;
 }

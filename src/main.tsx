@@ -1,14 +1,16 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import App from "./App";
+const App = lazy(() => import("./App"));
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
 import PrayerTimesPage from "./prayer-times/components/PrayerTimesPage";
 import QadaPlannerPage from "./qada/QadaPlannerPage";
 import FinancePage from "./finance/FinancePage";
+import RouteLoadingExperience from "./RouteLoadingExperience";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
+import "./base.css";
 import "./styles.css";
 import "./loading-experience.css";
 import "./forest-glass.css";
@@ -26,6 +28,14 @@ import "./readability-and-practice.css";
 import "./i18n/language-switcher.css";
 import MotionEnhancements from "./MotionEnhancements";
 
+function AppRoute() {
+  return (
+    <Suspense fallback={<RouteLoadingExperience />}>
+      <App />
+    </Suspense>
+  );
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <LanguageProvider>
@@ -34,19 +44,19 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <>
             <Routes>
               <Route path="/" element={<PortalHome />} />
-              <Route path="/arabic" element={<App />} />
-              <Route path="/arabic/*" element={<App />} />
+              <Route path="/arabic" element={<AppRoute />} />
+              <Route path="/arabic/*" element={<AppRoute />} />
               <Route path="/names" element={<NamesPortal />} />
               <Route path="/names/*" element={<NamesPortal />} />
+              <Route path="/finance" element={<FinancePage />} />
+              <Route path="/finance/*" element={<FinancePage />} />
               <Route path="/prayer-times" element={<PrayerTimesPage />} />
               <Route path="/prayer-times/*" element={<PrayerTimesPage />} />
               <Route path="/qada-prayers" element={<QadaPlannerPage />} />
               <Route path="/qada-prayers/*" element={<QadaPlannerPage />} />
-              <Route path="/finance" element={<FinancePage />} />
-              <Route path="/finance/*" element={<FinancePage />} />
-              <Route path="/lessons" element={<App />} />
-              <Route path="/lessons/*" element={<App />} />
-              <Route path="/login" element={<App />} />
+              <Route path="/lessons" element={<AppRoute />} />
+              <Route path="/lessons/*" element={<AppRoute />} />
+              <Route path="/login" element={<AppRoute />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <MotionEnhancements />

@@ -1,11 +1,10 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import { platformModules } from "./platform/modules";
 import "./portal-home.css";
 
 export default function PortalHome() {
-  const navigate = useNavigate();
   const { t } = useLanguage();
 
   return (
@@ -36,11 +35,10 @@ export default function PortalHome() {
 
           <section className="portal-course-grid" aria-label={t("portalTitle")}>
             {platformModules.map((module) => (
-              <button
+              <Link
                 key={module.id}
                 className={`portal-course-card portal-course-card--${module.id}`}
-                type="button"
-                onClick={() => navigate(module.route)}
+                to={module.route}
                 aria-label={t(module.actionLabelKey)}
               >
                 <span className="portal-course-symbol" lang="ar" dir="rtl" aria-hidden="true">
@@ -51,7 +49,7 @@ export default function PortalHome() {
                   <span className="portal-course-description">{t(module.descriptionKey)}</span>
                 </span>
                 <span className="portal-course-arrow" aria-hidden="true">→</span>
-              </button>
+              </Link>
             ))}
           </section>
         </section>

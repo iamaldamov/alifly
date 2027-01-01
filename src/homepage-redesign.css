@@ -1182,3 +1182,16 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+
+/* Readable status text for locked milestones: visual distinction without washed-out text. */
+.learning-map-overview-score strong { color: #3b7000 !important; }
+.learning-map-overview-score span { color: #5e685f !important; font-size: 12px !important; }
+.learning-map-achievement.is-locked { opacity: 1 !important; }
+.learning-map-achievement.is-locked .learning-map-achievement-icon { color: #697469 !important; }
+.learning-map-achievement-copy > span,
+.learning-map-achievement-copy em {
+  color: #606b60 !important;
+  font-size: 12px !important;
+}
+.learning-map-footnote { color: #5c685f !important; font-size: 12px !important; }

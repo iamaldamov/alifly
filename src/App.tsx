@@ -25,9 +25,25 @@ import { canSaveCloudProgress } from "./lib/cloud-progress-owner";
 import { getCloudRetryTarget } from "./lib/cloud-sync-retry";
 import { readProgressCache, writeProgressCache } from "./lib/progress-cache";
 import { migrateLegacyPair } from "./lib/progress-migration";
-import LoadingExperience from "./LoadingExperience";
+import RouteLoadingExperience from "./RouteLoadingExperience";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
+import MotionEnhancements from "./MotionEnhancements";
+import "./styles.css";
+import SeoResourceNavigation from "./SeoResourceNavigation";
+import "./loading-experience.css";
+import "./forest-glass.css";
+import "./experience-polish.css";
+import "./lime-noir.css";
+import "./level-placement.css";
+import "./premium-interaction.css";
+import "./expanded-hero.css";
+import "./lesson-experience-polish.css";
+import "./classic-monochrome.css";
+import "./homepage-redesign.css";
+import "./workspace-light-theme.css";
+import "./auth-welcome.css";
+import "./readability-and-practice.css";
 import type { Language } from "./i18n/language";
 import { ENGLISH_LETTERS, localizeLessonContent } from "./i18n/lesson-content";
 
@@ -1185,6 +1201,7 @@ export default function App() {
   const isLessonsRoute = appRoutePath === "/lessons";
   const isAlifRoute = appRoutePath === "/lessons/alif";
   const isLoginRoute = appRoutePath === "/login";
+  const seoNavigationVariant = isLoginRoute ? null : isAlifRoute ? "alif" : isLessonsRoute ? "lessons" : appPrefix === "/arabic" && appRoutePath === "/" ? "arabic" : null;
   const [activeView, setActiveView] = useState<"home" | "learning" | "practice" | "progress" | "about">(() => appRoutePath === "/lessons" || appRoutePath.startsWith("/lessons/") ? "learning" : "home");
   const dailyUserId = user?.uid ?? "guest";
   const [dailyGoal, setDailyGoal] = useState<DailyGoal>(() => readDailyGoal("guest"));
@@ -2177,7 +2194,7 @@ export default function App() {
   ];
 
   if (authLoading || progressOwnerId !== dailyUserId) {
-    return <LoadingExperience />;
+    return <RouteLoadingExperience />;
   }
 
   return (
@@ -2405,6 +2422,8 @@ export default function App() {
           <div className="workspace-about-values"><div><strong>{t("freeFeature")}</strong><span>{t("freeFeatureDescription")}</span></div><div><strong>{t("sequentialFeature")}</strong><span>{t("sequentialFeatureDescription")}</span></div><div><strong>{t("beginnersFeature")}</strong><span>{t("beginnersFeatureDescription")}</span></div></div>
         </div>
       )}
+
+      {seoNavigationVariant && <SeoResourceNavigation variant={seoNavigationVariant} />}
 
       <nav className="mobile-bottom-nav" aria-label={t("mobileNavigation")}>
         <button type="button" className={activeView === "home" ? "is-active" : ""} onClick={() => setActiveView("home")} aria-current={activeView === "home" ? "page" : undefined}><span><WorkspaceNavIcon name="home" /></span>{t("home")}</button>
@@ -2843,6 +2862,7 @@ export default function App() {
         </div>
       )}
         </div>
+      <MotionEnhancements />
     </main>
   );
 }
