@@ -4,6 +4,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import App from "./App";
 import PortalHome from "./PortalHome";
 import NamesPortal from "./NamesPortal";
+import PrayerTimesPage from "./prayer-times/components/PrayerTimesPage";
+import QadaPlannerPage from "./qada/QadaPlannerPage";
 import FinancePage from "./finance/FinancePage";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
@@ -36,6 +38,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="/arabic/*" element={<App />} />
               <Route path="/names" element={<NamesPortal />} />
               <Route path="/names/*" element={<NamesPortal />} />
+              <Route path="/prayer-times" element={<PrayerTimesPage />} />
+              <Route path="/prayer-times/*" element={<PrayerTimesPage />} />
+              <Route path="/qada-prayers" element={<QadaPlannerPage />} />
+              <Route path="/qada-prayers/*" element={<QadaPlannerPage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/finance/*" element={<FinancePage />} />
               <Route path="/lessons" element={<App />} />
