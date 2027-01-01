@@ -8,6 +8,7 @@ const PrayerTimesPage = lazy(() => import("./prayer-times/components/PrayerTimes
 const QadaPlannerPage = lazy(() => import("./qada/QadaPlannerPage"));
 const FinancePage = lazy(() => import("./finance/FinancePage"));
 import RouteLoadingExperience from "./RouteLoadingExperience";
+import PlatformMobileNavigation from "./PlatformMobileNavigation";
 import { AuthProvider } from "./auth/AuthContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./base.css";
@@ -26,6 +27,7 @@ import "./workspace-light-theme.css";
 import "./auth-welcome.css";
 import "./readability-and-practice.css";
 import "./i18n/language-switcher.css";
+import "./platform-modules-theme.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 function AppRoute() {
@@ -61,6 +63,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
+            <PlatformMobileNavigation />
             <MotionEnhancements />
           </>
         </AuthProvider>
