@@ -95,7 +95,7 @@ function validateRights(rights: SourceRights, path: string, issues: ValidationIs
   if (!rights.licenseName.trim()) {
     issues.push({ code: "rights.license_missing", path: `${path}.licenseName`, message: "A named license or explicit permission record is required." });
   }
-  if (!/^https:\\/\\//i.test(rights.termsUrl)) {
+  if (!rights.termsUrl.startsWith("https://")) {
     issues.push({ code: "rights.terms_url_invalid", path: `${path}.termsUrl`, message: "Rights evidence must use an HTTPS URL." });
   }
   if (!isValidDate(rights.verifiedAt)) {
@@ -112,7 +112,7 @@ export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
 
   if (!manifest.id.trim()) issues.push({ code: "manifest.id_missing", path: "manifest.id", message: "Edition ID is required." });
   if (!manifest.editionName.trim()) issues.push({ code: "manifest.edition_missing", path: "manifest.editionName", message: "Edition name is required." });
-  if (!manifest.sourceName.trim() || !/^https:\\/\\//i.test(manifest.sourceUrl)) {
+  if (!manifest.sourceName.trim() || !manifest.sourceUrl.startsWith("https://")) {
     issues.push({ code: "manifest.source_invalid", path: "manifest.sourceUrl", message: "A named source and HTTPS source URL are required." });
   }
   if (!manifest.sourceRevision.trim()) issues.push({ code: "manifest.revision_missing", path: "manifest.sourceRevision", message: "A pinned source revision is required for reproducibility." });
@@ -193,7 +193,7 @@ export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
     if (!edition.translator.trim() || !edition.editionName.trim() || !edition.language.trim()) {
       issues.push({ code: "translation.attribution_missing", path, message: "Translator, edition name, and language must be attributed." });
     }
-    if (!/^https:\\/\\//i.test(edition.sourceUrl)) {
+    if (!edition.sourceUrl.startsWith("https://")) {
       issues.push({ code: "translation.source_invalid", path: `${path}.sourceUrl`, message: "Translation source must use HTTPS." });
     }
     validateRights(edition.rights, `${path}.rights`, issues);
@@ -228,10 +228,10 @@ export function validateQuranDataset(dataset: QuranDataset): ValidationIssue[] {
 
   dataset.audioSources?.forEach((source, index) => {
     const path = `audioSources[${index}]`;
-    if (!source.id.trim() || !source.reciter.trim() || !/^https:\\/\\//i.test(source.sourceUrl)) {
+    if (!source.id.trim() || !source.reciter.trim() || !source.sourceUrl.startsWith("https://")) {
       issues.push({ code: "audio.source_invalid", path, message: "Audio source requires an ID, reciter attribution, and HTTPS URL." });
     }
-    if (!source.licenseName.trim() || !/^https:\\/\\//i.test(source.termsUrl) || !isValidDate(source.rightsVerifiedAt)) {
+    if (!source.licenseName.trim() || !source.termsUrl.startsWith("https://") || !isValidDate(source.rightsVerifiedAt)) {
       issues.push({ code: "audio.rights_unverified", path, message: "Audio rights must be documented and dated." });
     }
   });
