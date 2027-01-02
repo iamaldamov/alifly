@@ -75,9 +75,14 @@ test("module pages use the shared violet palette and four-tab Arabic navigation"
 
 
 
-test("Qada calendar uses the shared violet theme", async ({ page }) => {
+test("Qada calendar uses the shared violet theme after the user creates a local estimate", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./qada-prayers/");
+  for (const prayer of ["Фаджр", "Зухр", "Аср", "Магриб", "Иша"]) {
+    await page.getByLabel(prayer).fill("0");
+  }
+  await page.getByRole("button", { name: "Сохранить мою оценку" }).click();
+  await expect(page.getByRole("heading", { name: "История" })).toBeVisible();
   await expect(page.locator(".qada-calendar-heading button").first()).toHaveCSS("color", "rgb(103, 73, 170)");
   const selectedDay = page.locator(".qada-calendar-day.is-selected");
   await expect(selectedDay).toBeVisible();
