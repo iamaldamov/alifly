@@ -1,0 +1,139 @@
+/* A cohesive, contemporary surface system for ALIFLY's inner tools. */
+:root {
+  --alifly-paper: #f7f9f4;
+  --alifly-surface: rgba(255,255,255,.88);
+  --alifly-ink: #26352b;
+  --alifly-muted: #68766d;
+  --alifly-line: #e4eae2;
+  --alifly-green: #35654a;
+  --alifly-green-deep: #28523b;
+  --alifly-soft: #edf3eb;
+}
+.finance-page, .qada-page, .prayer-page, .names-portal {
+  color:var(--alifly-ink)!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(218,231,214,.55),transparent 30rem),
+    linear-gradient(180deg,#f8faf6 0%,#f3f6f0 100%)!important;
+}
+.finance-page .finance-shell, .qada-page .qada-container, .prayer-page .prayer-container,
+.names-portal .names-portal-app { max-width:860px; }
+.finance-page .finance-header, .qada-page .qada-header, .prayer-page .prayer-header {
+  border-color:var(--alifly-line)!important;
+}
+.finance-page .finance-back, .finance-page .finance-back span, .finance-page .finance-text-button,
+.qada-page .qada-back, .qada-page .qada-brand, .qada-page .qada-text-button,
+.prayer-page .prayer-back, .prayer-page .prayer-brand, .prayer-page .prayer-text-button,
+.prayer-page .prayer-footer a { color:var(--alifly-green)!important; }
+.finance-page .finance-eyebrow, .finance-page .finance-detail-eyebrow,
+.qada-page .qada-eyebrow, .prayer-page .prayer-eyebrow {
+  color:#54735b!important;letter-spacing:.15em!important;
+}
+.finance-page h1, .qada-page .qada-intro h1, .prayer-page .prayer-intro h1,
+.finance-page h2, .qada-page .qada-section-heading h2, .prayer-page .prayer-card h2 {
+  color:#26352b!important;letter-spacing:-.035em;
+}
+.finance-page .finance-description, .finance-page .finance-footer p,
+.finance-page .finance-summary-item > span, .finance-page .finance-summary-item small,
+.finance-page .finance-category-value small, .finance-page .finance-entry-main span,
+.qada-page .qada-muted, .qada-page .qada-notes p, .qada-page .qada-prayer-card p,
+.prayer-page .prayer-help, .prayer-page .prayer-subtle, .prayer-page .prayer-privacy-note,
+.prayer-page .prayer-disclaimer, .prayer-page .prayer-footer {
+  color:var(--alifly-muted)!important;
+}
+.finance-page .finance-card, .finance-page .finance-panel, .qada-page .qada-card,
+.prayer-page .prayer-card {
+  border:1px solid var(--alifly-line)!important;border-radius:22px!important;
+  background:var(--alifly-surface)!important;
+  box-shadow:0 10px 30px rgba(37,60,42,.045)!important;
+}
+.finance-page .finance-button--primary, .qada-page .qada-primary-button,
+.prayer-page .prayer-primary-button {
+  border-color:var(--alifly-green)!important;border-radius:14px!important;
+  background:var(--alifly-green)!important;box-shadow:0 6px 15px rgba(48,96,65,.13);
+}
+.finance-page .finance-button--primary:hover, .qada-page .qada-primary-button:hover,
+.prayer-page .prayer-primary-button:hover { background:var(--alifly-green-deep)!important; }
+.finance-page .finance-button--quiet, .qada-page .qada-secondary-button,
+.prayer-page .prayer-secondary-button {
+  border-color:#dce7dc!important;color:var(--alifly-green)!important;background:var(--alifly-soft)!important;
+  border-radius:14px!important;
+}
+.finance-page input, .finance-page select, .qada-page input, .qada-page select,
+.prayer-page input, .prayer-page select {
+  border-color:#dfe7dd!important;border-radius:13px!important;color:var(--alifly-ink)!important;
+  background:#fff!important;
+}
+.finance-page .finance-toolbar, .finance-page .finance-summary,
+.finance-page .finance-chart-section, .finance-page .finance-records-section {
+  border-color:var(--alifly-line)!important;
+}
+.finance-page .finance-chart-section svg { max-height:190px; }
+.finance-page .finance-summary-item strong, .finance-page .finance-category-value,
+.finance-page .finance-entry-main strong { color:var(--alifly-ink)!important; }
+.finance-page .finance-summary-item--balance strong,
+.finance-page .finance-category-row.is-selected .finance-category-name { color:var(--alifly-green)!important; }
+.qada-page .qada-summary { border-color:#dce7dc!important;background:linear-gradient(120deg,#edf4eb,#fff)!important; }
+.qada-page .qada-total, .qada-page .qada-summary-secondary strong,
+.qada-page .qada-prayer-remaining, .qada-page .qada-period-summary strong { color:var(--alifly-green)!important; }
+.qada-page .qada-calendar-day.is-selected { border-color:var(--alifly-green)!important;box-shadow:inset 0 0 0 1px var(--alifly-green)!important; }
+.qada-page .qada-view-switch button[aria-pressed=true] { color:var(--alifly-green)!important;background:#e8f0e6!important; }
+.prayer-page .prayer-time-row { border-color:var(--alifly-line)!important;border-radius:16px!important;background:#fff!important;color:var(--alifly-ink)!important; }
+.prayer-page .prayer-time-row.is-next { border-color:#b9d0bb!important;background:#edf4eb!important;color:var(--alifly-green-deep)!important; }
+.prayer-page .prayer-time-row time { color:var(--alifly-green)!important; }
+.names-portal .names-portal-header { background:rgba(250,252,248,.94)!important;border-color:var(--alifly-line)!important; }
+.names-portal .names-portal-heading { color:var(--alifly-ink)!important; }
+.names-portal .names-portal-back, .names-portal .names-portal-open { color:var(--alifly-green)!important; }
+@media(max-width:680px) {
+  .finance-page .finance-shell, .qada-page .qada-container, .prayer-page .prayer-container {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+  }
+  .finance-page .finance-card, .qada-page .qada-card, .prayer-page .prayer-card {
+    border-radius:20px!important;
+  }
+  .finance-page .finance-chart-section svg { max-height:165px; }
+  .platform-mobile-nav {
+    left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%)!important;
+    width:min(100%,520px)!important;min-height:67px!important;
+    padding:8px 13px calc(8px + env(safe-area-inset-bottom))!important;
+    border:1px solid rgba(224,232,222,.95)!important;border-bottom:0!important;
+    border-radius:20px 20px 0 0!important;background:rgba(250,252,248,.96)!important;
+    box-shadow:0 -8px 28px rgba(37,57,41,.08)!important;backdrop-filter:blur(20px)!important;
+  }
+  .platform-mobile-nav-item { color:#7e8b80!important;border-radius:13px!important; }
+  .platform-mobile-nav-item.is-active { color:var(--alifly-green)!important;background:#eaf1e8!important; }
+  .platform-mobile-nav-item > span { font-size:21px!important; }
+  .platform-mobile-nav-item small { font-size:10px!important;font-weight:650!important; }
+  .platform-mobile-menu-backdrop {
+    justify-content:center!important;align-items:flex-end!important;padding:0!important;
+    background:rgba(25,39,29,.32)!important;backdrop-filter:blur(5px)!important;
+  }
+  .platform-mobile-menu {
+    width:min(100%,560px)!important;height:auto!important;max-height:82svh!important;
+    overflow-y:auto!important;padding:13px 22px max(24px,env(safe-area-inset-bottom))!important;
+    border:1px solid rgba(255,255,255,.85)!important;border-bottom:0!important;
+    border-radius:28px 28px 0 0!important;background:rgba(250,252,248,.98)!important;
+    box-shadow:0 -16px 55px rgba(24,44,29,.17)!important;
+    animation:alifly-sheet-in .28s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .platform-mobile-menu-heading {
+    position:relative!important;gap:12px!important;margin:0 0 12px!important;padding:12px 0 15px!important;
+    border-bottom:1px solid var(--alifly-line)!important;
+  }
+  .platform-mobile-menu-mark { background:linear-gradient(145deg,#476f58,#294c3a)!important;color:#fff!important; }
+  .platform-mobile-menu-heading strong { color:var(--alifly-ink)!important; }
+  .platform-mobile-menu-heading small { color:var(--alifly-muted)!important; }
+  .platform-mobile-menu-close { color:var(--alifly-muted)!important;border-color:var(--alifly-line)!important;background:#fff!important; }
+  .platform-mobile-menu nav { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 16px!important; }
+  .platform-mobile-menu-link {
+    min-width:0!important;gap:10px!important;padding:12px 2px!important;margin:0!important;
+    border:0!important;border-bottom:1px solid #e9eee7!important;border-radius:0!important;background:transparent!important;
+  }
+  .platform-mobile-menu-link strong { color:var(--alifly-ink)!important;font-size:12px!important; }
+  .platform-mobile-menu-link small { color:var(--alifly-muted)!important;font-size:10px!important; }
+  .platform-mobile-menu-icon { color:var(--alifly-green)!important;background:#eaf1e8!important;border-radius:12px!important; }
+  .platform-mobile-menu-arrow { color:#8a998c!important; }
+  .platform-mobile-menu-footnote { color:#879388!important; }
+}
+@media(max-width:380px) { .platform-mobile-menu nav { grid-template-columns:1fr!important; } }
+@keyframes alifly-sheet-in { from {opacity:.65;transform:translateY(24px)} to {opacity:1;transform:translateY(0)} }
+@media(prefers-reduced-motion:reduce) { .platform-mobile-menu { animation:none!important; } }
