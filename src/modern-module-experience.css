@@ -115,6 +115,7 @@
     box-shadow:0 -16px 55px rgba(24,44,29,.17)!important;
     animation:alifly-sheet-in .28s cubic-bezier(.2,.8,.2,1) both;
   }
+  .platform-mobile-menu-handle { width:38px;height:4px;margin:0 auto 17px;border-radius:99px;background:#d8dfd7; }
   .platform-mobile-menu-heading {
     position:relative!important;gap:12px!important;margin:0 0 12px!important;padding:12px 0 15px!important;
     border-bottom:1px solid var(--alifly-line)!important;
