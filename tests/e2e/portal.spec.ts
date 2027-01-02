@@ -39,11 +39,13 @@ test("the portal fits phone, tablet and desktop widths and localises its brand",
   }
 });
 
-test("the app dashboard opens its section drawer and keeps all routes reachable", async ({ page }) => {
+test("the app dashboard opens its bottom sheet menu and keeps all routes reachable", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Открыть меню приложения" }).click();
   await expect(page.getByRole("navigation", { name: "Основная навигация" })).toBeVisible();
+  await expect(page.locator(".modern-menu-handle")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: /Личный учёт финансов/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/mobile-section-menu.png" });
   await page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: /Время намазов/ }).click();
   await expect(page).toHaveURL(/\/alifly\/prayer-times\/?$/);
 });
