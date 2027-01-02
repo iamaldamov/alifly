@@ -80,7 +80,7 @@ export default function PlatformMobileNavigation() {
           className={"platform-mobile-nav-item" + (isMoreActive ? " is-active" : "")}
           aria-label={t("allSections")} aria-expanded={menuOpen}
           aria-controls="platform-mobile-menu" onClick={() => setMenuOpen((open) => !open)}>
-          <span aria-hidden="true">☷</span><small>{t("allSections")}</small>
+          <span aria-hidden="true">···</span><small>{t("allSections")}</small>
         </button>
       </nav>
 
@@ -89,6 +89,7 @@ export default function PlatformMobileNavigation() {
           aria-label={t("mainNavigation")} onClick={() => setMenuOpen(false)}>
           <div id="platform-mobile-menu" className="platform-mobile-menu"
             onClick={(event) => event.stopPropagation()}>
+            <div className="platform-mobile-menu-handle" aria-hidden="true" />
             <div className="platform-mobile-menu-heading">
               <span className="platform-mobile-menu-mark" aria-hidden="true">أ</span>
               <div><strong>ALIFLY</strong><small>{t("appMenuCaption")}</small></div>
