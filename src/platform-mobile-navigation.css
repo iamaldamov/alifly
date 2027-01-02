@@ -131,11 +131,6 @@
   .finance-page { padding-bottom: 112px !important; }
   .finance-shell { padding-bottom: 72px; }
   .qada-container, .prayer-container { padding-bottom: 112px; }
-  .names-portal-frame, .names-portal-iframe {
-    height: calc(100svh - 190px) !important;
-    min-height: 420px !important;
-  }
-  .names-portal { padding-bottom: 100px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
