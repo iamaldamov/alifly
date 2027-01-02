@@ -314,7 +314,10 @@
   color: #7655c7 !important;
 }
 
-.learning-map-overview-score span,
+.learning-map-overview-score span {
+  color: #6b647b !important;
+}
+
 .learning-map-achievement-copy > span,
 .learning-map-achievement-copy em,
 .learning-map-footnote {
