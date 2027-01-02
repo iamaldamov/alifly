@@ -112,11 +112,24 @@ test("the embedded 99 Names shell matches ALIFLY and leaves room for mobile navi
   await expect(frame).toBeVisible();
   await expect(page.locator(".platform-mobile-nav")).toBeVisible();
   const layout = await page.evaluate(() => {
-    const frameRect = document.querySelector(".names-portal-frame")!.getBoundingClientRect();
-    const navRect = document.querySelector(".platform-mobile-nav")!.getBoundingClientRect();
-    return { frameBottom: frameRect.bottom, navigationTop: navRect.top };
+    const header = document.querySelector(".names-portal-header")!.getBoundingClientRect();
+    const note = document.querySelector(".names-portal-note")!.getBoundingClientRect();
+    const frame = document.querySelector(".names-portal-frame")!.getBoundingClientRect();
+    const nav = document.querySelector(".platform-mobile-nav")!.getBoundingClientRect();
+    return {
+      headerBottom: header.bottom,
+      noteBottom: note.bottom,
+      frameTop: frame.top,
+      frameBottom: frame.bottom,
+      frameHeight: frame.height,
+      navigationTop: nav.top,
+      viewportHeight: window.innerHeight,
+    };
   });
-  expect(layout.frameBottom).toBeLessThan(layout.navigationTop);
+  expect(layout.frameHeight, JSON.stringify(layout)).toBeGreaterThan(300);
+  expect(layout.frameTop, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.noteBottom);
+  expect(layout.frameBottom, JSON.stringify(layout)).toBeLessThanOrEqual(layout.navigationTop - 8);
+  await page.screenshot({ path: "test-results/mobile-names.png" });
 });
 
 test("English language selection persists across reloads and course navigation", async ({ page }) => {
