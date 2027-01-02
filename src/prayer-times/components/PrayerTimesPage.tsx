@@ -16,6 +16,7 @@ import {
   type GeoNamesPlace,
 } from "../location/geonames";
 import "./prayer-times.css";
+import "../../modern-module-experience.css";
 
 const GEONAMES_USERNAME = import.meta.env.VITE_GEONAMES_USERNAME ?? "";
 
