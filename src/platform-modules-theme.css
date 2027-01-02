@@ -308,3 +308,37 @@
 
 .finance-page .finance-back { color: #6749aa !important; }
 .prayer-page .prayer-text-button { color: #7655c7 !important; }
+
+/* Keep the Arabic learning path inside the shared violet identity. */
+.learning-map-overview-score strong {
+  color: #7655c7 !important;
+}
+
+.learning-map-overview-score span,
+.learning-map-achievement-copy > span,
+.learning-map-achievement-copy em,
+.learning-map-footnote {
+  color: #746d86 !important;
+}
+
+.learning-map-stop.is-current .learning-map-node,
+.learning-map-stop.is-complete .learning-map-node {
+  border-color: #7655c7 !important;
+  background: #7655c7 !important;
+  color: #ffffff !important;
+}
+
+.learning-map-stop.is-current .learning-map-stage {
+  border-color: #c8b7e9 !important;
+  background:
+    linear-gradient(120deg, rgba(118, 85, 199, 0.08), transparent 70%),
+    #ffffff !important;
+}
+
+.learning-map-route::before {
+  background: linear-gradient(180deg, #7655c7, #e5def1 75%) !important;
+}
+
+.learning-map-achievement.is-locked .learning-map-achievement-icon {
+  color: #746d86 !important;
+}
