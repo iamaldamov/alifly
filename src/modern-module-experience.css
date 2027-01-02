@@ -72,11 +72,14 @@
 .finance-page .finance-entry-main strong { color:var(--alifly-ink)!important; }
 .finance-page .finance-summary-item--balance strong,
 .finance-page .finance-category-row.is-selected .finance-category-name { color:var(--alifly-green)!important; }
+.qada-page .qada-calendar-heading button { color:var(--alifly-green)!important; }
 .qada-page .qada-summary { border-color:#dce7dc!important;background:linear-gradient(120deg,#edf4eb,#fff)!important; }
 .qada-page .qada-total, .qada-page .qada-summary-secondary strong,
 .qada-page .qada-prayer-remaining, .qada-page .qada-period-summary strong { color:var(--alifly-green)!important; }
 .qada-page .qada-calendar-day.is-selected { border-color:var(--alifly-green)!important;box-shadow:inset 0 0 0 1px var(--alifly-green)!important; }
 .qada-page .qada-view-switch button[aria-pressed=true] { color:var(--alifly-green)!important;background:#e8f0e6!important; }
+.learning-map-overview-score strong { color:var(--alifly-green)!important; }
+.learning-map-stop.is-current .learning-map-node, .learning-map-stop.is-complete .learning-map-node { border-color:var(--alifly-green)!important;background:var(--alifly-green)!important; }
 .prayer-page .prayer-time-row { border-color:var(--alifly-line)!important;border-radius:16px!important;background:#fff!important;color:var(--alifly-ink)!important; }
 .prayer-page .prayer-time-row.is-next { border-color:#b9d0bb!important;background:#edf4eb!important;color:var(--alifly-green-deep)!important; }
 .prayer-page .prayer-time-row time { color:var(--alifly-green)!important; }
