@@ -49,6 +49,17 @@ test("module pages use the shared violet palette and four-tab Arabic navigation"
 });
 
 
+
+test("Qada calendar uses the shared violet theme", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./qada-prayers/");
+  await expect(page.locator(".qada-calendar-heading button").first()).toHaveCSS("color", "rgb(103, 73, 170)");
+  const selectedDay = page.locator(".qada-calendar-day.is-selected");
+  await expect(selectedDay).toBeVisible();
+  await expect(selectedDay).toHaveCSS("border-top-color", "rgb(118, 85, 199)");
+  await expect(page.locator(".qada-view-switch button[aria-pressed='true']")).toHaveCSS("background-color", "rgb(233, 225, 247)");
+});
+
 test("Arabic learning progress and active stage use the shared violet palette", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./arabic/lessons/");
