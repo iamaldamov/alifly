@@ -95,6 +95,22 @@ test("the 99 Names course is embedded with a direct fallback link", async ({ pag
 });
 
 
+
+test("the embedded 99 Names shell matches ALIFLY and leaves room for mobile navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./names/");
+  await expect(page.locator(".names-portal-header")).toHaveCSS("background-color", "rgba(255, 255, 255, 0.96)");
+  const frame = page.locator("iframe[title='99 имён Аллаха']");
+  await expect(frame).toBeVisible();
+  await expect(page.locator(".platform-mobile-nav")).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const frameRect = document.querySelector(".names-portal-frame")!.getBoundingClientRect();
+    const navRect = document.querySelector(".platform-mobile-nav")!.getBoundingClientRect();
+    return { frameBottom: frameRect.bottom, navigationTop: navRect.top };
+  });
+  expect(layout.frameBottom).toBeLessThan(layout.navigationTop);
+});
+
 test("English language selection persists across reloads and course navigation", async ({ page }) => {
   await page.goto("./");
   await page.locator("details.alifly-language-switcher > summary").click();
