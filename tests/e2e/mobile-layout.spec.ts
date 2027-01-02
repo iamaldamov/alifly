@@ -103,7 +103,7 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveAttribute("aria-current", "page");
   const trainingTab = navigation.getByRole("button", { name: "Тренировка" });
   await expect(trainingTab).toHaveClass(/is-active/);
-  await expect(trainingTab).toHaveCSS("background-color", /183,\\s*153,\\s*245/);
+  await expect(trainingTab).toHaveCSS("background-color", /183,\s*153,\s*245/);
   await capture("training");
 
   const practiceEntry = page.getByRole("button", { name: /Открыть игровую практику/ });
