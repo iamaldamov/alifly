@@ -51,19 +51,19 @@ test("the app dashboard opens its bottom sheet menu and keeps all routes reachab
 });
 
 
-test("module pages use the shared violet palette and four-tab Arabic navigation", async ({ page }) => {
+test("module pages use the shared modern green palette and four-tab Arabic navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./qada-prayers/");
   const qadaButtonColor = await page.locator(".qada-primary-button").evaluate(
     (element) => getComputedStyle(element).backgroundColor
   );
-  expect(qadaButtonColor).toBe("rgb(118, 85, 199)");
+  expect(qadaButtonColor).toBe("rgb(53, 101, 74)");
 
   await page.goto("./prayer-times/");
   const prayerButtonColor = await page.locator(".prayer-primary-button").evaluate(
     (element) => getComputedStyle(element).backgroundColor
   );
-  expect(prayerButtonColor).toBe("rgb(118, 85, 199)");
+  expect(prayerButtonColor).toBe("rgb(53, 101, 74)");
 
   await page.goto("./arabic/");
   const navigation = page.locator(".mobile-bottom-nav");
@@ -85,19 +85,19 @@ test("Qada calendar uses the shared violet theme after the user creates a local 
   }
   await page.getByRole("button", { name: "Сохранить мою оценку" }).click();
   await expect(page.getByRole("heading", { name: "История" })).toBeVisible();
-  await expect(page.locator(".qada-calendar-heading button").first()).toHaveCSS("color", "rgb(103, 73, 170)");
+  await expect(page.locator(".qada-calendar-heading button").first()).toHaveCSS("color", "rgb(53, 101, 74)");
   const selectedDay = page.locator(".qada-calendar-day.is-selected");
   await expect(selectedDay).toBeVisible();
-  await expect(selectedDay).toHaveCSS("border-top-color", "rgb(118, 85, 199)");
-  await expect(page.locator(".qada-view-switch button[aria-pressed='true']")).toHaveCSS("background-color", "rgb(233, 225, 247)");
+  await expect(selectedDay).toHaveCSS("border-top-color", "rgb(53, 101, 74)");
+  await expect(page.locator(".qada-view-switch button[aria-pressed='true']")).toHaveCSS("background-color", "rgb(232, 240, 230)");
   await page.locator(".qada-calendar").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/mobile-qada-calendar.png" });
 });
 
-test("Arabic learning progress and active stage use the shared violet palette", async ({ page }) => {
+test("Arabic learning progress and active stage use the shared green palette", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./arabic/lessons/");
-  await expect(page.locator(".learning-map-overview-score strong")).toHaveCSS("color", "rgb(118, 85, 199)");
+  await expect(page.locator(".learning-map-overview-score strong")).toHaveCSS("color", "rgb(53, 101, 74)");
   await expect(page.locator(".learning-map-node").first()).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
