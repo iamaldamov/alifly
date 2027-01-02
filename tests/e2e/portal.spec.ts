@@ -88,6 +88,7 @@ test("Qada calendar uses the shared violet theme after the user creates a local 
   await expect(selectedDay).toBeVisible();
   await expect(selectedDay).toHaveCSS("border-top-color", "rgb(118, 85, 199)");
   await expect(page.locator(".qada-view-switch button[aria-pressed='true']")).toHaveCSS("background-color", "rgb(233, 225, 247)");
+  await page.screenshot({ path: "test-results/mobile-qada-calendar.png" });
 });
 
 test("Arabic learning progress and active stage use the shared violet palette", async ({ page }) => {
@@ -155,6 +156,7 @@ test("the 99 Names course is embedded with a direct fallback link", async ({ pag
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("src", "https://iamaldamov.github.io/99-names-of-allah/");
   await expect(frame.contentFrame().locator(".app-shell")).toBeVisible();
+  await expect(frame.contentFrame().locator(".site-preloader")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Открыть отдельно/ })).toHaveAttribute("href", "https://iamaldamov.github.io/99-names-of-allah/");
 });
 
