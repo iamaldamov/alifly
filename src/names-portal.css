@@ -153,7 +153,7 @@
   .names-portal-frame,
   .names-portal-iframe {
     height: calc(100vh - 250px);
-    height: calc(100svh - 250px);
+    height: calc(100svh - 250px - env(safe-area-inset-bottom));
     min-height: 0;
   }
 }
