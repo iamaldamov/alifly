@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import "./names-portal.css";
+import "./modern-module-experience.css";
 import SeoResourceNavigation from "./SeoResourceNavigation";
 
 const NAMES_APP_URL = "https://iamaldamov.github.io/99-names-of-allah/";
