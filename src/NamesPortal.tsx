@@ -10,6 +10,7 @@ export default function NamesPortal() {
   const { t } = useLanguage();
   return (
     <main className="names-portal">
+      <div className="names-portal-app">
       <header className="names-portal-header">
         <Link className="names-portal-back" to="/">
           {t("allDirections")}
@@ -28,6 +29,7 @@ export default function NamesPortal() {
           title={t("namesCourse")} loading="eager"
           referrerPolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write" />
       </section>
+      </div>
       <SeoResourceNavigation variant="names" />
     </main>
   );

@@ -116,7 +116,6 @@ export default function LearningMap({
                 className="workspace-learning-stage learning-map-stage"
                 data-testid={`learning-map-stage-${stage.id}`}
                 disabled={!stage.unlocked}
-                aria-label={`${t("stageLabel")} ${stage.id}: ${stage.title}. ${stateLabel}. ${stage.completedLessons} / ${stage.lessons} ${t("lessonCount")}.`}
                 onClick={() => onSelectStage(stage.id)}
               >
                 <span className="learning-map-stage-copy">

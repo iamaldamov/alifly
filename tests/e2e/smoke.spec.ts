@@ -6,7 +6,7 @@ test("ALIFLY learning portal loads with Russian language and platform metadata",
 
   await page.goto("./");
   await expect(page).toHaveTitle(/ALIFLY/i);
-  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.getByRole("main")).toBeVisible();
@@ -18,7 +18,8 @@ test("ALIFLY learning portal loads with Russian language and platform metadata",
   }));
   expect(theme.declared).toBe("light");
   expect(theme.computed).toBe("light");
-  expect(theme.background).toBe("rgb(255, 255, 255)");
+  expect(theme.background).toBe("rgb(248, 246, 253)");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#2B2146");
 
   expect(pageErrors).toEqual([]);
 });
@@ -35,7 +36,7 @@ test("Arabic course has a visible link back to all learning directions", async (
   await expect(directionsLink).toBeVisible();
   await directionsLink.click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/alifly/");
-  await expect(page.getByRole("heading", { name: "Что будем изучать?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
 });
 
 test("direct first-lesson URL opens the interactive lesson", async ({ page }) => {
@@ -60,15 +61,15 @@ test("direct first-lesson URL opens the interactive lesson", async ({ page }) =>
     };
   });
   expect(lessonPalette.background).toBe("rgb(255, 255, 255)");
-  expect(lessonPalette.color).toBe("rgb(23, 23, 23)");
-  expect(lessonPalette.closeBackground).toBe("rgb(245, 245, 245)");
-  expect(lessonPalette.closeColor).toBe("rgb(23, 23, 23)");
+  expect(lessonPalette.color).toBe("rgb(43, 37, 64)");
+  expect(lessonPalette.closeBackground).toBe("rgb(244, 240, 251)");
+  expect(lessonPalette.closeColor).toBe("rgb(43, 37, 64)");
 
   await page.locator(".letter-progress-dot").last().click();
   const continueButton = page.getByRole("button", { name: "Перейти к закреплению →" });
   await expect(continueButton).toBeVisible();
   await expect.poll(() => continueButton.evaluate((element) => getComputedStyle(element).backgroundColor))
-    .toBe("rgb(88, 204, 2)");
+    .toBe("rgb(118, 85, 199)");
 
   expect(pageErrors).toEqual([]);
 });
