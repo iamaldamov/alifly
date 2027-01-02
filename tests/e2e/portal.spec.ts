@@ -92,6 +92,21 @@ test("Arabic learning progress and active stage use the shared violet palette", 
   await expect(page.locator(".learning-map-node").first()).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
+
+test("legacy lessons route keeps only the Arabic workspace navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./lessons/");
+  await expect(page.locator(".mobile-bottom-nav")).toBeVisible();
+  await expect(page.locator(".platform-mobile-nav")).toHaveCount(0);
+});
+
+test("login route does not show the section bar over the sign-in screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./login/");
+  await expect(page.getByRole("heading", { name: "Открой для себя арабский язык." })).toBeVisible();
+  await expect(page.locator(".platform-mobile-nav")).toHaveCount(0);
+});
+
 test("standalone modules share mobile navigation and module drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./prayer-times/");
