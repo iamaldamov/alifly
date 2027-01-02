@@ -27,6 +27,7 @@ import {
   saveFinanceEntries,
 } from "./storage";
 import "./finance.css";
+import "../modern-module-experience.css";
 
 const COPY = {
   ru: {
