@@ -53,8 +53,7 @@ test("learning stage accessible name includes its visible label", async ({ page 
   const stage = page.locator(".workspace-learning-stage").first();
   await expect(stage).toBeVisible();
   const visibleLabel = await stage.locator(".learning-map-stage-topline span").first().innerText();
-  const accessibleName = await stage.getAttribute("aria-label");
-  expect(accessibleName).toContain(visibleLabel);
+  await expect(stage).toHaveAccessibleName(new RegExp(visibleLabel, "i"));
 });
 
 test("mobile workspace navigation fits the screen and all primary views render", async ({ page }) => {
