@@ -48,6 +48,14 @@ test("module pages use the shared violet palette and four-tab Arabic navigation"
   await expect(navigation.locator("a.mobile-directions-link")).toBeVisible();
 });
 
+
+test("Arabic learning progress and active stage use the shared violet palette", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./arabic/lessons/");
+  await expect(page.locator(".learning-map-overview-score strong")).toHaveCSS("color", "rgb(118, 85, 199)");
+  await expect(page.locator(".learning-map-node").first()).toHaveCSS("color", "rgb(255, 255, 255)");
+});
+
 test("standalone modules share mobile navigation and module drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./prayer-times/");
