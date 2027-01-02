@@ -55,11 +55,13 @@ export default function PlatformMobileNavigation() {
 
   const route = pathname.replace(/\/+$/, "") || "/";
   const isHome = route === "/";
-  const isArabic = route === "/arabic" || route.startsWith("/arabic/");
+  const isArabic = route === "/arabic" || route.startsWith("/arabic/")
+    || route === "/lessons" || route.startsWith("/lessons/");
   const isNames = route === "/names" || route.startsWith("/names/");
+  const isLogin = route === "/login";
   const isMoreActive = !isHome && !isArabic && !isNames;
 
-  if (isHome || isArabic) return null;
+  if (isHome || isArabic || isLogin) return null;
 
   return (
     <>
