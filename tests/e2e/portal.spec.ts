@@ -131,7 +131,7 @@ test("the app section drawer supports Escape and restores keyboard focus", async
   await trigger.focus();
   await trigger.press("Enter");
   await expect(page.locator("#portal-app-menu")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Закрыть" })).toBeFocused();
+  await expect(page.getByRole("link", { name: /Арабский язык/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#portal-app-menu")).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -255,8 +255,8 @@ test("the app dashboard fits mobile width and keeps bottom navigation visible", 
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
   await expect(page.locator(".portal-feature-card")).toBeVisible();
-  await expect(page.locator(".portal-module-card--names")).toBeVisible();
-  await expect(page.locator(".portal-module-card--prayer-times")).toBeVisible();
+  await expect(page.locator(".modern-module-row--names")).toBeVisible();
+  await expect(page.locator(".modern-module-row--prayer-times")).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth
