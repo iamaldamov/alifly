@@ -57,7 +57,7 @@ export default function PortalHome() {
         <header className="portal-header">
           <Link className="portal-brand" to="/" aria-label={`ALIFLY — ${t("home")}`}>
             <span className="portal-brand-mark" aria-hidden="true">أ</span>
-            <span className="portal-brand-name">ALIFLY</span>
+            <span className="portal-brand-name">ALIFLY</span><span className="portal-brand-caption">{t("brandCaption")}</span>
           </Link>
           <div className="portal-header-actions">
             <LanguageSwitcher />
