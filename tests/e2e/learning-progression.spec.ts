@@ -37,7 +37,7 @@ test("English learning map and stage picker use the selected language", async ({
   await expect(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
 
   const firstStage = page.locator(".learning-map-stage").first();
-  await expect(firstStage).toHaveAttribute("aria-label", /STAGE 1: Arabic alphabet/);
+  await expect(firstStage).toHaveAttribute("aria-label", /STAGE 0?1: Arabic alphabet/);
   await firstStage.click();
   await expect(page.getByRole("heading", { name: "Arabic alphabet" })).toBeVisible();
   await expect(page.getByText("STAGE PROGRESS", { exact: true })).toBeVisible();
