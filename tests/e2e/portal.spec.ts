@@ -88,6 +88,7 @@ test("Qada calendar uses the shared violet theme after the user creates a local 
   await expect(selectedDay).toBeVisible();
   await expect(selectedDay).toHaveCSS("border-top-color", "rgb(118, 85, 199)");
   await expect(page.locator(".qada-view-switch button[aria-pressed='true']")).toHaveCSS("background-color", "rgb(233, 225, 247)");
+  await page.locator(".qada-calendar").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/mobile-qada-calendar.png" });
 });
 
@@ -168,6 +169,8 @@ test("the embedded 99 Names shell matches ALIFLY and leaves room for mobile navi
   await expect(page.locator(".names-portal-header")).toHaveCSS("background-color", "rgba(255, 255, 255, 0.96)");
   const frame = page.locator("iframe[title='99 имён Аллаха']");
   await expect(frame).toBeVisible();
+  await expect(frame.contentFrame().locator(".app-shell")).toBeVisible();
+  await expect(frame.contentFrame().locator(".site-preloader")).toHaveCount(0);
   await expect(page.locator(".platform-mobile-nav")).toBeVisible();
   const layout = await page.evaluate(() => {
     const header = document.querySelector(".names-portal-header")!.getBoundingClientRect();
