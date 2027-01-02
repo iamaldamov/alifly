@@ -28,7 +28,6 @@ import "./auth-welcome.css";
 import "./readability-and-practice.css";
 import "./i18n/language-switcher.css";
 import "./platform-modules-theme.css";
-import "./modern-app-experience.css";
 import MotionEnhancements from "./MotionEnhancements";
 
 function AppRoute() {
