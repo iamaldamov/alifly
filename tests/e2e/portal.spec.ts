@@ -14,6 +14,31 @@ test("the ALIFLY portal offers all currently available sections", async ({ page 
 
 
 
+
+test("the portal fits phone, tablet and desktop widths and localises its brand", async ({ page }) => {
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    await expect(page.getByRole("heading", { name: "Твой путь к знаниям и пользе" })).toBeVisible();
+    await expect(page.locator(".portal-feature-card")).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(dimensions.document, `document overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+    expect(dimensions.body, `body overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+    if (width <= 600) {
+      await expect(page.locator(".portal-bottom-nav")).toBeVisible();
+      await expect(page.locator(".portal-brand-caption")).toBeHidden();
+    } else {
+      await expect(page.locator(".portal-bottom-nav")).toBeHidden();
+      await expect(page.locator(".portal-brand-caption")).toHaveText("ТВОЙ ПОМОЩНИК КАЖДЫЙ ДЕНЬ");
+      await expect(page.locator(".portal-brand-caption")).toBeVisible();
+    }
+  }
+});
+
 test("the app dashboard opens its section drawer and keeps all routes reachable", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Открыть меню приложения" }).click();
