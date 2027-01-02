@@ -111,6 +111,17 @@
 }
 
 @media (max-width: 640px) {
+  .names-portal {
+    display: flex;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
   .names-portal-header {
     min-height: 76px;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -150,11 +161,15 @@
     text-align: start;
   }
 
-  .names-portal-frame,
-  .names-portal-iframe {
-    height: calc(100vh - 264px);
-    height: calc(100svh - 264px - env(safe-area-inset-bottom));
+  .names-portal-frame {
+    flex: 1 1 auto;
     min-height: 0;
+    height: auto;
+  }
+
+  .names-portal-iframe {
+    min-height: 0;
+    height: 100%;
   }
 }
 
