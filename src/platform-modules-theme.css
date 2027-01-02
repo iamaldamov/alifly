@@ -342,3 +342,91 @@
 .learning-map-achievement.is-locked .learning-map-achievement-icon {
   color: #746d86 !important;
 }
+
+/* Complete the Qada calendar and history surfaces in the violet app theme. */
+.qada-page .qada-period-summary strong,
+.qada-page .qada-entry-quantity {
+  color: #6243aa !important;
+}
+
+.qada-page .qada-view-switch {
+  border-color: #e5def1 !important;
+  background: #f8f6fd !important;
+}
+
+.qada-page .qada-view-switch button {
+  color: #746d86 !important;
+}
+
+.qada-page .qada-view-switch button[aria-pressed="true"] {
+  color: #6243aa !important;
+  background: #e9e1f7 !important;
+}
+
+.qada-page .qada-calendar {
+  border-top-color: #e5def1 !important;
+}
+
+.qada-page .qada-calendar-heading h3,
+.qada-page .qada-selected-date h3 {
+  color: #514071 !important;
+}
+
+.qada-page .qada-calendar-heading button {
+  border-color: #ded5ed !important;
+  color: #6749aa !important;
+  background: #f8f6fd !important;
+}
+
+.qada-page .qada-calendar-weekdays span {
+  color: #746d86 !important;
+}
+
+.qada-page .qada-calendar-day {
+  border-color: #e5def1 !important;
+  color: #574a70 !important;
+  background: #fff !important;
+}
+
+.qada-page .qada-calendar-day.has-entries {
+  border-color: #c8b7e9 !important;
+  background: #f8f5fd !important;
+}
+
+.qada-page .qada-calendar-day.is-selected {
+  border-color: #7655c7 !important;
+  box-shadow: inset 0 0 0 1px #7655c7 !important;
+}
+
+.qada-page .qada-calendar-day small {
+  color: #6749aa !important;
+}
+
+.qada-page .qada-selected-date {
+  border: 1px solid #e5def1 !important;
+  background: #f8f6fd !important;
+}
+
+.qada-page .qada-entry-item {
+  border-color: #e5def1 !important;
+  background: #fff !important;
+}
+
+.qada-page .qada-entry-info strong {
+  color: #2b2540 !important;
+}
+
+.qada-page .qada-entry-info span,
+.qada-page .qada-calendar-weekdays span,
+.qada-page .qada-footer {
+  color: #746d86 !important;
+}
+
+.qada-page .qada-field input:focus-visible,
+.qada-page .qada-field select:focus-visible,
+.qada-page .qada-period-select select:focus-visible,
+.qada-page .qada-calendar button:focus-visible,
+.qada-page .qada-view-switch button:focus-visible {
+  outline: 3px solid #bca8e5 !important;
+  outline-offset: 2px !important;
+}
