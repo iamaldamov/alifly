@@ -4,6 +4,7 @@ import LanguageSwitcher from "./i18n/LanguageSwitcher";
 import { useLanguage } from "./i18n/LanguageProvider";
 import { platformModules } from "./platform/modules";
 import "./portal-home.css";
+import "./modern-app-experience.css";
 
 const moduleIcons: Record<string, string> = {
   arabic: "ا", names: "✦", "prayer-times": "◷", qada: "✓", finance: "↗",
