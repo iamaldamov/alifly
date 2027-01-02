@@ -26,6 +26,7 @@ import {
 } from "./domain";
 import { readQadaState, removeQadaState, saveQadaState } from "./storage";
 import "./qada-planner.css";
+import "../modern-module-experience.css";
 
 type SetupFields = Record<QadaPrayer, string>;
 type HistoryView = "calendar" | "list";
