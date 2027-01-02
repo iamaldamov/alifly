@@ -44,6 +44,7 @@ import "./homepage-redesign.css";
 import "./workspace-light-theme.css";
 import "./auth-welcome.css";
 import "./readability-and-practice.css";
+import "./modern-module-experience.css";
 import type { Language } from "./i18n/language";
 import { ENGLISH_LETTERS, localizeLessonContent } from "./i18n/lesson-content";
 

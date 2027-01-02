@@ -27,6 +27,7 @@ import {
   saveFinanceEntries,
 } from "./storage";
 import "./finance.css";
+import "../modern-module-experience.css";
 
 const COPY = {
   ru: {
@@ -164,17 +165,17 @@ const COPY = {
 } as const;
 
 const CATEGORY_COLORS = [
-  "#58a700",
-  "#2797d8",
-  "#e49b27",
-  "#9064c6",
-  "#df6c87",
-  "#258d7a",
-  "#7b8795",
-  "#b0794a",
-  "#5976bc",
-  "#9a9f38",
-  "#bd5d37",
+  "#7655c7",
+  "#5b8fd1",
+  "#a17bd1",
+  "#bd7eb5",
+  "#6f9fa3",
+  "#8b82bd",
+  "#c18a9a",
+  "#7d8eb7",
+  "#9a87b2",
+  "#b18b78",
+  "#6e91a9",
 ];
 
 function createEntryId(): string {

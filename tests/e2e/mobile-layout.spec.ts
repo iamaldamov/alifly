@@ -47,6 +47,15 @@ test("the dark welcome screen is readable and fits iPhone and compact mobile vie
   expect(pageErrors).toEqual([]);
 });
 
+test("learning stage accessible name includes its visible label", async ({ page }) => {
+  await page.goto("./arabic/");
+  await page.getByRole("button", { name: "Уроки" }).click();
+  const stage = page.locator(".workspace-learning-stage").first();
+  await expect(stage).toBeVisible();
+  const visibleLabel = await stage.locator(".learning-map-stage-topline span").first().innerText();
+  await expect(stage).toHaveAccessibleName(new RegExp(visibleLabel, "i"));
+});
+
 test("mobile workspace navigation fits the screen and all primary views render", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -82,13 +91,18 @@ test("mobile workspace navigation fits the screen and all primary views render",
   await navigation.getByRole("button", { name: "Уроки" }).tap();
   await expect(page.getByRole("heading", { name: "Уроки" })).toBeVisible();
   await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveAttribute("aria-current", "page");
-  await expect(navigation.getByRole("button", { name: "Уроки" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  const activeTabBackground = await navigation.getByRole("button", { name: "Уроки" }).evaluate(
+    (element) => getComputedStyle(element).backgroundColor
+  );
+  expect(activeTabBackground).toContain("183, 153, 245");
   await capture("lessons");
 
   await navigation.getByRole("button", { name: "Тренировка" }).tap();
   await expect(page.getByRole("heading", { name: "Тренировка" })).toBeVisible();
   await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveAttribute("aria-current", "page");
-  await expect(navigation.getByRole("button", { name: "Тренировка" })).toHaveCSS("background-color", "rgb(88, 204, 2)");
+  const trainingTab = navigation.getByRole("button", { name: "Тренировка" });
+  await expect(trainingTab).toHaveClass(/is-active/);
+  await expect(trainingTab).toHaveCSS("background-color", /183,\s*153,\s*245/);
   await capture("training");
 
   const practiceEntry = page.getByRole("button", { name: /Открыть игровую практику/ });
